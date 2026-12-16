@@ -1,0 +1,130 @@
+[
+ {
+  "key": "kondae",
+  "label": "건대 맛의거리",
+  "dalbit": "건대 맛의거리",
+  "trdar_cd": "3120053",
+  "trdar_nm": "건대입구역(건대)",
+  "gu": "광진구",
+  "dong": "화양동",
+  "place": "건대입구역",
+  "place_cd": "POI015",
+  "place_dist_m": 0,
+  "center": [
+   37.540524,
+   127.069418
+  ]
+ },
+ {
+  "key": "sangbong",
+  "label": "상봉 먹자골목",
+  "dalbit": "상봉 먹자골목",
+  "trdar_cd": "3120069",
+  "trdar_nm": "상봉역",
+  "gu": "중랑구",
+  "dong": "상봉2동",
+  "place": null,
+  "place_cd": null,
+  "place_dist_m": null,
+  "center": [
+   37.596373,
+   127.087757
+  ]
+ },
+ {
+  "key": "changdong",
+  "label": "창동역 상점가",
+  "dalbit": "창동역 상점가",
+  "trdar_cd": "3130153",
+  "trdar_nm": "창동역상점가",
+  "gu": "도봉구",
+  "dong": "창4동",
+  "place": "창동 신경제 중심지",
+  "place_cd": "POI079",
+  "place_dist_m": 0,
+  "center": [
+   37.652914,
+   127.049295
+  ]
+ },
+ {
+  "key": "sadang1",
+  "label": "사당1동 먹자골목",
+  "dalbit": "사당1동 먹자골목",
+  "trdar_cd": "3130274",
+  "trdar_nm": "사당1동먹자골목상점가(사당1동먹자골목)",
+  "gu": "동작구",
+  "dong": "사당1동",
+  "place": "사당역",
+  "place_cd": "POI029",
+  "place_dist_m": 0,
+  "center": [
+   37.478274,
+   126.980588
+  ]
+ },
+ {
+  "key": "sadang_ogak",
+  "label": "사당오락 골목",
+  "dalbit": "사당오락 달빛야장",
+  "trdar_cd": "3110902",
+  "trdar_nm": "사당역 4번",
+  "gu": "관악구",
+  "dong": "남현동",
+  "place": "사당역",
+  "place_cd": "POI029",
+  "place_dist_m": 104,
+  "center": [
+   37.47421,
+   126.977401
+  ]
+ },
+ {
+  "key": "sinsa",
+  "label": "신사 세로수길",
+  "dalbit": "신사 세로수길",
+  "trdar_cd": "3120186",
+  "trdar_nm": "가로수길",
+  "gu": "강남구",
+  "dong": "신사동",
+  "place": "가로수길",
+  "place_cd": "POI059",
+  "place_dist_m": 0,
+  "center": [
+   37.520774,
+   127.022579
+  ]
+ },
+ {
+  "key": "seongsu_cafe",
+  "label": "성수동 카페거리",
+  "dalbit": null,
+  "trdar_cd": "3110131",
+  "trdar_nm": "성수동카페거리",
+  "gu": "성동구",
+  "dong": "성수2가1동",
+  "place": "성수카페거리",
+  "place_cd": "POI068",
+  "place_dist_m": 0,
+  "center": [
+   37.542604,
+   127.053363
+  ]
+ },
+ {
+  "key": "seongsu_stn",
+  "label": "성수역",
+  "dalbit": null,
+  "trdar_cd": "3120052",
+  "trdar_nm": "성수역",
+  "gu": "성동구",
+  "dong": "성수2가3동",
+  "place": "성수카페거리",
+  "place_cd": "POI068",
+  "place_dist_m": 0,
+  "center": [
+   37.544675,
+   127.056669
+  ]
+ }
+]

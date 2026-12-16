@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<title>가게 설정 · 손님 카드 채우기 · 밤장사 신호등</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui.css">
+<style>
+  /* 가게 설정 — 왼쪽(넓은 화면) · 위(휴대폰) = 손님에게 이렇게 보여요 / 오른쪽 · 아래 = 4칸 + 상품권 + 닫는 시각 */
+  .pv-wrap { display: grid; gap: 10px; }
+  .pv-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+  .pv-cap small { font-size: 14px; color: var(--sub); }
+  .pv { position: relative; border-radius: 22px; background: #0e1322; border: 1px solid var(--line); padding: 8px 18px 16px; pointer-events: none; user-select: none; overflow: hidden; }
+  .pv .grab { visibility: hidden; height: 0; margin: 0 0 8px; }
+  .pv.dim { opacity: .62; }
+  .pv-note { font-size: 14px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+  .fill4 { display: grid; gap: 8px; }
+  .fill4 b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; word-break: keep-all; }
+  .fill4 .barx { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+  .fill4 .barx i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--lamp); transition: width .3s; }
+  .mrow { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 8px; }
+  .mrow + .mrow { margin-top: 8px; }
+  .won { position: relative; }
+  .won .inp { padding-right: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .won::after { content: '원'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--sub); pointer-events: none; }
+  .form .field:last-of-type { margin-bottom: 0; }
+  .form .sep { margin: 4px 0 18px; }
+  .gift-res { margin-top: 2px; }
+  .toggle[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+  .save-res { margin-top: 12px; }
+  .save-res a { color: var(--lamp-ink); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+  .morelink { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; font-weight: 750; }
+  .morelink small { display: block; font-size: 14px; font-weight: 600; color: var(--sub); }
+  .morelink::after { content: '›'; color: var(--sub); font-size: 20px; flex: none; }
+  @media (min-width: 960px) {
+    .pv-col { position: sticky; top: 84px; }
+    .doc-grid.two.store { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  }
+  @media (min-width: 1280px) {
+    /* 넓은 화면: 물음 칸을 두 줄로 나눠 길게 내리지 않게 */
+    .form .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  }
+</style>
+</head>
+<body class="is-owner">
+<div class="sky"></div>
+<header class="bar">
+  <a class="brand" href="/owner"><span class="mark lampmark"><i></i><i></i><i class="on"></i></span>밤장사 신호등</a>
+  <a class="back" href="/owner">‹ 오늘 밤 신호</a>
+</header>
+
+<main class="doc">
+  <div class="doc-head">
+    <h1 id="title">가게 설정</h1>
+    <p>손님이 지도에서 내 가게 불을 누르면 보는 카드예요. 4칸만 채우면 카드가 꽉 차요. 비밀번호는 묻지 않아요.</p>
+  </div>
+
+  <div class="result hidden" id="needReg"></div>
+
+  <div class="doc-grid two store">
+    <div class="pv-col">
+      <section class="card pv-wrap" aria-label="손님에게 이렇게 보여요">
+        <div class="pv-cap"><div class="h2">손님에게 이렇게 보여요</div><small>밤 9시 30분에 본 모습</small></div>
+        <div class="pv" id="pv" inert aria-hidden="true"></div>
+        <p class="pv-note" id="pvNote">확인 전에는 손님 지도에 흐리게 보여요</p>
+        <div class="fill4" role="status" aria-live="polite">
+          <b id="progTx">4칸만 채우면 카드가 꽉 차요(0/4)</b>
+          <div class="barx" aria-hidden="true"><i id="progBar"></i></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack-y">
+      <section class="card form" aria-label="손님 카드 4칸">
+        <div class="h2" style="margin-bottom:14px">손님 카드 4칸</div>
+        <div class="field">
+          <div class="lab">① 대표 메뉴 2~3개 <span class="hint">이름 · 가격</span></div>
+          <div id="menus"></div>
+        </div>
+        <div class="cols">
+          <div class="field">
+            <div class="lab">② 1인 가격</div>
+            <div class="chips" id="cPrice" role="group" aria-label="1인 가격"></div>
+          </div>
+          <div class="field">
+            <div class="lab">③ 추천 인원</div>
+            <div class="chips" id="cParty" role="group" aria-label="추천 인원"></div>
+          </div>
+          <div class="field">
+            <div class="lab">④ 저녁엔 술 위주예요?</div>
+            <div class="chips" id="cBar" role="group" aria-label="술 위주"></div>
+            <div class="hint" id="barHint">'예'면 손님 카드에 술집으로 보여요 · 청소년에게는 술을 팔지 않아요</div>
+          </div>
+          <div class="field">
+            <div class="lab">평소 닫는 시각</div>
+            <div class="chips" id="cClose" role="group" aria-label="평소 닫는 시각"></div>
+            <div class="hint">오늘 밤 신호는 이 시각에서 한 시간 더 여는 것을 셈해요</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card form" aria-label="상품권">
+        <div class="h2" style="margin-bottom:6px">상품권</div>
+        <label class="toggle"><span class="t"><b>온누리상품권 받아요</b><small>공식 명단(10/31판)과 맞으면 불빛에 크림색 고리가 생겨요</small></span><input type="checkbox" id="onnuri"><span class="switch"></span></label>
+        <div class="result gift-res hidden" id="onnuriRes"></div>
+        <label class="toggle" id="dalbitTg"><span class="t"><b>달빛상품권 받아요</b><small id="dalbitSub">서울사랑상품권 가맹점(8/10판)과 맞으면 17~24시에 초승달이 붙어요</small></span><input type="checkbox" id="dalbit"><span class="switch"></span></label>
+        <div class="result gift-res hidden" id="dalbitRes"></div>
+        <p class="tiny" style="margin-top:8px">손님 카드에는 늘 '결제 전 가게에 확인'이 같이 적혀요</p>
+      </section>
+
+      <section class="card" aria-label="저장">
+        <button class="btn lampb" id="saveBtn" type="button">저장</button>
+        <div class="result save-res hidden" id="saveRes" role="status" aria-live="polite"></div>
+        <div class="sep"></div>
+        <a class="morelink" href="/owner/platforms"><span>내 가게 정보 고치러 가기<small>네이버 · 카카오 · 구글 · 당근 지도 영업시간</small></span></a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<p class="foot" style="padding-bottom:40px">온누리 = 공공데이터포털 온누리상품권 가맹점(2026-10-31판) · 달빛상품권 = 서울 열린데이터광장 서울사랑상품권 가맹점(2026-08-10판 · 달빛야장 골목 6곳) · 이름과 주소가 둘 다 맞은 가게만 '명단과 맞아요'로 보여요 · <a href="/privacy" style="text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center">개인정보</a></p>
+
+<script src="/common.js"></script>
+<script type="module" src="/owner/store.js"></script>
+</body>
+</html>

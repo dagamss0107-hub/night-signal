@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>불 켜진 골목 · 가까운 불 켜진 가게 · 밤장사 신호등</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui.css">
+<style>
+/* 손님 화면(/near) — 밤 위성 사진 느낌 지도 한 판 + 위 띠 + 아래 가까운 순 띠 + 불빛 카드(반쪽 판) */
+html, body { height: 100%; overflow: hidden; background: #05070d; }
+#map { position: absolute; inset: 0; transition: transform .45s cubic-bezier(.2, .9, .2, 1); }
+/* 불 안 켠 실제 가게의 빛가루는 아주 어둡게(켠 불만 밝게 보이도록) · 어두운 점은 조금 또렷하게 */
+#map canvas.nm-dust { opacity: .28; filter: saturate(.55); }
+#map .nm-shop { fill-opacity: .34; }
+.top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; }
+.top .demo-band { position: static; }
+.train-band { width: 100%; text-align: left; }
+.train-band .ln.none { display: none; }
+.rowx { display: flex; gap: 8px; padding: 10px 12px 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rowx::-webkit-scrollbar { display: none; }
+.rowx .mchip { flex: none; white-space: nowrap; }
+.rowx + .rowx { padding-top: 8px; }
+.mchip.on .cnt { color: inherit; }
+.mchip.pick::after { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: .7; }
+.mchip .moon { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset -3px 1px 0 0 var(--dalbit); transform: rotate(-20deg); flex: none; }
+.mchip .me-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--me); border: 2px solid #fff; flex: none; }
+.say { margin: 8px 12px 0; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text); background: rgba(12, 16, 28, .86); border: 1px solid rgba(255,255,255,.12); width: fit-content; max-width: calc(100% - 24px); word-break: keep-all; }
+
+/* 아래 띠: 불 켜진 가게 가까운 순 */
+.strip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 26px 0 max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, rgba(5, 7, 13, .9) 30%, #05070d 70%); transition: opacity .3s, transform .3s; }
+.strip.away { opacity: 0; transform: translateY(20px); pointer-events: none; }
+.strip h2 { font-size: 16px; font-weight: 800; letter-spacing: -.02em; padding: 0 14px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.strip h2 b { color: var(--lamp); }
+.strip h2 small { font-size: 14px; font-weight: 600; color: var(--sub); }
+.strip .dal { padding: 2px 14px 0; font-size: 14px; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.strip .dal i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset -3px 1px 0 0 var(--dalbit); transform: rotate(-20deg); flex: none; }
+/* 덜 붐비는 골목부터(누르면 골목 고르기 판) */
+.calm { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; width: calc(100% - 24px); min-height: 44px; margin: 6px 12px 2px; padding: 6px 12px; border-radius: 12px; text-align: left; font-size: 14px; font-weight: 700; color: var(--text); background: rgba(14, 19, 34, .94); border: 1px solid rgba(255,255,255,.12); word-break: keep-all; }
+.calm .now { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); white-space: nowrap; }
+.calm .go { color: var(--lamp2); }
+.lv { display: inline-flex; align-items: center; gap: 5px; font-weight: 750; color: var(--text); white-space: nowrap; }
+.lv::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--mute)); flex: none; }
+.lv1 { --c: var(--go); } .lv2 { --c: var(--wait); } .lv3 { --c: #ff9a3d; } .lv4 { --c: var(--stop); } .lv0 { color: var(--sub); }
+.strip .dal em { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 8px var(--lamp); flex: none; }
+.arealist small .lv { margin-right: 8px; }
+.cards { display: flex; gap: 8px; padding: 10px 12px 2px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.cards::-webkit-scrollbar { display: none; }
+.ncard { flex: none; width: 216px; min-height: 92px; scroll-snap-align: start; text-align: left; display: grid; gap: 2px; align-content: start; padding: 12px 14px; border-radius: 16px;
+  background: rgba(14, 19, 34, .94); border: 1px solid rgba(255,255,255,.1); }
+.ncard .n { font-size: 16px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; }
+.ncard .n::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 8px var(--lamp); flex: none; }
+.ncard.tip .n::before { background: #fff; box-shadow: 0 0 0 2px #0e1322, 0 0 0 3px rgba(255,255,255,.6); }
+.ncard .k { font-size: 14px; color: var(--sub); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ncard .t { font-size: 14px; font-weight: 750; color: var(--lamp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ncard.on { border-color: var(--lamp); }
+.empty { margin: 10px 12px 2px; padding: 14px 16px; border-radius: 16px; background: rgba(14, 19, 34, .94); border: 1px solid rgba(255,255,255,.1); font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.empty b { display: block; font-size: 17px; font-weight: 800; margin-bottom: 2px; }
+.empty span { color: var(--sub); }
+.empty .linkrow { margin-top: 2px; }
+
+/* 판 */
+.sheet { max-height: 76vh; }
+.sheet.pickers h3, #legend h3 { font-size: 20px; margin: 4px 0 10px; }
+.arealist { display: grid; gap: 8px; }
+.arealist button { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--field); border: 1px solid var(--line); font-size: 16px; font-weight: 750; text-align: left; }
+.arealist button.on { border-color: var(--lamp); background: rgba(255, 181, 71, .08); }
+.arealist small { font-size: 14px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.arealist button > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.arealist .pill { margin: 0; min-height: 0; padding: 4px 10px; box-shadow: none; }
+/* 범례 그림 안 글자(온 · 달빛 · 내 가게)가 14px 아래로 내려가지 않게 그림을 1.5배로 */
+#legend .lg-row { grid-template-columns: 84px 1fr; }
+#legend .lg-row svg { width: 84px; height: 84px; }
+.sheet .x { position: absolute; right: 10px; top: 12px; }
+.sheet .tiny { margin-top: 10px; }
+
+/* 좁은 휴대폰(420px 아래): 칩 두 줄이 옆으로 안 잘리게 조금 촘촘하게 · 골목 이름이 길면 그 칩만 말줄임 */
+@media (max-width: 420px) {
+  .rowx { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .rowx .mchip { padding: 0 10px; font-size: 14px; gap: 5px; }
+  #areaBtn { flex: 0 1 auto; min-width: 96px; }
+  #areaName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ── 반응형: 휴대폰 · 태블릿 세로 = 지도 한 판 + 위 띠 + 아래 가로 띠 / 넓은 화면(960px~) = 왼쪽 목록 칸 + 오른쪽 큰 지도 ──
+   한 판이 폭에 맞춰 바뀜(PC판 · 모바일판 따로 없음) · 지도는 svgmap 이 크기 바뀜을 보고 다시 그림 */
+.side { display: contents; }
+@media (min-width: 960px) {
+  :root { --side: clamp(380px, 30vw, 480px); --cardw: 420px; }
+  #map { left: var(--side); transition: none; }
+  .side { position: absolute; left: 0; top: 0; bottom: 0; width: var(--side); z-index: 5; display: flex; flex-direction: column; background: #070a13; border-right: 1px solid rgba(255,255,255,.1); }
+  .top { position: static; flex: none; padding-bottom: 12px; }
+  .rowx { flex-wrap: wrap; overflow: visible; }
+  .strip { position: static; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 0 0; background: none; border-top: 1px solid rgba(255,255,255,.08); }
+  .strip.away { opacity: 1; transform: none; pointer-events: auto; }
+  .cards { flex: 1; min-height: 0; flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; padding-bottom: 14px; }
+  .ncard { width: auto; }
+  /* 불빛 카드 = 목록 칸 아래쪽에 올라옴 */
+  #sheet { left: 0; bottom: 0; width: var(--side); max-height: min(76vh, calc(100vh - 190px)); border-radius: 26px 26px 0 0; transform: translateY(105%); }
+  #sheet.show { transform: none; }
+  #sheet .grab { visibility: hidden; height: 0; margin: 0 0 8px; }
+}
+@media (min-width: 1280px) {
+  /* 목록 옆에 카드 칸이 하나 더 서고 지도는 그만큼 비켜남(누른 불이 카드에 안 가림) */
+  #sheet { left: var(--side); top: 0; bottom: 0; width: var(--cardw); max-height: none; border-radius: 0; border-width: 0 1px 0 0; padding-top: 18px; box-shadow: 20px 0 60px rgba(0,0,0,.45); transform: translateX(-28px); opacity: 0; transition: transform .3s, opacity .3s, visibility 0s linear .3s; }
+  #sheet.show { transform: none; opacity: 1; transition: transform .3s, opacity .3s; }
+  body.card-open #map { left: calc(var(--side) + var(--cardw)); }
+}
+</style>
+</head>
+<body>
+<div id="map" aria-label="불 켜진 골목 지도"></div>
+
+<div class="side">
+<div class="top">
+  <div class="demo-band hidden" id="demoBand">시연 시계</div>
+  <button class="train-band hidden" id="tband" type="button" aria-label="막차 안내">
+    <span class="ln none" id="tln"></span>
+    <span class="tx"><b id="tb1"></b><small id="tb2"></small></span>
+  </button>
+  <div class="rowx" id="row1">
+    <button class="mchip pick" id="areaBtn" type="button" aria-haspopup="dialog"><span id="areaName">건대 맛의거리</span></button>
+    <button class="mchip" id="meBtn" type="button"><span class="me-dot" aria-hidden="true"></span>내 근처</button>
+    <button class="mchip" id="legendBtn" type="button">불빛 읽는 법</button>
+  </div>
+  <div class="rowx" id="row2" role="group" aria-label="가게 종류 고르기">
+    <button class="mchip on" data-f="all" type="button" aria-pressed="true">불 켜진 가게 <span class="cnt" id="cnt">0</span></button>
+    <button class="mchip" data-f="food" type="button" aria-pressed="false">식사</button>
+    <button class="mchip" data-f="bar" type="button" aria-pressed="false">술집</button>
+    <button class="mchip" data-f="onnuri" type="button" aria-pressed="false">온누리 되는 곳</button>
+  </div>
+  <div class="say hidden" id="say" role="status" aria-live="polite"></div>
+</div>
+
+<section class="strip" id="strip" aria-label="불 켜진 가게 가까운 순">
+  <h2><span>불 켜진 가게 <b id="cnt2">0</b>곳</span><small id="sortBy"></small></h2>
+  <button class="calm hidden" id="calmBtn" type="button" aria-haspopup="dialog"></button>
+  <div class="dal hidden" id="prom"><em aria-hidden="true"></em><span id="promTx"></span></div>
+  <div class="dal hidden" id="dal"><i aria-hidden="true"></i><span id="dalTx"></span></div>
+  <div class="cards" id="cards"></div>
+</section>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-label="불빛 카드" aria-hidden="true"></div>
+
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet pickers" id="areaSheet" role="dialog" aria-label="골목 고르기" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <button class="icon-btn x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h3>어느 골목을 볼까요</h3>
+  <p class="tiny" id="areaSrc" style="margin:-4px 0 10px"></p>
+  <div class="arealist" id="areaList"></div>
+  <p class="tiny">달빛야장 골목 6곳과 성수(현장 체험) · 가게 자리 = 공공데이터포털 상가(상권)정보</p>
+</div>
+<div class="sheet" id="legend" role="dialog" aria-label="불빛 읽는 법" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <button class="icon-btn x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h3>불빛 읽는 법</h3>
+  <div id="legendBody"></div>
+  <p class="tiny">어두운 점 = 아직 불을 안 켠 실제 가게 · 온누리 · 달빛상품권은 결제 전 가게에 확인하세요</p>
+</div>
+<div class="sheet" id="trainSheet" role="dialog" aria-label="막차 안내" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <button class="icon-btn x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h3 id="trainH">막차</h3>
+  <div id="trainBody"></div>
+  <p class="tiny">예정 시각이에요 · 지연 · 갈아타기는 반영하지 않아요 · 술 마셨으면 운전하지 마세요</p>
+</div>
+
+<noscript><p style="padding:2rem">이 화면은 자바스크립트가 필요해요 · <a href="/">처음으로</a></p></noscript>
+<script src="/common.js"></script>
+<script type="module" src="/near.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<title>개인정보 · 저장하는 것과 지우는 법 · 밤장사 신호등</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui.css">
+<style>
+  /* 개인정보(/privacy) — 저장하는 것 · 안 하는 것 · 보관 · 지우는 법 · 서버 표(app/lib/db.mjs)와 지우기 API(/api/owner/forget) 그대로 적음 */
+  .key { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--r2); background: var(--card2); border: 1px solid var(--line); margin-top: 10px; }
+  .key small { font-size: 14px; color: var(--sub); }
+  .key code { font: 600 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
+  .when { display: grid; gap: 4px; padding: 14px; border-radius: var(--r2); background: rgba(169, 155, 255, .1); border: 1px solid rgba(169, 155, 255, .4); margin-bottom: 12px; }
+  .when b { font-size: clamp(20px, 4.6vw, 26px); font-weight: 850; letter-spacing: -.03em; color: #e4dfff; word-break: keep-all; }
+  .when small { font-size: 14px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+  .wipe .btn { margin-top: 14px; }
+  .wipe .result { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<header class="bar">
+  <a class="brand" href="/"><span class="mark lampmark"><i></i><i></i><i class="on"></i></span>밤장사 신호등</a>
+  <a class="back" href="/" id="back">‹ 처음으로</a>
+</header>
+
+<main class="doc wide">
+  <div class="doc-head">
+    <h1>무엇을 저장하고, 무엇을 저장하지 않는지</h1>
+    <p>이름 · 전화번호 · 이메일 · 비밀번호를 묻지 않고 로그인도 없어요. 이 브라우저가 만든 무작위 글자(기기 열쇠) 하나로 내 기록을 알아봐요.</p>
+  </div>
+
+  <div class="doc-grid three">
+    <section class="card" aria-label="저장하지 않는 것">
+      <div class="h2">저장하지 않아요</div>
+      <ul class="dots no">
+        <li><b>손님 위치</b><small>[내 근처]를 눌러도 위치는 이 휴대폰 안에서 거리 계산에만 쓰고 서버로 보내지 않아요 · 가게 제보의 '300m 안' 판단도 휴대폰이 해요</small></li>
+        <li><b>걷기 안내의 위치 · 손전등</b><small>[길 안내 시작]을 누른 동안만 위치를 받아 남은 거리 · 방향을 이 휴대폰 안에서 셈해요(서버로 보내지 않고 저장하지 않아요) · [손전등으로도 신호 받기]를 누르면 카메라 허락을 묻지만 불빛을 켤 때만 잠깐 열고 바로 꺼요 — 사진 · 영상은 찍지도 보내지도 않아요</small></li>
+        <li><b>이름 · 전화번호 · 이메일 · 비밀번호</b><small>받는 칸이 없어요 · 지도 앱 관리 화면은 그 서비스에서 직접 로그인해요</small></li>
+        <li><b>어느 가게 카드를 봤는지 · 어디로 갔는지</b><small>기록하지 않아요</small></li>
+        <li><b>사장님 가게의 실제 매출 장부</b><small>신호 셈에는 사장님이 넣은 어림 숫자(테이블 수 · 한 테이블 금액 · 비용)만 써요</small></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-label="이 휴대폰에 남는 것">
+      <div class="h2">이 휴대폰에만 남아요</div>
+      <ul class="dots">
+        <li><b>기기 열쇠</b><small>이 브라우저가 만든 무작위 22자 · 사람을 알아볼 정보가 아니에요</small></li>
+        <li><b>사장님이 넣은 가게 숫자 · 가게 설정</b><small>닫는 시각 · 사람 수 · 비용 · 메뉴 등 · 다시 열 때 채워 두려고</small></li>
+        <li><b>마지막으로 본 골목 · 마지막 신호</b><small>연결이 끊겨도 화면이 비지 않게</small></li>
+        <li><b>이미 보낸 제보 표시</b><small>같은 제보를 두 번 보내지 않게</small></li>
+      </ul>
+      <div class="key"><small>이 브라우저의 기기 열쇠</small><code id="dev">-</code></div>
+    </section>
+
+    <section class="card" aria-label="서버에 남는 것">
+      <div class="h2">서버에 남아요</div>
+      <ul class="dots">
+        <li><b>사장님 등록</b><small>기기 열쇠 · 고른 가게 · 닫는 시각 · 같이 남는 사람 수 · 시급 · 전기 · 가스 · 재료비 비율 · 테이블 숫자 · 6자리 이어 쓰기 번호</small></li>
+        <li><b>오늘 밤 정한 것 · 켠 불</b><small>연다 · 쉰다 · 마감 시각 · 누른 시각 · 손님 지도에는 가게 이름과 마감 시각만 보여요</small></li>
+        <li><b>알림 구독</b><small>알림을 켠 사장님만 · 브라우저가 내준 알림 주소와 열쇠 · 보낸 기록(날짜 · 제목)</small></li>
+        <li><b>가게 설정</b><small>대표 메뉴 · 1인 가격 · 인원 · 술 위주 · 상품권 받아요</small></li>
+        <li><b>체험 · 손님 제보</b><small>체험으로 맡은 가게(기기 열쇠 · 가게) · 제보(기기 열쇠 · 가게 · 종류 · 시각 — 하루 한 번 넘게 못 보내게)</small></li>
+        <li><b>세는 숫자</b><small>QR 로 들어온 횟수 · 체험한 기기 수 — 숫자만</small></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-label="보관 기간">
+      <div class="h2">언제까지 두나요</div>
+      <div class="when"><b>12월 19일(토) 13:00 에 체험 기록을 지워요</b><small>2026 서울 야간경제 해커톤 본선이 끝난 뒤 한 번</small></div>
+      <ul class="dots">
+        <li><b>그때 지우는 것</b><small>체험 · 시연으로 켠 불 · 체험으로 맡은 가게 · 시연 시계가 켜진 동안 등록한 사장님 기록과 그 밤 기록</small></li>
+        <li><b>실제로 등록한 사장님 기록</b><small>사장님이 지우기 전까지 둬요 · 아래 단추로 바로 지울 수 있어요</small></li>
+        <li><b>켠 불</b><small>마감 시각이 지나면 손님 지도에서 사라져요</small></li>
+      </ul>
+    </section>
+
+    <section class="card wipe" aria-label="지우는 법">
+      <div class="h2">지우는 법</div>
+      <p>아래 단추를 누르면 서버의 사장님 기록 · 정한 밤 · 알림 구독을 지우고 오늘 켠 불을 꺼요. 이 휴대폰에 남긴 값과 기기 열쇠도 같이 지워요.</p>
+      <p><small>손님 제보 기록(기기 열쇠 · 가게 · 종류 · 시각)은 이 단추로 지워지지 않아요 · 기기 열쇠를 지우면 더는 이 휴대폰과 이어지지 않아요</small></p>
+      <button class="btn ghost" id="wipeBtn" type="button">내 기록 지우기</button>
+      <div class="linkrow hidden" id="sure"><button type="button" id="yes">네, 지울게요</button><button type="button" id="no">그만둘게요</button></div>
+      <div class="result hidden" id="wipeRes" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="밖에서 받는 자료">
+      <div class="h2">밖에서 받는 자료</div>
+      <ul class="dots">
+        <li>가게 이름 · 업종 · 자리는 공공데이터포털 소상공인 상가(상권)정보예요<small>누구나 받는 공개 자료 · 개인 사업자 대표 이름은 쓰지 않아요</small></li>
+        <li>영업시간 · 대표 메뉴 일부는 사장님이 지도 · 플랫폼에 설정해 둔 공개 정보를 가져와 등록한 값이에요<small>카드에 '지도 · 플랫폼 공개 정보 · 받은 기간' 딱지를 붙여요 · 사장님이 넣은 값이 먼저예요</small></li>
+        <li>[카카오맵으로 걷기]를 누르면 카카오맵이 새로 열려요<small>그 뒤는 카카오맵의 처리 방침을 따라요</small></li>
+      </ul>
+      <p style="margin-top:12px"><a class="inl" href="/how">식과 출처 보기 ›</a></p>
+    </section>
+  </div>
+</main>
+
+<p class="foot" style="padding-bottom:40px">팀 불켜는골목 · 2026 서울 야간경제 활성화 해커톤 본선 출품작 · 이 글은 2026-12-15 기준이에요</p>
+
+<script src="/common.js"></script>
+<script>
+// 개인정보 화면 — 기기 열쇠 보여 주기 · 내 기록 지우기(POST /api/owner/forget {device} + 이 휴대폰 nh.* 지움)
+(function () {
+  const NH = window.NH;
+  const $ = (id) => document.getElementById(id);
+  // 사장님 화면에서 왔으면 그쪽으로 돌아가기
+  if (/\/owner/.test(document.referrer || '') || NH.mem.get('owner', null)) { $('back').href = '/owner'; $('back').textContent = '‹ 오늘 밤 신호'; }
+  let had = false;
+  try { had = !!localStorage.getItem('nh.device'); } catch { /* 저장소 못 씀 */ }
+  $('dev').textContent = had ? NH.device() : '아직 없어요(사장님 등록 · 체험 · 제보 때 만들어져요)';
+  $('wipeBtn').addEventListener('click', () => { $('sure').classList.remove('hidden'); $('wipeBtn').classList.add('hidden'); });
+  $('no').addEventListener('click', () => { $('sure').classList.add('hidden'); $('wipeBtn').classList.remove('hidden'); });
+  $('yes').addEventListener('click', async () => {
+    $('sure').classList.add('hidden');
+    const res = $('wipeRes');
+    let server = '서버에 남은 기록이 없었어요';
+    let ok = true;
+    if (had) {
+      try {
+        const r = await NH.post('/api/owner/forget', { device: NH.device() });
+        server = r && r.removed ? '서버의 사장님 기록 · 알림 구독을 지웠어요' : '서버에 사장님 기록이 없었어요';
+      } catch (e) { ok = false; server = '서버 기록은 지우지 못했어요(' + (e.message || '연결 안 됨') + ') · 잠시 뒤 다시 눌러 주세요'; }
+    }
+    if (ok) {
+      try { Object.keys(localStorage).filter((k) => k.startsWith('nh.') || k.startsWith('nh:')).forEach((k) => localStorage.removeItem(k)); } catch { /* 저장소 못 씀 */ }
+      $('dev').textContent = '지웠어요';
+    } else $('wipeBtn').classList.remove('hidden');
+    res.className = 'result' + (ok ? ' ok' : '');
+    res.textContent = ok ? server + ' · 이 휴대폰에 남긴 값도 지웠어요' : server;
+  });
+})();
+</script>
+</body>
+</html>

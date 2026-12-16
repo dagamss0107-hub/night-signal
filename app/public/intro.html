@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>불켜는골목 · 밤장사 신호등 — 이야기</title>
+<style>
+/* 밤장사 신호등 · 오프닝 이야기(MM10) — 휴대폰 390×844 · 무대 1920×1080(?stage=1)
+   글꼴은 앱 안 파일(외부 CDN · 웹 글꼴 링크 없음) · 소리 없음 · 깜빡임 없음 */
+@font-face {
+  font-family: 'Pretendard';
+  src: url('fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920; font-style: normal; font-display: swap;
+}
+:root {
+  --bg: #05070d; --bg2: #0a1020;
+  --text: #f3f5fb; --sub: #b4bcd0; --mute: #8c95ad;
+  --lamp: #ffb547; --lamp2: #ffd58a; --go: #2fe39a; --wait: #ffc83d; --stop: #ff5d6c;
+  --line: rgba(255, 255, 255, .12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  background: var(--bg); color: var(--text); overflow: hidden;
+  font-size: 16px; line-height: 1.45; letter-spacing: -.01em;
+  font-feature-settings: 'tnum' 1;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+button, a { font: inherit; color: inherit; text-decoration: none; border: 0; background: none; cursor: pointer; }
+#sky { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+.vig { position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 46%, transparent 58%, rgba(0, 0, 0, .62) 100%); }
+.scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 42%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(5, 7, 13, .72) 55%, rgba(5, 7, 13, .9)); }
+
+/* ── 위: 장면 진행 막대 + 건너뛰기 ── */
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 0 16px; pointer-events: none; }
+.prog { flex: 1; display: flex; gap: 4px; }
+.prog i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .16); overflow: hidden; position: relative; }
+.prog i b { position: absolute; inset: 0; width: 0; background: rgba(255, 233, 196, .92); }
+.skip { margin-left: auto; pointer-events: auto; min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 700;
+  color: var(--text); background: rgba(255, 255, 255, .09); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.skip:focus-visible, .btn:focus-visible, .role:focus-visible, .again:focus-visible { outline: 3px solid var(--lamp2); outline-offset: 3px; }
+
+/* ── 장면 글 ── */
+.sc { position: fixed; z-index: 10; left: 20px; right: 20px; pointer-events: none; opacity: 0; }
+.sc.at-bottom { bottom: calc(66px + env(safe-area-inset-bottom)); }
+.sc.at-top { top: calc(58px + env(safe-area-inset-top)); }
+.kick { font-size: 15px; font-weight: 700; color: var(--lamp2); letter-spacing: 0; margin-bottom: 6px; }
+.sc h1 { font-size: 27px; line-height: 1.28; font-weight: 800; letter-spacing: -.035em; text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
+.cap { margin-top: 8px; font-size: 15px; color: var(--sub); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+.cap b { color: var(--text); font-weight: 700; }
+.num { margin-top: 12px; padding: 12px 14px 13px; border-radius: 16px; background: rgba(8, 11, 22, .62);
+  border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.num .lb { font-size: 15px; color: var(--sub); }
+.num .big { font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; white-space: nowrap; }
+.num .big .old { color: var(--sub); font-weight: 700; }
+.num .big .arr { color: var(--mute); font-weight: 500; margin: 0 4px; }
+.num .big .now { color: var(--lamp2); }
+.num .delta { font-size: 18px; font-weight: 800; color: #ff8f7a; margin-top: 2px; }
+.num .areas { font-size: 15px; color: var(--sub); margin-top: 4px; }
+
+/* ── 아래: 출처 · 정직 딱지 ── */
+.foot { position: fixed; z-index: 20; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none; }
+.src { position: relative; flex: 1; min-height: 20px; font-size: 14px; line-height: 1.35; color: var(--mute); }
+.src span { position: absolute; left: 0; bottom: 0; opacity: 0; }
+.tag { flex: none; position: relative; min-width: 92px; height: 30px; }
+.tag span { position: absolute; right: 0; bottom: 0; opacity: 0; padding: 4px 11px; border-radius: 99px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tag .real { background: rgba(47, 227, 154, .14); color: #8ff0c6; border: 1px solid rgba(47, 227, 154, .35); }
+.tag .imag { background: rgba(180, 150, 255, .14); color: #d3c3ff; border: 1px solid rgba(180, 150, 255, .38); }
+
+/* ── 사장님 혼잣말 말풍선(3장면) ── */
+.bubble { position: fixed; z-index: 12; left: 0; top: 0; opacity: 0; pointer-events: none; max-width: 270px;
+  padding: 10px 14px 11px; border-radius: 16px; background: rgba(12, 16, 30, .92); border: 1px solid rgba(255, 213, 138, .4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font-size: 17px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.bubble small { display: block; font-size: 14px; font-weight: 600; color: var(--mute); margin-bottom: 2px; }
+.bubble::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -7px; width: 12px; height: 12px; margin-left: -6px;
+  background: rgba(12, 16, 30, .92); border-right: 1px solid rgba(255, 213, 138, .4); border-bottom: 1px solid rgba(255, 213, 138, .4); transform: rotate(45deg); }
+.mark { position: fixed; z-index: 12; left: 0; top: 0; opacity: 0; pointer-events: none; padding: 4px 11px; border-radius: 99px;
+  background: var(--lamp2); color: #1c1305; font-size: 14px; font-weight: 800; white-space: nowrap; box-shadow: 0 0 22px rgba(255, 213, 138, .45); }
+
+/* ── 휴대폰 알림(4장면) ── */
+.phone { position: fixed; z-index: 14; opacity: 0; pointer-events: none; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom));
+  width: min(350px, calc(100vw - 32px)); transform: translateX(-50%);
+  padding: 14px 16px 15px; border-radius: 22px; background: rgba(16, 20, 34, .94); border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .4); }
+.ph-top { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--sub); }
+.ph-top .ic { width: 22px; height: 22px; border-radius: 7px; background: #141a2b; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.ph-top .ic i { width: 4px; height: 4px; border-radius: 50%; background: #39415a; }
+.ph-top .ic i.g { background: var(--go); }
+.ph-top .tm { margin-left: auto; }
+.ph-sig { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.lights { display: flex; gap: 5px; padding: 6px 8px; border-radius: 99px; background: #0b0f1c; border: 1px solid var(--line); }
+.lights i { width: 14px; height: 14px; border-radius: 50%; background: #262d40; transition: none; }
+.ph-sig b { font-size: 20px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+.ph-num { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ph-num .v { font-size: 26px; font-weight: 800; color: var(--go); letter-spacing: -.02em; }
+.ph-num .u { font-size: 15px; color: var(--sub); }
+.ex { font-size: 14px; font-weight: 700; color: #d3c3ff; border-bottom: 2px dashed rgba(211, 195, 255, .7); line-height: 1.2; }
+
+/* ── 끝: 로고 + 시작하기 + 고르기 ── */
+.final { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px 24px 70px; text-align: center; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(5, 7, 13, .84), rgba(5, 7, 13, .5) 70%, rgba(5, 7, 13, .2)); }
+.final.on { pointer-events: auto; }
+.logo-mark { display: inline-flex; gap: 6px; padding: 7px 10px; border-radius: 99px; background: #101523; border: 1px solid var(--line); margin-bottom: 16px; }
+.logo-mark i { width: 12px; height: 12px; border-radius: 50%; background: #2a3146; }
+.logo-mark i.on { background: var(--lamp); box-shadow: 0 0 14px var(--lamp), 0 0 30px rgba(255, 181, 71, .5); }
+.final h2 { font-size: 40px; font-weight: 900; letter-spacing: -.05em; line-height: 1.1; text-shadow: 0 0 40px rgba(255, 181, 71, .35); }
+.final .sub { margin-top: 8px; font-size: 18px; font-weight: 700; color: var(--lamp2); }
+.final .one { margin-top: 14px; font-size: 16px; color: var(--sub); max-width: 330px; text-wrap: balance; }
+.btn { margin-top: 26px; min-height: 56px; padding: 0 34px; border-radius: 99px; font-size: 18px; font-weight: 800;
+  background: var(--lamp); color: #1c1305; box-shadow: 0 10px 34px rgba(255, 181, 71, .35); }
+.roles { display: none; margin-top: 22px; width: min(360px, 100%); flex-direction: column; gap: 10px; }
+.final.roles-on .roles { display: flex; }
+.final.roles-on .btn { display: none; }
+.role { display: flex; align-items: center; gap: 14px; text-align: left; min-height: 64px; padding: 12px 16px; border-radius: 18px;
+  background: rgba(16, 20, 34, .88); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.role:active { background: rgba(30, 36, 56, .95); }
+.role .ri { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 12px var(--lamp); }
+.role.g .ri { background: #cfe3ff; box-shadow: 0 0 12px #9cc2ff; }
+.role.y .ri { background: var(--lamp2); box-shadow: 0 0 12px var(--lamp2); }
+.role b { display: block; font-size: 18px; font-weight: 800; }
+.role span { display: block; font-size: 14px; color: var(--sub); }
+.role .go { margin-left: auto; color: var(--mute); font-size: 20px; }
+.again { margin-top: 18px; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
+.role.stage-only { display: none; }
+body.stage .role.stage-only { display: flex; }
+.err { position: fixed; z-index: 26; left: 20px; right: 20px; top: 40%; text-align: center; font-size: 16px; color: var(--sub); }
+
+/* ── 가로 화면(PC · 무대): 글은 왼쪽 칸 ── */
+body.land .sc { left: 5vw; right: auto; width: min(30vw, 560px); }
+body.land .sc.at-bottom, body.land .sc.at-top { top: auto; bottom: 15vh; }
+body.land .scrim { top: 0; height: auto; width: 46vw; right: auto;
+  background: linear-gradient(90deg, rgba(5, 7, 13, .82), rgba(5, 7, 13, .5) 60%, transparent); }
+body.land .phone { left: auto; right: 5vw; bottom: auto; top: 50%; transform: translateY(-50%); width: clamp(300px, 24vw, 480px); }
+body.land .foot { left: 5vw; right: 3vw; }
+body.land .top { padding-left: 5vw; padding-right: 3vw; }
+body.land .prog { max-width: 30vw; }
+
+/* ── 무대(?stage=1 · 1920×1080 기준 큰 글 · 화면 높이 비례) ── */
+body.stage { font-size: 2vh; }
+body.stage .top { padding-top: 3vh; }
+body.stage .prog i { height: .5vh; }
+body.stage .skip { min-height: 5vh; padding: 0 2.2vh; font-size: 2vh; }
+body.stage .sc { width: 34vw; }
+body.stage .kick { font-size: 2.6vh; margin-bottom: 1vh; }
+body.stage .sc h1 { font-size: 5.6vh; }
+body.stage .cap { font-size: 2.3vh; margin-top: 1.2vh; }
+body.stage .num { margin-top: 2vh; padding: 2vh 2.4vh; border-radius: 2.4vh; }
+body.stage .num .lb { font-size: 2.3vh; }
+body.stage .num .big { font-size: 6.4vh; }
+body.stage .num .delta { font-size: 3.4vh; }
+body.stage .num .areas { font-size: 2.2vh; }
+body.stage .foot { bottom: 3vh; }
+body.stage .src { font-size: 1.9vh; min-height: 2.6vh; }
+body.stage .tag { min-width: 14vh; height: 4vh; }
+body.stage .tag span { font-size: 1.9vh; padding: .6vh 1.6vh; }
+body.stage .bubble { font-size: 2.8vh; max-width: none; padding: 1.4vh 2vh; border-radius: 2vh; }
+body.stage .bubble small { font-size: 1.8vh; }
+body.stage .mark { font-size: 2vh; padding: .6vh 1.6vh; }
+body.stage .phone { width: 27vw; padding: 2.4vh 2.6vh; border-radius: 3vh; }
+body.stage .ph-top { font-size: 1.9vh; }
+body.stage .ph-top .ic { width: 3vh; height: 3vh; border-radius: 1vh; }
+body.stage .lights i { width: 2.2vh; height: 2.2vh; }
+body.stage .ph-sig b { font-size: 3.2vh; }
+body.stage .ph-num .v { font-size: 4.4vh; }
+body.stage .ph-num .u, body.stage .ex { font-size: 2vh; }
+body.stage .final h2 { font-size: 10vh; }
+body.stage .final .sub { font-size: 3.4vh; margin-top: 1.4vh; }
+body.stage .final .one { font-size: 2.6vh; max-width: 60vh; margin-top: 2vh; }
+body.stage .btn { min-height: 7.4vh; font-size: 3vh; padding: 0 5vh; margin-top: 4vh; }
+body.stage .logo-mark i { width: 2vh; height: 2vh; }
+body.stage .roles { width: 54vh; gap: 1.4vh; }
+body.stage .role { min-height: 8.6vh; border-radius: 2.4vh; }
+body.stage .role b { font-size: 2.8vh; }
+body.stage .role span { font-size: 1.9vh; }
+body.stage .again { font-size: 2vh; }
+body.stage .role .go { font-size: 3.4vh; }
+body.stage .role .ri { width: 2vh; height: 2vh; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="vig" aria-hidden="true"></div>
+<div class="scrim" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="prog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <button id="skip" class="skip" type="button" aria-keyshortcuts="S Escape" title="건너뛰기(S 키)">건너뛰기 ›</button>
+</header>
+
+<!-- 1) 우주에서 본 서울의 밤 · 실제 데이터 -->
+<section class="sc at-bottom" id="s1">
+  <p class="kick">우주에서 내려다본 서울</p>
+  <h1>2023년, 서울의 밤 9시</h1>
+  <p class="cap">불빛 하나 = 상권 하나<br>밝기 = 그 상권의 <b>밤 9~12시 외식 매출</b></p>
+</section>
+
+<!-- 2) 꺼져 가는 서울 · 실제 데이터 -->
+<section class="sc at-bottom" id="s2">
+  <h1>해가 지면, 골목부터 꺼집니다</h1>
+  <div class="num" id="num2">
+    <p class="lb">서울 밤 9~12시 외식 매출 · 1년</p>
+    <p class="big"><span class="old">5.006조</span><span class="arr">→</span><span class="now" id="cnt">5.006조</span></p>
+    <p class="delta" id="dl">−0.0% · −0억 원</p>
+    <p class="areas" id="ar">2년 새 밤 매출이 준 상권 <b id="arn">1,046</b>곳 / 1,577곳</p>
+  </div>
+</section>
+
+<!-- 3) 어두운 시장 클로즈업 · 상상 장면(숫자는 실제) -->
+<section class="sc at-top" id="s3">
+  <p class="kick">도봉구 · 창동역 상점가</p>
+  <h1>밤 9~12시 외식 매출<br>2년 새 <span style="color:#ff8f7a">−12.0%</span></h1>
+</section>
+<div class="bubble" id="bubble"><small>사장님 혼잣말</small>오늘 밤, 한 시간 더 열면 남을까?</div>
+
+<!-- 4) 작은 불 하나 · 상상 장면 · 숫자는 예시 -->
+<section class="sc at-top" id="s4">
+  <h1>작은 불 하나</h1>
+  <p class="cap">저녁 6시, 신호가 초록이면 한 시간 더 엽니다</p>
+</section>
+<div class="phone" id="phone" aria-label="휴대폰 알림 예시">
+  <div class="ph-top"><span class="ic"><i></i><i></i><i class="g"></i></span>밤장사 신호등<span class="tm">오후 6:00</span></div>
+  <div class="ph-sig">
+    <span class="lights" aria-hidden="true"><i id="lr"></i><i id="ly"></i><i id="lg"></i></span>
+    <b>오늘은 밤 11시까지 여세요</b>
+  </div>
+  <div class="ph-num"><span class="v">+8만 원</span><span class="u">(어림)</span><span class="ex">예시</span></div>
+</div>
+
+<!-- 5) 번짐 · 상상 장면 -->
+<section class="sc at-top" id="s5">
+  <h1>옆 가게도 하나씩</h1>
+  <p class="cap">같이 여는 날, 골목이 통째로 밝아져요</p>
+</section>
+<div class="mark" id="mark">같이 여는 날</div>
+
+<!-- 6) 다시 하늘로 · 상상 장면 -->
+<section class="sc at-bottom" id="s6">
+  <h1>함께 켜면,<br>골목이 다시 밝아집니다</h1>
+  <p class="cap" id="cap6">노란 고리 = 먼저 켜 볼 8개 골목(달빛야장 6곳 · 성수 2곳)</p>
+</section>
+
+<div class="foot" aria-hidden="true">
+  <p class="src">
+    <span id="src1">출처 · 서울 열린데이터광장 추정매출-상권 2023 · 2025 · 외식 10업종 · 상권 1,577곳</span>
+    <span id="src3">가게 자리 · 공공데이터포털 소상공인 상가정보(2026-09) · 매출 · 서울 열린데이터광장</span>
+    <span id="src4">상상 장면이에요 · 알림 숫자는 예시예요</span>
+    <span id="src6">상상 장면이에요 · 불빛 자리만 실제 상권</span>
+  </p>
+  <p class="tag"><span class="real" id="tagR">실제 데이터</span><span class="imag" id="tagI">상상 장면</span></p>
+</div>
+
+<div class="final" id="final">
+  <span class="logo-mark" aria-hidden="true"><i></i><i class="on"></i><i></i></span>
+  <h2>불켜는골목</h2>
+  <p class="sub">밤장사 신호등</p>
+  <p class="one">저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 드려요</p>
+  <button class="btn" id="start" type="button">시작하기</button>
+  <nav class="roles" aria-label="누구세요">
+    <a class="role" href="/owner"><i class="ri"></i><span><b>사장님이에요</b><span>오늘 밤 신호와 근거 3줄 보기</span></span><em class="go">›</em></a>
+    <a class="role g" href="/near"><i class="ri"></i><span><b>손님이에요</b><span>가까운 불 켜진 가게 찾기</span></span><em class="go">›</em></a>
+    <a class="role y" href="/try"><i class="ri"></i><span><b>체험해 볼래요</b><span>사장님이 되어 불 하나 켜 보기 · 1분</span></span><em class="go">›</em></a>
+    <a class="role stage-only" href="/stage"><i class="ri"></i><span><b>무대 화면</b><span>발표용 서울 밤 지도</span></span><em class="go">›</em></a>
+  </nav>
+  <button class="again" id="again" type="button">이야기 다시 보기</button>
+</div>
+
+<noscript><p class="err">이 화면은 자바스크립트가 필요해요 · <a href="/" style="color:#ffd58a">처음으로</a></p></noscript>
+<script type="module" src="intro.js"></script>
+</body>
+</html>

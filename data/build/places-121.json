@@ -1,0 +1,849 @@
+[
+ {
+  "cat": "관광특구",
+  "no": 1,
+  "cd": "POI001",
+  "nm": "강남 MICE 관광특구",
+  "en": "Gangnam MICE Special Tourist Zone"
+ },
+ {
+  "cat": "관광특구",
+  "no": 2,
+  "cd": "POI002",
+  "nm": "동대문 관광특구",
+  "en": "Dongdaemun Fashion Town Special Tourist Zone"
+ },
+ {
+  "cat": "관광특구",
+  "no": 3,
+  "cd": "POI003",
+  "nm": "명동 관광특구",
+  "en": "Myeong-dong Namdaemun Bukchang-dong Da-dong Mugyo-dong Special Tourist Zone"
+ },
+ {
+  "cat": "관광특구",
+  "no": 4,
+  "cd": "POI004",
+  "nm": "이태원 관광특구",
+  "en": "Itaewon Special Tourist Zone"
+ },
+ {
+  "cat": "관광특구",
+  "no": 5,
+  "cd": "POI005",
+  "nm": "잠실 관광특구",
+  "en": "Jamsil Special Tourist Zone"
+ },
+ {
+  "cat": "관광특구",
+  "no": 6,
+  "cd": "POI006",
+  "nm": "종로·청계 관광특구",
+  "en": "Jongno Cheonggye Special Toruist Zone"
+ },
+ {
+  "cat": "관광특구",
+  "no": 7,
+  "cd": "POI007",
+  "nm": "홍대 관광특구",
+  "en": "HongDae Culture & Arts Special Tourist Zone"
+ },
+ {
+  "cat": "고궁·문화유산",
+  "no": 8,
+  "cd": "POI008",
+  "nm": "경복궁",
+  "en": "Gyeongbokgung Palace"
+ },
+ {
+  "cat": "고궁·문화유산",
+  "no": 9,
+  "cd": "POI009",
+  "nm": "광화문·덕수궁",
+  "en": "Gwanghwamun & Deoksugung Palace"
+ },
+ {
+  "cat": "고궁·문화유산",
+  "no": 10,
+  "cd": "POI010",
+  "nm": "보신각",
+  "en": "Bosingak"
+ },
+ {
+  "cat": "고궁·문화유산",
+  "no": 11,
+  "cd": "POI011",
+  "nm": "서울 암사동 유적",
+  "en": "Amsa Prehistoric Settlement Site"
+ },
+ {
+  "cat": "고궁·문화유산",
+  "no": 12,
+  "cd": "POI012",
+  "nm": "창덕궁·종묘",
+  "en": "Changdeokgung Palace & Jongmyo Shrine"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 13,
+  "cd": "POI013",
+  "nm": "가산디지털단지역",
+  "en": "Gasan Digital Complex station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 14,
+  "cd": "POI014",
+  "nm": "강남역",
+  "en": "Gangnam station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 15,
+  "cd": "POI015",
+  "nm": "건대입구역",
+  "en": "Konkuk University station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 16,
+  "cd": "POI016",
+  "nm": "고덕역",
+  "en": "Godeok station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 17,
+  "cd": "POI017",
+  "nm": "고속터미널역",
+  "en": "Express Bus Terminal station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 18,
+  "cd": "POI018",
+  "nm": "교대역",
+  "en": "Seoul National University of Education station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 19,
+  "cd": "POI019",
+  "nm": "구로디지털단지역",
+  "en": "Guro Digital Complex station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 20,
+  "cd": "POI020",
+  "nm": "구로역",
+  "en": "Guro station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 21,
+  "cd": "POI021",
+  "nm": "군자역",
+  "en": "Gunja station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 22,
+  "cd": "POI023",
+  "nm": "대림역",
+  "en": "Daerim station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 23,
+  "cd": "POI024",
+  "nm": "동대문역",
+  "en": "Dongdaemun station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 24,
+  "cd": "POI025",
+  "nm": "뚝섬역",
+  "en": "Ttukseom station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 25,
+  "cd": "POI026",
+  "nm": "미아사거리역",
+  "en": "Miasageori station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 26,
+  "cd": "POI027",
+  "nm": "발산역",
+  "en": "Balsan station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 27,
+  "cd": "POI029",
+  "nm": "사당역",
+  "en": "Sadang station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 28,
+  "cd": "POI030",
+  "nm": "삼각지역",
+  "en": "Samgakji station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 29,
+  "cd": "POI031",
+  "nm": "서울대입구역",
+  "en": "Seoul National University station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 30,
+  "cd": "POI032",
+  "nm": "서울식물원·마곡나루역",
+  "en": "Seoul Botanic Park·Magongnaru station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 31,
+  "cd": "POI033",
+  "nm": "서울역",
+  "en": "Seoul station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 32,
+  "cd": "POI034",
+  "nm": "선릉역",
+  "en": "Seolleung station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 33,
+  "cd": "POI035",
+  "nm": "성신여대입구역",
+  "en": "Sungshin Women's University station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 34,
+  "cd": "POI036",
+  "nm": "수유역",
+  "en": "Suyu station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 35,
+  "cd": "POI037",
+  "nm": "신논현역·논현역",
+  "en": "Sinnonhyeon·Nonhyeon station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 36,
+  "cd": "POI038",
+  "nm": "신도림역",
+  "en": "Sindorim station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 37,
+  "cd": "POI039",
+  "nm": "신림역",
+  "en": "Sillim station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 38,
+  "cd": "POI040",
+  "nm": "신촌·이대역",
+  "en": "Sinchon·Ewha Womans University station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 39,
+  "cd": "POI041",
+  "nm": "양재역",
+  "en": "Yangjae station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 40,
+  "cd": "POI042",
+  "nm": "역삼역",
+  "en": "Yeoksam station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 41,
+  "cd": "POI043",
+  "nm": "연신내역",
+  "en": "Yeonsinnae station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 42,
+  "cd": "POI044",
+  "nm": "오목교역·목동운동장",
+  "en": "Omokgyo·Mok-dong Stadium station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 43,
+  "cd": "POI045",
+  "nm": "왕십리역",
+  "en": "Wangsimni station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 44,
+  "cd": "POI046",
+  "nm": "용산역",
+  "en": "Yongsan station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 45,
+  "cd": "POI047",
+  "nm": "이태원역",
+  "en": "Itaewon station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 46,
+  "cd": "POI048",
+  "nm": "장지역",
+  "en": "Jangji station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 47,
+  "cd": "POI049",
+  "nm": "장한평역",
+  "en": "Janghanpyeong station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 48,
+  "cd": "POI050",
+  "nm": "천호역",
+  "en": "Cheonho station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 49,
+  "cd": "POI051",
+  "nm": "총신대입구(이수)역",
+  "en": "Chongshin University(Isu) station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 50,
+  "cd": "POI052",
+  "nm": "충정로역",
+  "en": "Chungjeongno station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 51,
+  "cd": "POI053",
+  "nm": "합정역",
+  "en": "Hapjeong station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 52,
+  "cd": "POI054",
+  "nm": "혜화역",
+  "en": "Hyehwa station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 53,
+  "cd": "POI055",
+  "nm": "홍대입구역(2호선)",
+  "en": "Hongik University station(Line 2)"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 54,
+  "cd": "POI056",
+  "nm": "회기역",
+  "en": "Hoegi station"
+ },
+ {
+  "cat": "발달상권",
+  "no": 55,
+  "cd": "POI058",
+  "nm": "가락시장",
+  "en": "Garak Market"
+ },
+ {
+  "cat": "발달상권",
+  "no": 56,
+  "cd": "POI059",
+  "nm": "가로수길",
+  "en": "Garosu-gil"
+ },
+ {
+  "cat": "발달상권",
+  "no": 57,
+  "cd": "POI060",
+  "nm": "광장(전통)시장",
+  "en": "Gwangjang(Traditional) Market"
+ },
+ {
+  "cat": "발달상권",
+  "no": 58,
+  "cd": "POI061",
+  "nm": "김포공항",
+  "en": "Gimpo Airport"
+ },
+ {
+  "cat": "발달상권",
+  "no": 59,
+  "cd": "POI063",
+  "nm": "노량진",
+  "en": "Noryangjin"
+ },
+ {
+  "cat": "발달상권",
+  "no": 60,
+  "cd": "POI064",
+  "nm": "덕수궁길·정동길",
+  "en": "Deoksugung-gil·Jeongdong-gil"
+ },
+ {
+  "cat": "발달상권",
+  "no": 61,
+  "cd": "POI066",
+  "nm": "북촌한옥마을",
+  "en": "Bukchon Hanok Village"
+ },
+ {
+  "cat": "발달상권",
+  "no": 62,
+  "cd": "POI067",
+  "nm": "서촌",
+  "en": "Seochon"
+ },
+ {
+  "cat": "발달상권",
+  "no": 63,
+  "cd": "POI068",
+  "nm": "성수카페거리",
+  "en": "Seongsu Cafe Street"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 64,
+  "cd": "POI070",
+  "nm": "쌍문역",
+  "en": "Ssangmun-dong station"
+ },
+ {
+  "cat": "발달상권",
+  "no": 65,
+  "cd": "POI071",
+  "nm": "압구정로데오거리",
+  "en": "Apgujeong Rodeo Street"
+ },
+ {
+  "cat": "발달상권",
+  "no": 66,
+  "cd": "POI072",
+  "nm": "여의도",
+  "en": "Yeouido"
+ },
+ {
+  "cat": "발달상권",
+  "no": 67,
+  "cd": "POI073",
+  "nm": "연남동",
+  "en": "Yeonnam-dong"
+ },
+ {
+  "cat": "발달상권",
+  "no": 68,
+  "cd": "POI074",
+  "nm": "영등포 타임스퀘어",
+  "en": "Yeongdeungpo Time square"
+ },
+ {
+  "cat": "발달상권",
+  "no": 69,
+  "cd": "POI076",
+  "nm": "용리단길",
+  "en": "Yongnidan-gil"
+ },
+ {
+  "cat": "발달상권",
+  "no": 70,
+  "cd": "POI077",
+  "nm": "이태원 앤틱가구거리",
+  "en": "Itaewon Antiques street"
+ },
+ {
+  "cat": "발달상권",
+  "no": 71,
+  "cd": "POI078",
+  "nm": "인사동",
+  "en": "Insa-dong"
+ },
+ {
+  "cat": "발달상권",
+  "no": 72,
+  "cd": "POI079",
+  "nm": "창동 신경제 중심지",
+  "en": "Changdong New Economic Center"
+ },
+ {
+  "cat": "발달상권",
+  "no": 73,
+  "cd": "POI080",
+  "nm": "청담동 명품거리",
+  "en": "Cheongdam-dong Luxury Fashion street"
+ },
+ {
+  "cat": "발달상권",
+  "no": 74,
+  "cd": "POI081",
+  "nm": "청량리 제기동 일대 전통시장",
+  "en": "Traditional market in Cheongnyangni Jegi-dong"
+ },
+ {
+  "cat": "발달상권",
+  "no": 75,
+  "cd": "POI082",
+  "nm": "해방촌·경리단길",
+  "en": "Haebangchon·Gyeongnidan-gil"
+ },
+ {
+  "cat": "발달상권",
+  "no": 76,
+  "cd": "POI083",
+  "nm": "DDP(동대문디자인플라자)",
+  "en": "DDP(Dongdaemun Design Plaza)"
+ },
+ {
+  "cat": "발달상권",
+  "no": 77,
+  "cd": "POI084",
+  "nm": "DMC(디지털미디어시티)",
+  "en": "DMC(Digital Media City)"
+ },
+ {
+  "cat": "공원",
+  "no": 78,
+  "cd": "POI085",
+  "nm": "강서한강공원",
+  "en": "Gangseo Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 79,
+  "cd": "POI086",
+  "nm": "고척돔",
+  "en": "Gocheok Dome"
+ },
+ {
+  "cat": "공원",
+  "no": 80,
+  "cd": "POI087",
+  "nm": "광나루한강공원",
+  "en": "Gwangnaru Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 81,
+  "cd": "POI088",
+  "nm": "광화문광장",
+  "en": "Gwanghwamun Square"
+ },
+ {
+  "cat": "공원",
+  "no": 82,
+  "cd": "POI089",
+  "nm": "국립중앙박물관·용산가족공원",
+  "en": "The National Museum of Korea·Yongsan Family Park"
+ },
+ {
+  "cat": "공원",
+  "no": 83,
+  "cd": "POI090",
+  "nm": "난지한강공원",
+  "en": "Nanji Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 84,
+  "cd": "POI091",
+  "nm": "남산공원",
+  "en": "Namsan Park"
+ },
+ {
+  "cat": "공원",
+  "no": 85,
+  "cd": "POI092",
+  "nm": "노들섬",
+  "en": "Nodeul island"
+ },
+ {
+  "cat": "공원",
+  "no": 86,
+  "cd": "POI093",
+  "nm": "뚝섬한강공원",
+  "en": "Ttukseom Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 87,
+  "cd": "POI094",
+  "nm": "망원한강공원",
+  "en": "Mangwon Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 88,
+  "cd": "POI095",
+  "nm": "반포한강공원",
+  "en": "Banpo Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 89,
+  "cd": "POI096",
+  "nm": "북서울꿈의숲",
+  "en": "Dream Forest"
+ },
+ {
+  "cat": "공원",
+  "no": 90,
+  "cd": "POI098",
+  "nm": "서리풀공원·몽마르뜨공원",
+  "en": "Seoripul Park·Montmartre Park"
+ },
+ {
+  "cat": "공원",
+  "no": 91,
+  "cd": "POI100",
+  "nm": "서울대공원",
+  "en": "Seoul Grand Park"
+ },
+ {
+  "cat": "공원",
+  "no": 92,
+  "cd": "POI101",
+  "nm": "서울숲공원",
+  "en": "Seoul Forest"
+ },
+ {
+  "cat": "공원",
+  "no": 93,
+  "cd": "POI102",
+  "nm": "아차산",
+  "en": "Achasan"
+ },
+ {
+  "cat": "공원",
+  "no": 94,
+  "cd": "POI103",
+  "nm": "양화한강공원",
+  "en": "Yanghwa Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 95,
+  "cd": "POI104",
+  "nm": "어린이대공원",
+  "en": "Children's Grand Park"
+ },
+ {
+  "cat": "공원",
+  "no": 96,
+  "cd": "POI105",
+  "nm": "여의도한강공원",
+  "en": "Yeouido Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 97,
+  "cd": "POI106",
+  "nm": "월드컵공원",
+  "en": "World Cup Park"
+ },
+ {
+  "cat": "공원",
+  "no": 98,
+  "cd": "POI107",
+  "nm": "응봉산",
+  "en": "Eungbongsan"
+ },
+ {
+  "cat": "공원",
+  "no": 99,
+  "cd": "POI108",
+  "nm": "이촌한강공원",
+  "en": "Ichon Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 100,
+  "cd": "POI109",
+  "nm": "잠실종합운동장",
+  "en": "Jamsil (Seoul) Sports Complex"
+ },
+ {
+  "cat": "공원",
+  "no": 101,
+  "cd": "POI110",
+  "nm": "잠실한강공원",
+  "en": "Jamsil Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 102,
+  "cd": "POI111",
+  "nm": "잠원한강공원",
+  "en": "Jamwon Hangang Park"
+ },
+ {
+  "cat": "공원",
+  "no": 103,
+  "cd": "POI112",
+  "nm": "청계산",
+  "en": "Cheonggyesan"
+ },
+ {
+  "cat": "발달상권",
+  "no": 104,
+  "cd": "POI114",
+  "nm": "북창동 먹자골목",
+  "en": "Bukchang-dong food alley"
+ },
+ {
+  "cat": "발달상권",
+  "no": 105,
+  "cd": "POI115",
+  "nm": "남대문시장",
+  "en": "Namdaemun Market"
+ },
+ {
+  "cat": "발달상권",
+  "no": 106,
+  "cd": "POI116",
+  "nm": "익선동",
+  "en": "Ikseon-dong"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 107,
+  "cd": "POI117",
+  "nm": "신정네거리역",
+  "en": "Shinjeongnegeori Station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 108,
+  "cd": "POI118",
+  "nm": "잠실새내역",
+  "en": "Jamsil Saenae Station"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 109,
+  "cd": "POI119",
+  "nm": "잠실역",
+  "en": "Jamsil Station"
+ },
+ {
+  "cat": "발달상권",
+  "no": 110,
+  "cd": "POI120",
+  "nm": "잠실롯데타워·석촌호수",
+  "en": "Jamsil Lotte Tower·SeokchonhosuLake"
+ },
+ {
+  "cat": "발달상권",
+  "no": 111,
+  "cd": "POI121",
+  "nm": "송리단길·호수단길",
+  "en": "Songridan-gil·Hosudan-gil"
+ },
+ {
+  "cat": "발달상권",
+  "no": 112,
+  "cd": "POI122",
+  "nm": "신촌 스타광장",
+  "en": "Shinchon Star Plaza"
+ },
+ {
+  "cat": "공원",
+  "no": 113,
+  "cd": "POI123",
+  "nm": "보라매공원",
+  "en": "Boramae Park"
+ },
+ {
+  "cat": "공원",
+  "no": 114,
+  "cd": "POI124",
+  "nm": "서대문독립공원",
+  "en": "Seodaemun Independence Park"
+ },
+ {
+  "cat": "공원",
+  "no": 115,
+  "cd": "POI125",
+  "nm": "안양천",
+  "en": "Anyangcheon River"
+ },
+ {
+  "cat": "공원",
+  "no": 116,
+  "cd": "POI126",
+  "nm": "여의서로",
+  "en": "Yeouiseoro"
+ },
+ {
+  "cat": "공원",
+  "no": 117,
+  "cd": "POI127",
+  "nm": "올림픽공원",
+  "en": "Olympic Park"
+ },
+ {
+  "cat": "공원",
+  "no": 118,
+  "cd": "POI128",
+  "nm": "홍제폭포",
+  "en": "Hongje Waterfall"
+ },
+ {
+  "cat": "공원",
+  "no": 119,
+  "cd": "POI129",
+  "nm": "송현녹지광장",
+  "en": "Songhyeon Green Plaza"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 120,
+  "cd": "POI130",
+  "nm": "시의회 앞",
+  "en": "City Council"
+ },
+ {
+  "cat": "인구밀집지역",
+  "no": 121,
+  "cd": "POI131",
+  "nm": "숭례문",
+  "en": "Sungnyemun Gate"
+ }
+]

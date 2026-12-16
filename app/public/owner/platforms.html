@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<title>지도 앱 정보 고치러 가기 · 밤장사 신호등</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui.css">
+<style>
+  /* 플랫폼 바로가기 — 정적 화면 · 공식 관리 화면을 새 탭으로 열기만 함(비밀번호 칸 0) */
+  .until { display: grid; gap: 12px; }
+  .until .big { font-size: clamp(30px, 7vw, 44px); font-weight: 850; letter-spacing: -.04em; line-height: 1.15; color: var(--lamp); font-variant-numeric: tabular-nums; }
+  .until .big small { display: block; font-size: 15px; font-weight: 650; color: var(--sub); letter-spacing: -.01em; margin-top: 4px; }
+  .until .btn { width: auto; }
+  .until .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .copied { font-size: 15px; font-weight: 700; color: var(--lamp-ink); min-height: 22px; }
+  .naver-now { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 16px; line-height: 1.5; word-break: keep-all; padding: 12px 14px; border-radius: var(--r2); background: var(--card2); border: 1px solid var(--line); }
+  .naver-now b { font-weight: 800; }
+  .plist { display: grid; gap: 10px; }
+  .prow { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 14px; border-radius: var(--r2); background: var(--field); border: 1px solid var(--line); }
+  .prow .logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff; }
+  .prow .tx { min-width: 0; display: grid; gap: 2px; }
+  .prow .tx b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; word-break: keep-all; }
+  .prow .tx small { font-size: 14px; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+  .prow .btn { grid-column: 1 / -1; }
+  @media (min-width: 520px) {
+    .prow { grid-template-columns: 44px minmax(0, 1fr) auto; }
+    .prow .btn { grid-column: auto; width: auto; min-width: 96px; }
+  }
+  details.more summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: var(--tap); font-size: 17px; font-weight: 800; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: '열기'; font-size: 14px; font-weight: 600; color: var(--sub); }
+  details.more[open] summary::after { content: '닫기'; }
+  details.more .plist { margin-top: 10px; }
+  @media (min-width: 960px) { .stick-col { position: sticky; top: 84px; display: grid; gap: 20px; } }
+  @media (max-width: 959px) { .stick-col { display: grid; gap: 14px; } }
+</style>
+</head>
+<body class="is-owner">
+<div class="sky"></div>
+<header class="bar">
+  <a class="brand" href="/owner"><span class="mark lampmark"><i></i><i></i><i class="on"></i></span>밤장사 신호등</a>
+  <a class="back" href="/owner">‹ 오늘 밤 신호</a>
+</header>
+
+<main class="doc">
+  <div class="doc-head">
+    <h1>손님이 보는 내 가게 정보, 여기서 고치러 가요</h1>
+    <p>오늘 늦게 여시면 지도 앱 영업시간도 같이 바꾸세요. 손님은 지도 앱에 적힌 시각을 보고 발길을 돌려요.</p>
+  </div>
+
+  <div class="doc-grid two">
+    <div class="stick-col">
+      <div class="keep">우리 앱은 비밀번호를 받지 않아요 · 아래 단추는 각 서비스의 공식 관리 화면을 새 탭으로 열기만 해요</div>
+
+      <section class="card until" aria-label="오늘 닫는 시각">
+        <div class="h2">오늘 닫는 시각</div>
+        <div class="big"><span id="untilBig">23:00</span><small id="untilFrom">복사해서 지도 앱 영업시간 칸에 붙여 넣으세요</small></div>
+        <div class="chips" id="untilChips" role="group" aria-label="닫는 시각 고르기"></div>
+        <div class="row">
+          <button class="btn lampb sm" id="copyBtn" type="button">닫는 시각 복사</button>
+          <span class="copied" id="copied" role="status" aria-live="polite"></span>
+        </div>
+        <div class="naver-now hidden" id="naverNow"></div>
+      </section>
+
+      <div class="result hidden" id="inapp"></div>
+    </div>
+
+    <div class="stack-y">
+      <section class="card" aria-label="지도 앱 4곳">
+        <div class="h2">지도 앱 4곳</div>
+        <div class="plist">
+          <div class="prow">
+            <span class="logo" style="background:#03c75a" aria-hidden="true">N</span>
+            <span class="tx"><b>네이버 스마트플레이스</b><small>네이버 지도 · 플레이스에 보이는 영업시간 · 로그인 뒤 내 업체를 고르세요</small></span>
+            <a class="btn ghost sm" href="https://new.smartplace.naver.com/bizes" target="_blank" rel="noopener noreferrer">열기</a>
+          </div>
+          <div class="prow">
+            <span class="logo" style="background:#fee500;color:#191919" aria-hidden="true">K</span>
+            <span class="tx"><b>카카오맵 매장관리</b><small>카카오비즈니스 파트너센터로 합쳐졌어요 · 로그인 뒤 내 매장을 고르세요 · 고치면 심사를 거쳐요</small></span>
+            <a class="btn ghost sm" href="https://business.kakao.com/" target="_blank" rel="noopener noreferrer">열기</a>
+          </div>
+          <div class="prow">
+            <span class="logo" style="background:#4285f4" aria-hidden="true">G</span>
+            <span class="tx"><b>구글 비즈니스 프로필</b><small>구글 지도 · 검색에 보이는 영업시간 · 로그인 뒤 내 가게를 고르세요</small></span>
+            <a class="btn ghost sm" href="https://business.google.com/locations" target="_blank" rel="noopener noreferrer">열기</a>
+          </div>
+          <div class="prow">
+            <span class="logo" style="background:#ff6f0f" aria-hidden="true">당</span>
+            <span class="tx"><b>당근 비즈프로필</b><small>당근 동네 지도 · 휴대폰은 당근 앱 › 나의 당근 › 나의 비즈니스 › 비즈프로필 관리</small></span>
+            <a class="btn ghost sm" href="https://business.daangn.com/profiles" target="_blank" rel="noopener noreferrer">열기</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="배달 앱 3곳">
+        <details class="more">
+          <summary>배달 앱 3곳</summary>
+          <div class="plist">
+            <div class="prow">
+              <span class="logo" style="background:#2ac1bc" aria-hidden="true">배</span>
+              <span class="tx"><b>배달의민족 · 배민셀프서비스</b><small>앱은 '배민사장님' · 로그인 뒤 내 가게를 고르세요</small></span>
+              <a class="btn ghost sm" href="https://self.baemin.com/" target="_blank" rel="noopener noreferrer">열기</a>
+            </div>
+            <div class="prow">
+              <span class="logo" style="background:#00a5e0" aria-hidden="true">쿠</span>
+              <span class="tx"><b>쿠팡이츠 사장님</b><small>휴대폰 앱 '쿠팡이츠 사장님'에서 고치는 것이 빨라요 · 웹 주소는 여기서 열림을 확인하지 못했어요</small></span>
+              <a class="btn ghost sm" href="https://store.coupangeats.com/" target="_blank" rel="noopener noreferrer">열기</a>
+            </div>
+            <div class="prow">
+              <span class="logo" style="background:#fa0050" aria-hidden="true">요</span>
+              <span class="tx"><b>요기요 사장님 사이트</b><small>로그인 뒤 내 가게를 고르세요</small></span>
+              <a class="btn ghost sm" href="https://ceo.yogiyo.co.kr/" target="_blank" rel="noopener noreferrer">열기</a>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-label="밤 연장 팁">
+        <div class="h2">밤 연장하는 날</div>
+        <ul class="dots">
+          <li>닫는 시각을 복사해 두고 지도 앱마다 붙여 넣으세요</li>
+          <li>카카오는 고친 뒤 심사를 거쳐서 바로 안 바뀔 수 있어요<small>자주 늦게 여신다면 평소 영업시간을 바꿔 두는 편이 편해요</small></li>
+          <li>오늘만 늦게 여셨다면 내일 원래 시각으로 되돌리세요</li>
+          <li>우리 손님 지도에는 [엽니다]를 누른 시각까지 불이 켜져요<small>지도 앱 정보는 우리 앱이 대신 고치지 않아요</small></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<p class="foot" style="padding-bottom:40px">각 서비스 이름과 관리 화면 주소는 2026-12-15 에 열리는 것을 확인했어요 · 주소가 바뀌었으면 그 서비스 앱에서 '사장님 · 비즈니스' 메뉴를 찾아 주세요 · <a href="/privacy" style="text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center">개인정보</a></p>
+
+<script src="/common.js"></script>
+<script src="/owner/platforms.js"></script>
+</body>
+</html>

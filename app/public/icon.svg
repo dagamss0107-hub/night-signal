@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 밤장사 신호등 아이콘 · 어두운 바탕에 호박 불 하나(icon-192 · 512.png 와 같은 그림) -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0.57" stop-color="#FFB547" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFB547" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFF1C9"/>
+      <stop offset="0.75" stop-color="#FFB547"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#06080F"/>
+  <circle cx="256" cy="256" r="225" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="128" fill="url(#core)"/>
+</svg>

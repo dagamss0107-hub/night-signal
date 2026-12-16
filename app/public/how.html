@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<title>식과 출처 · 숫자는 공개된 식으로 · 밤장사 신호등</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui.css">
+<style>
+  /* 식과 출처(/how) — 식 = /api/signal formula · 불빛 = /api/legend · 응원 골목 = /api/help-alleys · 막차 = /api/lasttrain/table · 기능 지도 = /api/features */
+  .jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { flex: none; min-height: var(--tap); padding: 0 14px; display: inline-flex; align-items: center; border-radius: 99px; font-size: 15px; font-weight: 700; background: var(--card2); border: 1px solid var(--line); white-space: nowrap; }
+  @media (min-width: 960px) { .jump { flex-wrap: wrap; overflow: visible; } }
+  section[id] { scroll-margin-top: 76px; }
+  ol.eq { list-style: none; display: grid; gap: 8px; counter-reset: eq; }
+  ol.eq li { counter-increment: eq; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); font-size: 16px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+  ol.eq li::before { content: counter(eq); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #1b1203; background: var(--lamp); }
+  ol.eq li b { color: var(--lamp-ink); font-weight: 800; }
+  .ex { margin-top: 12px; }
+  .ex ul { margin-top: 8px; display: grid; gap: 6px; list-style: none; }
+  .ex li { font-size: 15px; color: var(--sub); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; padding-left: 14px; border-left: 2px solid var(--line); }
+  .sig3 { display: grid; gap: 8px; margin-top: 12px; }
+  .sig3 div { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; word-break: keep-all; }
+  .sig3 i { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+  .alleys { display: grid; gap: 8px; margin-top: 12px; }
+  .al { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); }
+  .al b { font-size: 16px; font-weight: 800; word-break: keep-all; }
+  .al small { grid-column: 1 / -1; font-size: 14px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+  .al.on { border-color: rgba(255, 181, 71, .45); background: rgba(255, 181, 71, .07); }
+  @media (min-width: 640px) { .alleys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .srcs { display: grid; gap: 10px; }
+  .srcg { padding: 14px; border-radius: var(--r2); background: var(--field); border: 1px solid var(--line); min-width: 0; }
+  .srcg > b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+  .srcg ul { list-style: none; display: grid; gap: 8px; }
+  .srcg li { font-size: 15px !important; line-height: 1.5; }
+  .srcg li small { display: block; font-size: 14px; color: var(--sub); }
+  @media (min-width: 960px) { .srcs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1500px) { .srcs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .feat { display: grid; gap: 8px; }
+  .feat div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.5; word-break: keep-all; }
+  #legendBox .lg-row { grid-template-columns: 84px 1fr; }
+  #legendBox .lg-row svg { width: 84px; height: 84px; }
+  @media (min-width: 1280px) { #legendBox .lg-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+  .made { font-size: clamp(20px, 4.4vw, 26px) !important; font-weight: 850; letter-spacing: -.03em; line-height: 1.35 !important; }
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<header class="bar">
+  <a class="brand" href="/"><span class="mark lampmark"><i></i><i></i><i class="on"></i></span>밤장사 신호등</a>
+  <a class="back" href="/" id="back">‹ 처음으로</a>
+</header>
+
+<main class="doc wide">
+  <div class="doc-head">
+    <h1>숫자는 공개된 식으로, 문장은 정해 둔 틀로</h1>
+    <p>저녁 6시, 오늘 밤 한 시간 더 열면 남는지 알려 주는 신호예요. '내 가게 매출 예측'이 아니라 '이 골목 평소 밤 대비 오늘 밤' 어림이에요. 아래 식 · 기준 · 출처를 그대로 공개해요.</p>
+  </div>
+  <nav class="jump" aria-label="이 화면 안에서 이동">
+    <a href="#formula">신호 식</a><a href="#lights">불빛 읽는 법</a><a href="#help">응원 골목</a><a href="#gift">상품권 표시</a><a href="#train">막차</a><a href="#sources">출처 · 수집 기간</a><a href="#made">만든 방법</a>
+  </nav>
+
+  <div class="doc-grid two">
+    <section class="card" id="formula" aria-label="신호 식">
+      <div class="h2">오늘 밤 신호 식</div>
+      <ol class="eq" id="eq"><li><span class="skel"></span></li></ol>
+      <div class="sig3" aria-label="신호 색 기준">
+        <div><i style="background:var(--go)"></i>초록 = 한 시간 더 열면 남는 돈이 넉넉해요</div>
+        <div><i style="background:var(--wait)"></i>노랑 = 비슷해요 · 사장님이 정하세요</div>
+        <div><i style="background:var(--stop)"></i>빨강 = 비용이 더 커요</div>
+        <div><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--sub)"></i>회색 = 견줄 자료가 모자라요(지어내지 않아요)</div>
+      </div>
+      <details class="formula ex" id="exBox">
+        <summary>지금 이 식으로 셈한 예 · 건대 맛의거리</summary>
+        <ul id="ex"></ul>
+        <ul id="assume"></ul>
+      </details>
+    </section>
+
+    <section class="card" id="lights" aria-label="불빛 읽는 법">
+      <div class="h2">불빛 읽는 법</div>
+      <p class="tiny" style="margin-bottom:6px">손님 지도 · 무대 화면의 불빛은 아래 규칙 하나로 그려요 · 기기에서 움직임 줄이기를 켜면 깜빡임이 멈춰요</p>
+      <div id="legendBox"></div>
+    </section>
+  </div>
+
+  <div class="doc-grid three">
+    <section class="card" id="help" aria-label="응원 골목">
+      <div class="h2">응원 골목 기준</div>
+      <p id="helpRule" class="tiny"></p>
+      <ul class="dots" id="helpAbc" style="margin-top:10px"></ul>
+      <div class="alleys" id="alleys"></div>
+      <p class="tiny" id="helpSrc" style="margin-top:10px"></p>
+    </section>
+
+    <section class="card" id="gift" aria-label="상품권 표시">
+      <div class="h2">상품권 표시</div>
+      <ul class="dots">
+        <li><b>온누리상품권 · <span id="onDate">2026-10-31</span>판 명단</b><small id="onTx">공공데이터포털 온누리상품권 가맹점 · 이름과 주소가 둘 다 맞은 가게만 크림색 고리</small></li>
+        <li><b>달빛상품권 · <span id="dalDate">2026-08-10</span>판 명단</b><small id="dalTx">서울 열린데이터광장 서울사랑상품권 가맹점 · 달빛야장 골목 6곳 행정동 · 17~24시에만 초승달</small></li>
+        <li><b>사장님 표시</b><small>명단에 없는데 사장님이 '받아요'를 켠 가게는 점선 고리 · '사장님 표시 · 확인 전'으로 따로 보여요</small></li>
+        <li><b>늘 같이 적는 글</b><small>결제 전 가게에 확인하세요 · 명단은 위 날짜 기준이라 그 뒤 바뀐 가게는 다를 수 있어요</small></li>
+      </ul>
+      <details class="formula" style="margin-top:10px"><summary>명단과 견주는 방법</summary><p class="tiny" id="onMethod" style="margin-top:6px"></p></details>
+    </section>
+
+    <section class="card" id="train" aria-label="막차">
+      <div class="h2">막차 · 라스트오더</div>
+      <ul class="dots">
+        <li><b>○○까지 막차</b><small>그 역에서 갈아타는 큰 역(예: 신도림)까지 가는 가장 늦은 열차의 예정 시각</small></li>
+        <li><b>○○까지만</b><small>그보다 늦지만 중간 역까지만 가는 열차</small></li>
+        <li><b>걸어서 약 ○분</b><small>직선 거리 × 1.3 ÷ 분당 67m(올림) · 가정</small></li>
+        <li><b>라스트오더</b><small>마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림 · 가정</small></li>
+        <li><b>반영하지 않는 것</b><small>지연 · 갈아타는 시간 · 임시 열차 · 시간표 자료가 없는 노선은 '자료 없음'으로 적어요</small></li>
+      </ul>
+      <p class="tiny" id="trainSrc" style="margin-top:10px"></p>
+    </section>
+  </div>
+
+  <section class="card" id="sources" aria-label="출처와 수집 기간">
+    <div class="h2">출처 · 수집 기간</div>
+    <div class="srcs">
+      <div class="srcg">
+        <b>서울 열린데이터광장</b>
+        <ul>
+          <li>서울시 상권분석서비스 추정매출-상권(OA-15572)<small>평소 밤 매출 B · 좋은 날 추천 · 2023 1분기 ~ 2025 4분기 · 12/14 받음</small></li>
+          <li>서울시 상권분석서비스 점포-상권(OA-15577)<small>B 의 점포 수(프랜차이즈 포함) · 2025 1~4분기 · 12/14 받음</small></li>
+          <li>서울시 실시간 도시데이터(OA-21285)<small>오늘 밤 지수 I · 날씨 W · 골목 혼잡도 · 121장소 · 2026-12-14부터 30분마다 모음</small></li>
+          <li>행정동별 서울 생활인구(OA-23016 · 서울특별시 · KT)<small>지수 I 의 평소 인구 · 2026-09-01 ~ 11-30 · 12/14 받음</small></li>
+          <li>서울시 문화행사 정보(OA-15486)<small>곱하지 않고 근거 줄 · 좋은 날 추천에만 · 12/15 ~ 12/31 행사 · 12/14 받음</small></li>
+          <li>상권 영역(OA-15560)<small>지도 골목 테두리 · 12/14 받음</small></li>
+          <li>지하철 역별 시간표 · 첫차막차<small id="srcTrain">2026-12-15 받음</small></li>
+          <li>서울사랑상품권 가맹점(OA-21099)<small>달빛상품권 표시 · 2026-08-10 명단 · 12/15 받음</small></li>
+          <li>착한가격업소<small>가게 자료에 붙여 둠(화면 표시는 다음 단계) · 12/15 받음</small></li>
+        </ul>
+      </div>
+      <div class="srcg">
+        <b>공공데이터포털</b>
+        <ul>
+          <li>소상공인시장진흥공단 상가(상권)정보(15012005)<small id="srcStores">가게 이름 · 업종 · 자리</small></li>
+          <li>온누리상품권 가맹점(3060079)<small>온누리 표시 · 2026-10-31 명단 · 12/15 받음</small></li>
+        </ul>
+      </div>
+      <div class="srcg">
+        <b>카카오맵</b>
+        <ul>
+          <li>[카카오맵으로 걷기] 길 찾기 연결<small>가게 이름 · 좌표를 담은 링크로 카카오맵을 새로 열어요</small></li>
+        </ul>
+      </div>
+      <div class="srcg">
+        <b>지도 · 플랫폼 공개 정보 <span class="src-tag naver" id="srcNaverTag">12/15~16 받음</span></b>
+        <ul>
+          <li>사장님이 지도 · 플랫폼에 설정해 둔 공개 영업시간 · 대표 메뉴를 가져와 등록<small id="srcNaver">카드에 딱지를 붙여 보여요 · 사장님이 넣은 값이 먼저예요</small></li>
+        </ul>
+      </div>
+    </div>
+    <p class="tiny" style="margin-top:12px">사장님 입력(닫는 시각 · 비용 · 테이블 숫자 · 가게 설정)은 그 사장님 신호와 손님 카드에만 써요 · <a class="inl" href="/privacy">개인정보 ›</a></p>
+  </section>
+
+  <section class="card hidden" id="features" aria-label="기능 지도">
+    <div class="h2">지금 되는 것 · 다음 단계</div>
+    <div class="feat" id="featBox"></div>
+  </section>
+
+  <section class="card" id="made" aria-label="만든 방법">
+    <div class="h2">만든 방법</div>
+    <p class="made">Claude Code(Anthropic)를 써서 만들었어요.</p>
+    <ul class="dots" style="margin-top:10px">
+      <li>화면의 숫자는 위에 적은 식으로만 계산해요<small>생성형 AI 가 숫자를 만들지 않아요</small></li>
+      <li>근거 3줄 문장은 정해 둔 문장 틀에 숫자를 끼워 만들어요</li>
+      <li>자료가 없으면 회색 · '자료 없음'으로 적고 값을 지어내지 않아요</li>
+      <li>시연 시계 · 체험 불 · 시연 불은 보라색 띠와 딱지로 진짜 불과 나눠 보여요</li>
+    </ul>
+    <p class="tiny" style="margin-top:12px">팀 불켜는골목 · 2026 서울 야간경제 활성화 해커톤 본선 출품작</p>
+  </section>
+</main>
+
+<script src="/common.js"></script>
+<script type="module" src="/how.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자체 점검 · 밤장사 신호등</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<style>
+  /* 점검 화면은 ui.css(B)에 기대지 않고 혼자 섬 */
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b1020; color: #eef2fb; font: 16px/1.5 system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 12px; }
+  ul { list-style: none; padding: 0; margin: 0 0 16px; }
+  li { display: flex; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #1e2a48; }
+  li b { flex: 0 0 7.5em; font-weight: 600; color: #b9c4e0; }
+  li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ok { color: #7ee2a8; } .bad { color: #ff8f8f; } .wait { color: #ffc94d; }
+  #map { width: 100%; height: 280px; border-radius: 12px; background: #141c33; }
+  button { font: inherit; padding: 12px 16px; border-radius: 10px; border: 1px solid #2b3a63; background: #1a2442; color: #eef2fb; width: 100%; margin-top: 12px; }
+  button[disabled] { opacity: .5; }
+  small { color: #8b97b8; }
+  #push-res { margin: 8px 0 0; min-height: 1.5em; overflow-wrap: anywhere; }
+  #push-res a { color: #ffc94d; }
+  code { background: #141c33; padding: 1px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>자체 점검</h1>
+  <ul>
+    <li><b>서버</b><span id="r-health" class="wait">보는 중…</span></li>
+    <li><b>시계</b><span id="r-clock" class="wait">보는 중…</span></li>
+    <li><b>기기 열쇠</b><span id="r-device" class="wait">보는 중…</span></li>
+    <li><b>브라우저</b><span id="r-inapp" class="wait">보는 중…</span></li>
+    <li><b>모듈(.mjs)</b><span id="r-mjs" class="wait">보는 중…</span></li>
+    <li><b>지도</b><span id="r-map" class="wait">보는 중…</span></li>
+    <li><b>알림</b><span id="r-push" class="wait">보는 중…</span></li>
+  </ul>
+  <div id="map"></div>
+  <!-- 알림(A03): 이 기기 알림 켜기 → 기기 열쇠 앞 6자 표시 → 노트북에서 node tools/ops.mjs push-test <앞 6자> -->
+  <div id="push-slot"><button id="push-btn" disabled>이 기기 알림 켜기</button><p id="push-res"></p></div>
+  <p><small>이 화면은 주소 · 키 · 위치를 서버로 보내지 않아요.</small></p>
+</main>
+<script src="/common.js"></script>
+<script src="/lib/push-client.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const set = (id, cls, txt) => { const el = $(id); el.className = cls; el.textContent = txt; };
+  const SEONGSU = { lat: 37.5446, lng: 127.0560 }; // 성수역(2호선) 근처 · targets 의 seongsu_stn 중심이 있으면 그것
+
+  // 서버
+  try {
+    const h = await NH.get('/api/health');
+    set('r-health', h.ok ? 'ok' : 'bad', h.ok ? `ok · 포트 ${h.port} · DB ${h.db && h.db.tables != null ? `표 ${h.db.tables}개` : '없음'}` : '이상');
+  } catch (e) { set('r-health', 'bad', `닿지 않음 · ${e.message}`); }
+
+  // 시계 · 설정
+  let cfg = null;
+  try {
+    cfg = await NH.config();
+    const diff = Math.round((NH.now() - Date.now()) / 1000);
+    set('r-clock', 'ok', `${String(cfg.now || '').replace('T', ' ').slice(0, 19)} · 이 기기와 차이 ${diff}초`);
+  } catch (e) { set('r-clock', 'bad', `설정 못 받음 · ${e.message}`); }
+
+  // 기기 열쇠(앞 4자만 보임)
+  try {
+    const k = NH.device();
+    set('r-device', 'ok', `${k.slice(0, 4)}…(${k.length}자)`);
+  } catch (e) { set('r-device', 'bad', e.message); }
+
+  // 인앱 여부
+  const ia = NH.inapp();
+  set('r-inapp', ia ? 'wait' : 'ok', ia ? `인앱(${ia}) — 알림 · 설치는 크롬 · 사파리에서` : '일반 브라우저');
+
+  // .mjs 모듈(A04: 시연 시계 공용 모듈 · 서버와 같은 파일)
+  try {
+    const m = await import('/lib/shared/clock.mjs');
+    const ok = typeof m.createClock === 'function' && typeof m.bizDate === 'function';
+    set('r-mjs', ok ? 'ok' : 'bad', ok ? `불러옴 · 운행일 ${m.bizDate(new Date(NH.now()))}${cfg && cfg.demo && cfg.demo.on ? ' · 시연 시계 켜짐' : ''}` : '값이 이상함');
+  } catch (e) { set('r-mjs', 'bad', `못 불러옴 · ${e.message}`); }
+
+  // 알림(A03) — 이 기기 상태 · [이 기기 알림 켜기]
+  (function () {
+    const btn = $('push-btn');
+    const out = $('push-res');
+    const perm = ('Notification' in window) ? Notification.permission : '없음';
+    const hasKey = !!(cfg && cfg.vapidPublicKey);
+    set('r-push', hasKey && perm !== 'denied' ? (perm === 'granted' ? 'ok' : 'wait') : 'bad',
+      `서버 키 ${hasKey ? '있음' : '없음'} · 이 기기 권한 ${({ granted: '허용', denied: '막힘', default: '아직 안 물음' })[perm] || perm}`);
+    btn.disabled = !hasKey;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      out.className = 'wait'; out.textContent = '켜는 중…';
+      const r = await NH.pushOn('owner');
+      btn.disabled = false;
+      if (r.ok) {
+        const k6 = String(r.device || '').slice(0, 6);
+        out.className = 'ok';
+        out.innerHTML = `켜짐 · 기기 열쇠 앞 6자 <code>${NH.esc(k6)}</code> · 알림 서버 ${NH.esc(r.push_host || '?')}<br><small>노트북에서: node tools/ops.mjs push-test ${NH.esc(k6)}</small>`;
+        set('r-push', 'ok', '켜짐 · 이 기기 권한 허용');
+      } else {
+        out.className = 'bad';
+        out.innerHTML = NH.esc(r.message || r.reason) + (r.openUrl ? ` · <a href="${NH.esc(r.openUrl)}">크롬으로 열기</a>` : '');
+      }
+    });
+  })();
+
+  // 지도(카카오 SDK · autoload=false)
+  if (!cfg || !cfg.kakaoJsKey || cfg.kakaoJsKey === '***') {
+    set('r-map', 'bad', '실패 · 카카오 JS 키를 서버에서 못 받음');
+    return;
+  }
+  let center = SEONGSU;
+  try {
+    const t = await NH.loadTargets();
+    const s = (t.targets || []).find((x) => x.key === 'seongsu_stn');
+    if (s && Array.isArray(s.center) && s.center.length === 2) center = { lat: s.center[0], lng: s.center[1] };
+  } catch { /* 기본 좌표 */ }
+  const timer = setTimeout(() => set('r-map', 'bad', `실패 · 10초 안에 안 뜸 — 이 주소(${location.origin})가 카카오 콘솔 JavaScript SDK 도메인에 있는지`), 10000);
+  const sc = document.createElement('script');
+  sc.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(cfg.kakaoJsKey)}&autoload=false`;
+  sc.onerror = () => { clearTimeout(timer); set('r-map', 'bad', `실패 · SDK 못 받음(도메인 미등록이면 401) — ${location.origin} 을 카카오 콘솔에 등록`); };
+  sc.onload = () => {
+    if (!window.kakao || !kakao.maps || !kakao.maps.load) { clearTimeout(timer); set('r-map', 'bad', '실패 · SDK 가 비어 있음(키 · 도메인 확인)'); return; }
+    kakao.maps.load(() => {
+      try {
+        const pos = new kakao.maps.LatLng(center.lat, center.lng);
+        const map = new kakao.maps.Map($('map'), { center: pos, level: 4 });
+        new kakao.maps.Marker({ position: pos, map });
+        clearTimeout(timer);
+        set('r-map', 'ok', '지도 뜸 · 성수역');
+      } catch (e) { clearTimeout(timer); set('r-map', 'bad', `실패 · ${e.message}`); }
+    });
+  };
+  document.head.appendChild(sc);
+})();
+</script>
+</body>
+</html>

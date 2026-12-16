@@ -1,0 +1,18 @@
+{
+  "name": "night-hackathon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "밤장사 신호등 · 2026 서울 야간경제 해커톤 본선 MVP",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node app/server.mjs",
+    "test": "node --test \"app/lib/*.test.mjs\" \"app/routes/*.test.mjs\" \"app/public/lib/shared/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "web-push": "^4.0.0"
+  }
+}

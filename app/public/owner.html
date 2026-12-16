@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="밤장사 신호등">
+<title>사장님 · 오늘 밤 신호 · 밤장사 신호등</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui.css">
+<style>
+  /* 사장님 오늘 밤(어두운 판) — 시안 docs/mockups/mock-owner-night.html 의 화면 전용 칸 */
+  /* 가게 이름이 길어도(한 줄 말줄임) 칸이 화면 밖으로 밀리지 않게 */
+  .grid > .col { min-width: 0; }
+  .storeline { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .storeline b { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .storeline small { font-size: 14px; color: var(--sub); white-space: nowrap; }
+  .edit { min-height: var(--tap); padding: 0 12px; display: inline-flex; align-items: center; border-radius: 99px; font-size: 14px; font-weight: 700; color: var(--sub); background: var(--card2); border: 1px solid var(--line); white-space: nowrap; flex: none; }
+  .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .preview { display: flex; justify-content: center; margin-top: 12px; }
+  .preview .btn { width: auto; }
+  .alley-wrap { margin: 18px -20px 0; position: relative; }
+  .alley-wrap .alley { margin: 0; width: 100%; }
+  .alley-cap { padding: 10px 20px 14px; flex-wrap: wrap; }
+  .alley-cap > span { white-space: nowrap; }
+  .diff { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--sub); word-break: keep-all; }
+  .diff b { color: var(--sig-ink); }
+  .grey-money { margin-top: 6px; font-size: 16px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+  .why small { word-break: keep-all; }
+  .why li.ev .ic { background: rgba(255, 181, 71, .14); color: var(--lamp); }
+  .assume { margin: 10px 0 0 18px; display: grid; gap: 4px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+  .alert-res { margin-top: 10px; }
+  .alert-res a { color: var(--lamp-ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 750; }
+  .cta .pair { grid-template-columns: auto 1fr; align-items: center; gap: 6px; }
+  .rest-link { min-height: var(--tap); min-width: var(--tap); padding: 0 10px; font-size: 15px; font-weight: 700; color: var(--sub); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--sub) 45%, transparent); white-space: nowrap; }
+  .rest-link.on { color: var(--text); text-decoration: none; }
+  .cta .note a { color: var(--lamp-ink); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .cta .note .first { display: block; color: var(--lamp-ink); font-weight: 750; }
+  /* 불 켜기 미션 규칙 카드(ui.css 의 .rule · .prog · .dots) · 내 가게 링크 */
+  .mcard { padding: 16px 20px 12px; }
+  .mcard .mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
+  .mcard .rule > div { min-width: 0; display: grid; gap: 6px; }
+  .mcard .rule b { font-size: 17px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+  .mcard .rule small { font-size: 14px; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+  .mcard .mrow { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--sub); }
+  .mcard .mrow .dots i { width: 11px; height: 11px; }
+  .mcard .pill.star { color: #1b1203; background: var(--star); border-color: transparent; }
+  .mcard .mnote { font-size: 14px; color: var(--sub); }
+  .mcard .mnote a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--lamp-ink); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+  .mylinks { display: grid; }
+  .mylinks a { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 750; }
+  .mylinks a:last-child { border-bottom: 0; }
+  .mylinks a small { display: block; font-size: 14px; font-weight: 600; color: var(--sub); }
+  .mylinks a::after { content: '›'; color: var(--sub); font-size: 20px; flex: none; }
+  .cta .btn.done { background: var(--card2); color: var(--text); box-shadow: none; border: 1px solid color-mix(in srgb, var(--sig) 55%, transparent); }
+  .foot { padding-bottom: 170px; }
+  /* 휴대폰: 아래 고정 단추 · 넓은 화면: 왼쪽 칸 신호 아래 */
+  @media (max-width: 959px) {
+    /* 단추 판 뒤로 본문이 비치지 않게: 바탕은 불투명 · 판 위쪽으로만 어둠이 번짐 */
+    .cta { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); padding-top: 6px; }
+    .cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg)); }
+    .wrap { padding-bottom: 28px; }
+  }
+  .preview .btn { white-space: normal; }
+  @media (min-width: 960px) {
+    .cta { margin-top: 14px; }
+    .foot { padding-bottom: 40px; }
+    /* 넓은 화면: 숫자 넣는 등록 2단계는 판을 넓혀 물음을 두 칸으로(길게 내리지 않게) */
+    .sheet:has(#cClose) { width: min(900px, 94vw); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-content: start; align-items: start; }
+    .sheet:has(#cClose) > * { grid-column: 1 / -1; }
+    .sheet:has(#cClose) > .field { grid-column: auto; }
+  }
+</style>
+</head>
+<body class="grey is-owner">
+<div class="sky"></div>
+<div class="demo-band hidden" id="demoBand">시연 시계</div>
+<header class="bar">
+  <a class="brand" href="/"><span class="mark"><i></i><i></i><i class="on"></i></span>밤장사 신호등</a>
+  <button class="icon-btn" id="menuBtn" aria-label="내 가게 설정 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main class="wrap">
+  <div class="grid two">
+    <div class="col">
+      <section class="hero rise" id="hero" aria-label="오늘 밤 신호">
+        <div class="who">
+          <div class="storeline"><b id="shopName">내 가게</b><small id="closeNote"></small></div>
+          <button class="edit" id="editBtn">가게 설정</button>
+        </div>
+        <div class="lamp" id="lamp" role="img" aria-label="오늘 밤 신호"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        <div class="eyebrow" style="justify-content:center"><span class="pill sig"><span class="dot"></span><span id="sigPill">신호를 계산하는 중</span></span></div>
+        <h1 class="headline" id="headline" style="margin-top:10px"><span class="skel" style="width:72%;margin:0 auto;height:38px"></span></h1>
+        <p class="subline" id="subline"><span class="skel" style="width:60%;margin:8px auto 0"></span></p>
+        <div class="tags" id="tags"></div>
+        <div class="preview hidden" id="previewRow"><button class="btn ghost sm" id="previewBtn">예시 가게로 보는 중 · 내 가게 등록 ›</button></div>
+        <div class="alley-wrap">
+          <svg class="alley" id="alley" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="alley-cap"><span><span class="sr" id="alleyName">골목</span>오늘 밤 불 켠 가게 <b id="litCount">-</b></span><span>점선 창 = 내 가게</span></div>
+        </div>
+      </section>
+
+      <div class="cta" id="cta">
+        <div class="pair">
+          <button class="rest-link" id="restBtn" type="button">오늘은 쉬어요</button>
+          <button class="btn" id="lightBtn">엽니다</button>
+        </div>
+        <p class="note" id="ctaNote">누르면 손님 지도에 내 가게 불이 켜져요</p>
+      </div>
+    </div>
+
+    <div class="col stack-y">
+      <section class="card mcard rise hidden" id="mission" role="status" aria-label="불 켜기 미션"></section>
+      <section class="card money rise d1" id="money" aria-label="남는 돈">
+        <div class="label" id="moneyLabel">한 시간 더 열면 남는 돈</div>
+        <div class="bignum"><b id="profitBig">-</b><small>(어림)</small></div>
+        <div class="mstack" id="mstack" aria-hidden="true"></div>
+        <div class="rows" id="rows"></div>
+        <div class="diff" id="diff"></div>
+      </section>
+
+      <section class="card rise d2" id="whyCard" aria-label="근거">
+        <div class="h2" style="margin-bottom:12px">이렇게 셈했어요</div>
+        <ul class="why" id="why"><li><span class="skel" style="grid-column:1/-1"></span></li></ul>
+        <details class="formula" id="formula" style="margin-top:12px">
+          <summary>식 보기 · 숫자는 공개된 식으로</summary>
+          <div class="eq" id="eq"></div>
+          <ul class="assume" id="assume"></ul>
+          <p class="src" id="src"></p>
+        </details>
+      </section>
+
+      <section class="card rise d3" id="alertCard" aria-label="알림">
+        <label class="toggle"><span class="t"><b>저녁 6시에 오늘 밤 신호 알림</b><small>금 · 토는 6시에 꼭 · 다른 날은 평소와 다를 때만 울려요</small></span><input type="checkbox" id="alertSwitch"><span class="switch"></span></label>
+        <div class="notif" style="margin-top:8px"><span class="app"><i></i></span><div><div class="t">밤장사 신호등 · 오후 6:00</div><div class="m" id="notifMsg">오늘 밤 신호를 계산하는 중…</div></div></div>
+        <div class="result alert-res hidden" id="alertRes"></div>
+      </section>
+
+      <section class="card rise d4" id="myShop" aria-label="내 가게">
+        <div class="h2" style="margin-bottom:4px">내 가게</div>
+        <nav class="mylinks">
+          <a href="/owner/store"><span>가게 설정<small>손님 카드에 보일 메뉴 · 인원 · 온누리</small></span></a>
+          <a href="/owner/platforms"><span>지도 앱 정보 고치러 가기<small>오늘 늦게 여시면 지도 앱 영업시간도 같이</small></span></a>
+          <a href="/alley" id="alleyLink"><span>골목 약속<small>상인회와 같이 여는 날 · 참여하기</small></span></a>
+          <a href="/privacy"><span>개인정보<small>저장하는 것 · 지우는 법</small></span></a>
+        </nav>
+      </section>
+    </div>
+  </div>
+</main>
+
+<p class="foot">출처: 서울 열린데이터광장(서울시 상권분석서비스 추정매출-상권 · 점포-상권 · 실시간 도시데이터 · 행정동별 생활인구 · 문화행사) · 공공데이터포털(소상공인 상가(상권)정보) · 사장님 입력<br>
+숫자는 공개된 식으로 계산하고 근거 문장은 정해 둔 문장 틀로 만들어요(생성형 AI 가 숫자를 만들지 않아요) · '내 가게 매출 예측'이 아니라 '이 골목 평소 밤 대비 오늘 밤' 어림이에요 · Claude Code(Anthropic)로 만들었어요 · 팀 불켜는골목</p>
+
+<div class="pop" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="내 가게 등록"></div>
+
+<script src="/common.js"></script>
+<script src="/lib/push-client.js"></script>
+<script src="/owner.js"></script>
+</body>
+</html>

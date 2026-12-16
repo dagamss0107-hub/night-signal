@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무대 · 불켜는골목 · 밤장사 신호등</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui.css">
+<style>
+/* 무대 1920×1080 판(화면에 맞춰 통째로 줄임) · 공용 틀은 ui.css(.stage · .bignum-stage · .ticker · .legend · .nightmap)
+   반응형: 판이 0.66배 넘게 줄어야 하는 화면(세로 · 태블릿 · 휴대폰)은 아래 '흐르는 판'으로 다시 배치(stage.js fit)
+   판을 줄여도 글자가 14px 아래로 안 내려가게 작은 글자는 max(원래 크기, var(--min)) · --min = 14px ÷ 줄인 배율 */
+.stage { --k: 1; --min: calc(14.3px / var(--k)); }
+html, body { height: 100%; background: #000; overflow: hidden; }
+.fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.stage #sky { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.stage .demo-band { position: absolute; left: 0; right: 0; top: 0; min-height: 40px; font-size: max(18px, var(--min)); z-index: 8; }
+.leftfade { position: absolute; left: 0; top: 0; bottom: 0; width: 760px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(2,3,8,.96) 0%, rgba(2,3,8,.9) 68%, rgba(2,3,8,0) 100%); }
+.conn { position: absolute; right: 24px; top: 52px; z-index: 9; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 99px; font-size: max(20px, var(--min)); font-weight: 750; background: rgba(20, 24, 38, .92); border: 1px solid rgba(255,255,255,.2); color: var(--text); }
+.conn::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #a3abc0; }
+
+/* 왼쪽 1/3 */
+.lp { position: absolute; left: 88px; top: 68px; width: 580px; z-index: 3; }
+.lp .brand { font-size: 26px; gap: 12px; }
+.lp .brand .mark i { width: 10px; height: 10px; }
+.lp .when { margin-top: 22px; font-size: 24px; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 12px; }
+.lp .when .live { width: 12px; height: 12px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px var(--lamp); }
+.lp .big { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; }
+.lp .big .unit { font-size: 64px; font-weight: 850; letter-spacing: -.04em; color: var(--lamp); }
+.lp .big .bignum-stage { display: inline-block; transform-origin: 0 80%; }
+.lp .big .bignum-stage.bump { animation: bump .7s cubic-bezier(.2,.8,.2,1) 1; }
+@keyframes bump { 35% { transform: scale(1.06); } }
+.lp .lit { font-size: 46px; font-weight: 850; letter-spacing: -.04em; line-height: 1.15; }
+.lp .split { display: flex; gap: 22px; margin-top: 14px; font-size: 26px; font-weight: 700; color: var(--sub); }
+.lp .split span { display: inline-flex; align-items: center; gap: 10px; }
+.lp .split svg { width: 30px; height: 30px; overflow: visible; }
+.lp .split b, .lp .ppl b { color: var(--text); font-variant-numeric: tabular-nums; }
+.lp .ppl { margin-top: 8px; font-size: 24px; font-weight: 650; color: var(--sub); }
+.bars { margin-top: 24px; display: grid; gap: 6px; }
+.bars .r { display: grid; grid-template-columns: 236px 1fr 48px; align-items: center; gap: 14px; height: 30px; font-size: max(20px, var(--min)); font-weight: 700; color: var(--sub); }
+.bars .r .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
+.bars .r .l em { font-style: normal; font-size: max(16px, var(--min)); line-height: 1.2; font-weight: 700; padding: 1px 8px; border-radius: 8px; color: #e4dfff; background: rgba(169,155,255,.16); border: 1px solid rgba(169,155,255,.45); }
+.bars .r.main .l { color: var(--text); }
+.bars .tr { position: relative; height: 12px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; display: flex; }
+.bars .tr i { height: 100%; transition: width .6s; }
+.bars .tr .lv { background: var(--lamp); box-shadow: 0 0 12px rgba(255,181,71,.6); }
+.bars .tr .sd { background: repeating-linear-gradient(90deg, rgba(255,181,71,.55) 0 6px, rgba(255,181,71,.18) 6px 10px); }
+.bars .n { text-align: right; font-size: 22px; font-weight: 850; color: var(--text); font-variant-numeric: tabular-nums; }
+.ctx { margin-top: 20px; font-size: max(20px, var(--min)); font-weight: 650; color: var(--sub); line-height: 1.45; }
+.ctx b { color: var(--text); font-weight: 850; white-space: nowrap; }
+.botl { position: absolute; left: 88px; right: 440px; bottom: 72px; z-index: 3; display: grid; gap: 6px; }
+.legend.stage-l { font-size: 22px; gap: 8px 26px; color: var(--sub); }
+.legend.stage-l svg { width: 40px; height: 40px; }
+
+/* 가운데: 서울 밤 별 + 확대 창 */
+.link { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.link text { font-size: max(19px, var(--min)); font-family: 'Pretendard', sans-serif; font-weight: 750; paint-order: stroke; stroke: #02030a; stroke-width: 4px; }
+.zoom { position: absolute; left: 736px; top: 494px; width: 736px; height: 404px; z-index: 3; border-radius: 26px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.16); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 6px rgba(255,181,71,.05); background: #05070d; }
+.zoom #zm { position: absolute; inset: 0; --nm-lab: max(19px, var(--min)); --nm-stn: max(16px, var(--min)); }
+.zoom .zt { position: absolute; left: 18px; right: 18px; bottom: 12px; z-index: 5; font-size: max(17px, var(--min)); font-weight: 650; color: var(--sub); text-shadow: 0 1px 2px #000; }
+.zoom .zero { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(2,3,8,.55); }
+.zoom .zero b { font-size: 34px; font-weight: 850; letter-spacing: -.03em; }
+.zoom .zero span { font-size: 22px; color: var(--sub); font-weight: 650; }
+
+/* 30초 새 불 없으면 기능 지도 띠 */
+.feat { position: absolute; left: 736px; top: 56px; width: 736px; z-index: 4; padding: 16px 20px; border-radius: 20px; background: rgba(8, 11, 20, .9); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); transition: opacity .5s, transform .5s; }
+.feat.off { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+.feat h3 { font-size: 20px; font-weight: 850; letter-spacing: -.02em; display: flex; justify-content: space-between; align-items: baseline; }
+.feat h3 small { font-size: max(16px, var(--min)); font-weight: 650; color: var(--sub); }
+.feat .fl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.feat .fl span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 99px; font-size: max(17px, var(--min)); font-weight: 700; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.feat .fl span::before { content: ''; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.feat .fl .live::before { background: var(--lamp); box-shadow: 0 0 8px var(--lamp); }
+.feat .fl .mock { color: var(--sub); }
+.feat .fl .mock::before { border: 1.5px dashed var(--sub); }
+.feat .fl .pilot { color: var(--sub); }
+.feat .fl .pilot::before { border: 1.5px solid var(--sub); }
+
+/* 오른쪽: 휴대폰 틀 + QR */
+.phone-col { position: absolute; right: 52px; top: 58px; width: 344px; z-index: 6; transform-origin: 172px 372px; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.phone-f { width: 344px; height: 744px; border-radius: 46px; padding: 9px; background: #10131c; box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1.5px rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.05); }
+.phone-f .scr { width: 326px; height: 726px; border-radius: 38px; overflow: hidden; position: relative; background: #06080f; }
+.phone-f iframe { width: 390px; height: 869px; border: 0; transform: scale(.836); transform-origin: 0 0; }
+.qr { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 18px; align-items: center; margin-top: 18px; }
+.qr img { width: 150px; height: 150px; border-radius: 14px; background: #fff; padding: 8px; flex: none; }
+.qr .tx { font-size: 23px; font-weight: 800; line-height: 1.32; letter-spacing: -.02em; word-break: keep-all; }
+.qr .qs { grid-column: 1 / -1; font-size: max(17px, var(--min)); color: var(--sub); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.stage.focus-phone .phone-col { transform: translate(-736px, 108px) scale(1.18); z-index: 12; }
+.stage .dim { position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.62); opacity: 0; pointer-events: none; transition: opacity .45s; }
+.stage.focus-phone .dim { opacity: 1; z-index: 11; }
+
+/* 아래: 출처 · 기준 시각 · 흐르는 줄 */
+.srcline { font-size: max(16px, var(--min)); color: var(--sub); line-height: 1.25; word-break: keep-all; }
+.srcline b { color: var(--text); font-weight: 750; }
+.ticker { z-index: 7; }
+.ticker .run em { font-style: normal; font-size: max(18px, var(--min)); font-weight: 750; padding: 2px 8px; border-radius: 8px; margin-left: 6px; color: #e4dfff; background: rgba(169,155,255,.16); border: 1px solid rgba(169,155,255,.45); }
+
+/* ?legend=1 한 판 */
+.board { position: fixed; inset: 0; z-index: 20; overflow: auto; padding: clamp(14px, 2.5vw, 48px); background: #03040a; color: var(--text); }
+.board .bh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 14px; }
+.board .bh b { font-size: clamp(22px, 2.4vw, 30px); font-weight: 850; letter-spacing: -.03em; word-break: keep-all; }
+.board .bh span { font-size: clamp(14px, 1.3vw, 18px); color: var(--sub); font-weight: 650; word-break: keep-all; }
+.board .lg-board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.board .lg-cell span { display: block; -webkit-line-clamp: none; overflow: visible; }
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .board { padding: 18px 48px; }
+  .board .lg-board { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 222px; }
+  .board .lg-cell span { display: -webkit-box; -webkit-line-clamp: 7; overflow: hidden; }
+}
+
+/* ?intro=1 오프닝(MM10 이야기) */
+.intro { position: fixed; inset: 0; z-index: 100; background: #000; transition: opacity .6s; }
+.intro.out { opacity: 0; pointer-events: none; }
+.intro iframe { width: 100%; height: 100%; border: 0; display: block; }
+.intro .skip { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); font-size: 16px; color: rgba(255,255,255,.55); font-weight: 650; pointer-events: none; }
+
+/* 흐르는 판 = 세로 · 태블릿 · 휴대폰 · 작은 창(16:9 판을 0.66배 아래로 줄여야 하는 화면)
+   숫자 → 확대 지도 → 골목 막대 → QR → 방금 켠 불 순서 · 넓은 가로 화면은 두 칸 · 글자는 폭에 맞춰(16px 아래로는 안 감) */
+.portrait { display: none; }
+body.is-portrait .fit { display: none; }
+body.is-portrait { overflow: auto; }
+body.is-portrait .portrait { display: block; padding: 0 0 2.5em; font-size: clamp(16px, 2vw, 34px); color: var(--text); }
+.portrait .demo-band { position: sticky; top: 0; z-index: 9; font-size: max(14px, .8em); min-height: 2.2em; }
+.portrait .in { max-width: 1500px; margin: 0 auto; padding: 1.2em 1.2em 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2em; }
+.portrait .pc { display: contents; }
+.portrait .pnum { order: 1; } .portrait .pmap { order: 2; } .portrait .pbars { order: 3; } .portrait .pqr { order: 4; } .portrait .plist { order: 5; } .portrait .psrc { order: 6; }
+.portrait .brand { font-size: max(16px, 1.05em); white-space: normal; }
+.portrait .pbig { font-size: 7em; font-weight: 880; line-height: 1; letter-spacing: -.06em; color: var(--lamp); text-shadow: 0 0 50px rgba(255,181,71,.4); font-variant-numeric: tabular-nums; margin-top: .08em; }
+.portrait .pbig small { font-size: .34em; margin-left: .2em; }
+.portrait .plit { font-size: 1.9em; font-weight: 850; letter-spacing: -.04em; }
+.portrait .pl { font-size: 1.1em; color: var(--sub); font-weight: 650; margin-top: .4em; line-height: 1.45; word-break: keep-all; }
+.portrait .pl b { color: var(--text); }
+.portrait .pmap .zoom { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 736 / 470; min-height: 240px; border-radius: 1.2em; }
+.portrait .pmap .zoom #zm { --nm-lab: max(14px, .85em); --nm-stn: max(14px, .8em); }
+.portrait .pmap .zoom .zt { font-size: max(14px, .8em); left: .9em; right: .9em; bottom: .6em; }
+.portrait .pmap .zoom .zero { padding: 0 1em; }
+.portrait .pmap .zoom .zero b { font-size: 1.4em; word-break: keep-all; }
+.portrait .pmap .zoom .zero span { font-size: max(14px, .9em); word-break: keep-all; }
+.portrait .bars { margin-top: 0; gap: .35em; }
+.portrait .bars .r { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 2.2em; height: auto; min-height: 1.9em; gap: .7em; font-size: 1.05em; }
+.portrait .bars .r .l { white-space: normal; flex-wrap: wrap; gap: .15em .4em; line-height: 1.25; word-break: keep-all; }
+.portrait .bars .r .l em { font-size: max(14px, .78em); }
+.portrait .bars .tr { height: .7em; min-height: 10px; }
+.portrait .bars .n { font-size: 1.15em; }
+.portrait .pqr { display: flex; align-items: center; gap: 1em; padding: 1em; border-radius: 1.2em; background: var(--card); border: 1px solid var(--line); }
+.portrait .pqr img { width: clamp(112px, 26vw, 300px); height: auto; aspect-ratio: 1; border-radius: .8em; background: #fff; padding: .4em; flex: none; }
+.portrait .pqr b { display: block; font-size: 1.1em; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; word-break: keep-all; }
+.portrait .pqr small { display: block; font-size: max(14px, .85em); color: var(--sub); font-weight: 600; margin-top: .3em; word-break: keep-all; }
+.portrait .pqr a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-top: .2em; font-size: max(15px, .95em); font-weight: 750; color: var(--lamp); text-decoration: underline; text-underline-offset: 4px; }
+.portrait ol { list-style: none; margin: 0; display: grid; gap: .5em; }
+.portrait li { padding: .6em .9em; border-radius: .9em; background: var(--card); border: 1px solid var(--line); font-size: 1em; line-height: 1.4; word-break: keep-all; }
+.portrait li i { font-style: normal; color: var(--lamp); font-weight: 800; margin-right: .4em; }
+.portrait .src, .portrait .tiny { font-size: max(14px, .85em); }
+@media (min-width: 900px) and (orientation: landscape) {
+  .portrait .in { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; }
+  .portrait .pc { display: grid; gap: 1.2em; min-width: 0; }
+  .portrait .psrc { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<div class="fit" id="fit">
+<div class="stage" id="stage">
+  <canvas id="sky" width="1920" height="1080" aria-label="서울 밤 — 상권 밤 매출(2025 외식 21~24시)을 빛가루로"></canvas>
+  <div class="leftfade"></div>
+  <div class="demo-band" id="band">시연 · 12/18(금) 밤 9:30부터 흐르는 시계</div>
+  <div class="conn hidden" id="conn" role="status">연결 다시 시도 중</div>
+
+  <section class="lp" aria-label="지금 불 켠 가게 수">
+    <div class="brand"><span class="mark lampmark"><i></i><i></i><i class="on"></i></span>불켜는골목 · 밤장사 신호등</div>
+    <div class="when"><span class="live"></span><span><span id="clock">12/18(금) 밤 9:30</span><span class="demo-only"> · 시연 시계</span></span></div>
+    <div class="big"><span class="bignum-stage" id="cnt">0</span><span class="unit">곳</span></div>
+    <div class="lit">지금 불 켜짐</div>
+    <div class="split"><span><svg id="lg-seed" viewBox="-20 -20 40 40" aria-hidden="true"></svg>시연 <b id="nSeed">0</b></span><span><svg id="lg-new" viewBox="-20 -20 40 40" aria-hidden="true"></svg>방금 켠 가게 <b id="nNew">0</b></span></div>
+    <div class="ppl">체험한 사람 <b id="nTry">0</b>명 · QR 들어온 사람 <b id="nQr">0</b>명</div>
+    <div class="bars" id="bars"></div>
+    <div class="ctx">서울 외식 밤 9~12시 매출(2023 → 2025) <b>−8.4% · −4,191억 원</b><br>하루 전체는 −0.8% · 서울 열린데이터광장 상권 추정매출</div>
+  </section>
+
+  <svg class="link" id="link" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+  <div class="zoom" id="zoomWin">
+    <div id="zm" aria-label="성수역 ~ 건대입구역 확대 지도"></div>
+    <div class="zt">성수역 ~ 건대입구역 · 2호선 한 정거장(약 1.2km)</div>
+    <div class="zero hidden" id="zero"><b>아직 켠 불이 없어요</b><span>QR을 찍고 [엽니다]를 누르면 여기에 첫 불이 켜져요</span></div>
+  </div>
+  <div class="feat off" id="feat" aria-hidden="true"><h3>기능 지도 · 지금 이 앱에서 되는 것<small>● 돌아감 · ◌ 시안 · ○ 시범 제안</small></h3><div class="fl" id="featList"></div></div>
+
+  <div class="dim" aria-hidden="true"></div>
+  <div class="phone-col" id="phoneCol">
+    <div class="phone-f"><div class="scr"><iframe id="phone" title="손님 화면(시연 · 자동으로 넘어감)" tabindex="-1"></iframe></div></div>
+    <div class="qr"><img src="/qr-try.png" alt="체험 QR — 휴대폰 카메라로 찍기"><div class="tx">휴대폰으로 찍고 [엽니다]를 눌러 보세요 — 무대에 불이 켜져요</div><div class="qs">설치 없이 · 위치는 저장하지 않아요</div></div>
+  </div>
+
+  <div class="botl">
+  <div class="legend stage-l" id="legend"></div>
+  <div class="srcline" id="srcline">출처: 서울 열린데이터광장(상권 추정매출 2025 · 상권 영역 · 지하철 시간표 12/15) · 공공데이터포털(상가정보 · 온누리 가맹점 10/31) · 서울사랑상품권 가맹점 8/10 · 기준 시각 <b id="asof">—</b><span class="demo-only">(시연 시계)</span> · 시연 데이터 포함</div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="run" id="run"></div></div>
+  <div class="sr" aria-live="polite" id="live"></div>
+</div>
+</div>
+<div class="board hidden" id="board"><div class="bh"><b>불빛 읽는 법 · 상태 한 판</b><span id="boardNote">light-rules v1 · 왼쪽 = 평소 · 오른쪽 = 움직임 줄이기</span></div><div id="boardBody"></div></div>
+
+<section class="portrait" id="portrait" aria-label="무대(세로 · 작은 화면) · 숫자 · 지도 · QR · 목록">
+  <div class="demo-band" id="pBand">시연 · 12/18(금) 밤 9:30부터 흐르는 시계</div>
+  <div class="in">
+   <div class="pc">
+    <div class="pnum">
+    <div class="brand"><span class="mark lampmark"><i></i><i></i><i class="on"></i></span>불켜는골목 · 밤장사 신호등</div>
+    <div class="pbig"><span id="pCnt">0</span><small>곳</small></div>
+    <div class="plit">지금 불 켜짐</div>
+    <div class="pl">시연 <b id="pSeed">0</b> · 방금 켠 가게 <b id="pNew">0</b> · 체험한 사람 <b id="pTry">0</b>명 · QR 들어온 사람 <b id="pQr">0</b>명</div>
+    </div>
+    <div class="pbars"><div class="bars" id="pBars"></div></div>
+    <div class="pqr"><img src="/qr-try.png" alt="체험 QR — 휴대폰 카메라로 찍기"><div><b>휴대폰으로 찍고 [엽니다]를 눌러 보세요 — 무대에 불이 켜져요</b><small>설치 없이 · 위치는 저장하지 않아요</small><a href="/try">이 기기에서 바로 체험 ›</a></div></div>
+   </div>
+   <div class="pc">
+    <div class="pmap" id="pMap"></div>
+    <ol class="plist" id="pList"></ol>
+   </div>
+   <div class="psrc">
+    <p class="src">출처: 서울 열린데이터광장 · 공공데이터포털 · 기준 시각 <b id="pAsof">—</b><span class="demo-only">(시연 시계)</span> · 시연 데이터 포함</p>
+    <p class="tiny" id="pConn"></p>
+   </div>
+  </div>
+</section>
+
+<div class="intro hidden" id="intro"><iframe id="introFrame" title="오프닝 이야기"></iframe><div class="skip">S = 건너뛰기</div></div>
+
+<script type="module" src="/stage.js"></script>
+</body>
+</html>

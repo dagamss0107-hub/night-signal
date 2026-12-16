@@ -1,0 +1,53 @@
+{
+  "_note": "computeSignalV2 시험 입력. 값 출처: data/build/baseline.json 성수역(3120052) 2025 · 성수역 호프 금 night_hour 218,161 · 한식은 브리프 예시 67,500 · r 은 baseline night_hour 금 ÷ 월~목 평균(호프 1.362 · 한식 1.09) · 성수2가3동 생활인구 비율 1.089 는 plan-v2 값",
+  "stores": {
+    "hof": { "id": "demo-seongsu-hof", "nm": "성수 호프 ①", "area": "성수역", "ind": "호프-간이주점", "kind": "demo" },
+    "hansik": { "id": "demo-seongsu-hansik", "nm": "성수 한식 ①", "area": "성수역", "ind": "한식음식점", "kind": "demo" },
+    "sangbong": { "id": "demo-sangbong-hansik", "nm": "상봉 한식 ①", "area": "상봉 먹자골목", "ind": "한식음식점", "kind": "demo" }
+  },
+  "base": {
+    "hof_fri": { "perStoreHour": 218161, "foodPerStoreHour": 51582, "storesCount": 30.5 },
+    "hansik_fri": { "perStoreHour": 67500, "foodPerStoreHour": 51582, "storesCount": 159.5 },
+    "low_stores": { "perStoreHour": 300000, "foodPerStoreHour": 51582, "storesCount": 2.25 },
+    "none": { "perStoreHour": null, "foodPerStoreHour": null, "storesCount": null }
+  },
+  "index": {
+    "no_record": { "today": null, "past": [], "livepopRatio": 1.089, "noPlace": false },
+    "one_night": {
+      "today": { "fc21_23": 30000 },
+      "past": [ { "date": "2026-12-16", "dow": "수", "fc21_23": 28000 } ],
+      "livepopRatio": 1.089, "noPlace": false
+    },
+    "noplace": { "today": null, "past": [], "livepopRatio": null, "noPlace": true },
+    "busy": {
+      "today": { "fc21_23": 33600 },
+      "past": [
+        { "date": "2026-12-14", "dow": "월", "fc21_23": 27000 },
+        { "date": "2026-12-15", "dow": "화", "fc21_23": 29000 },
+        { "date": "2026-12-13", "dow": "일", "fc21_23": 99999 },
+        { "date": "2026-12-01", "dow": "화", "fc21_23": 99999 }
+      ],
+      "livepopRatio": 1.089, "noPlace": false
+    },
+    "same": {
+      "today": { "fc21_23": 30500 },
+      "past": [
+        { "date": "2026-12-14", "dow": "월", "fc21_23": 28000 },
+        { "date": "2026-12-15", "dow": "화", "fc21_23": 28000 }
+      ],
+      "livepopRatio": 1.089, "noPlace": false
+    },
+    "huge": {
+      "today": { "fc21_23": 60000 },
+      "past": [
+        { "date": "2026-12-14", "dow": "월", "fc21_23": 28000 },
+        { "date": "2026-12-15", "dow": "화", "fc21_23": 28000 }
+      ],
+      "livepopRatio": 1.0, "noPlace": false
+    }
+  },
+  "weather": {
+    "clear": { "rainOrSnow21_23": false, "tempMin": 2 },
+    "rain_cold": { "rainOrSnow21_23": true, "tempMin": -6 }
+  }
+}

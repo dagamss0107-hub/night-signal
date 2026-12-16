@@ -1,0 +1,11 @@
+.env
+node_modules/
+data/app/
+data/sub/
+data/tmp/
+data/raw/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.export-marker
