@@ -116,7 +116,7 @@
       else act = `<button class="btn lampb sm" type="button" data-join="${esc(p.id)}">우리 가게도 참여</button>`;
       return `<article class="prom${today ? ' today' : ''}${p.past ? ' past' : ''}${up || fresh ? ' flash' : ''}" data-id="${esc(p.id)}">
         <div class="head">
-          <div><h3>${esc(p.title)}</h3><div class="when">${esc(md(p.date))}${today ? ' · 오늘 밤' : ''} · 제안 ${esc(p.by || '상인회')}</div></div>
+          <div><h3>${esc(p.title)}${p.demo ? ' <span class="pill trial-t demo-t">시연</span>' : ''}</h3><div class="when">${esc(md(p.date))}${today ? ' · 오늘 밤' : ''} · 제안 ${esc(p.by || '상인회')}</div></div>
           <div class="cnt" aria-live="polite"><b class="num${n ? '' : ' zero'}${up ? ' bump' : ''}">${n}</b>${total ? `곳 참여 · 골목 가게 ${total}곳` : '곳 참여'}</div>
         </div>
         ${names ? `<div class="names" aria-label="참여 가게">${names}</div>` : '<div class="msg">아직 참여한 가게가 없어요 · 첫 가게가 되어 주세요</div>'}

@@ -31,7 +31,7 @@
 .now b { font-size: 34px; font-weight: 880; letter-spacing: -.04em; color: var(--lamp); line-height: 1; font-variant-numeric: tabular-nums; }
 .now div + div b { color: var(--text); }
 
-/* 문 셋 — 사장님 · 손님 · 체험 */
+/* 문 넷 — 세 기능(신호등 · 골목 약속 · 지도) + 1분 체험 */
 .doors { display: grid; gap: 10px; align-content: start; }
 .door { position: relative; display: grid; grid-template-columns: 46px 1fr 18px; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); transition: background .2s, border-color .2s, transform .12s; }
 .door:hover { background: var(--card2); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
@@ -40,7 +40,7 @@
 .door b { display: block; font-size: 20px; font-weight: 850; letter-spacing: -.03em; line-height: 1.25; }
 .door span span { display: block; font-size: 15px; color: var(--sub); margin-top: 2px; word-break: keep-all; }
 .door em { font-style: normal; font-size: 24px; color: var(--sub); }
-.door.o { --c: var(--lamp); } .door.g { --c: var(--lamp2); } .door.t { --c: var(--trial); }
+.door.o { --c: var(--lamp); } .door.a { --c: #ff9a5a; } .door.g { --c: var(--lamp2); } .door.t { --c: var(--trial); }
 .door.o { border-color: rgba(255, 181, 71, .42); background: rgba(255, 181, 71, .08); }
 
 /* 왜 — 숫자 셋 */
@@ -71,9 +71,16 @@
 .foot.home-foot { max-width: 1320px; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
 .foot.home-foot b { color: var(--text); }
 
+/* 좁은 휴대폰: 메뉴 넷이 서비스 이름과 겹치지 않게 촘촘히 */
+@media (max-width: 479px) {
+  .bar .hnav { gap: 2px; }
+  .bar .hnav a { padding: 0 5px; font-size: 14px; }
+  .bar .brand { white-space: nowrap; }
+  .bar .brand .lampmark { display: none; }
+}
 @media (min-width: 640px) {
   .brand small { display: inline; }
-  .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .door { grid-template-columns: 1fr 18px; grid-template-rows: auto auto; align-items: start; min-height: 150px; padding: 18px; }
   .door i { grid-column: 1 / -1; }
   .door em { align-self: end; }
@@ -86,7 +93,7 @@
   .wrap.home { gap: 26px; padding-top: 40px; }
   .lead { grid-template-columns: minmax(0, 1.25fr) minmax(360px, .75fr); gap: 40px; align-items: center; }
   .doors { grid-template-columns: 1fr; }
-  .door { grid-template-columns: 46px 1fr 18px; grid-template-rows: auto; align-items: center; min-height: 96px; padding: 16px 20px; }
+  .door { grid-template-columns: 46px 1fr 18px; grid-template-rows: auto; align-items: center; min-height: 84px; padding: 13px 20px; }
   .door i { grid-column: auto; }
   .door em { align-self: center; }
   .below { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 26px; align-items: start; }
@@ -107,6 +114,7 @@
   <a class="brand" href="/?nointro"><span class="mark lampmark"><i></i><i class="on"></i><i></i></span>밤장사 신호등 <small>불켜는골목</small></a>
   <nav class="hnav" aria-label="바로 가기">
     <a href="/owner">사장님</a>
+    <a href="/alley">상인회</a>
     <a href="/near">손님</a>
     <a href="/try">체험</a>
   </nav>
@@ -117,28 +125,29 @@
     <div class="lead-txt rise">
       <span class="pill lamp"><span class="dot"></span><span id="today">오늘 밤</span></span>
       <h1>오늘 밤, <em>한 시간 더</em> 열면 남을까요?</h1>
-      <p class="one">저녁 6시, 골목 사장님께 오늘 밤 연장영업 신호를 드려요. 손님을 모으는 쪽이 아니라 <b>가게 불을 켜는 쪽</b>을 도와요.</p>
+      <p class="one">달빛야장과 축제로 모인 밤손님이 <b>불 켜진 가게</b>로 이어지게, 저녁 6시 골목 사장님께 오늘 밤 연장영업 신호를 드려요.</p>
       <div class="now" aria-live="polite">
         <div><b id="nLit" class="num">–</b>곳이 지금 불을 켰어요</div>
         <div><b id="nAlley" class="num">–</b>개 골목</div>
       </div>
     </div>
     <nav class="doors rise d1" aria-label="어떻게 오셨어요">
-      <a class="door o" href="/owner"><i aria-hidden="true"></i><span><b>사장님이에요</b><span>오늘 밤 신호와 근거 3줄 보기</span></span><em aria-hidden="true">›</em></a>
-      <a class="door g" href="/near"><i aria-hidden="true"></i><span><b>손님이에요</b><span>가까운 불 켜진 가게 찾기</span></span><em aria-hidden="true">›</em></a>
-      <a class="door t" href="/try"><i aria-hidden="true"></i><span><b>체험해 볼래요</b><span>사장님이 되어 불 하나 켜 보기 · 1분</span></span><em aria-hidden="true">›</em></a>
+      <a class="door o" href="/owner"><i aria-hidden="true"></i><span><b>오늘 밤 신호등</b><span>사장님 · 더 열면 남는지 세 가지 색으로</span></span><em aria-hidden="true">›</em></a>
+      <a class="door a" href="/alley"><i aria-hidden="true"></i><span><b>골목 약속</b><span>상인회 · 같이 여는 날과 참여 수</span></span><em aria-hidden="true">›</em></a>
+      <a class="door g" href="/near"><i aria-hidden="true"></i><span><b>불 켜진 골목 지도</b><span>손님 · 덜 붐비는 골목부터 · 막차까지</span></span><em aria-hidden="true">›</em></a>
+      <a class="door t" href="/try"><i aria-hidden="true"></i><span><b>1분 체험</b><span>사장님이 되어 불 하나 켜 보기</span></span><em aria-hidden="true">›</em></a>
     </nav>
   </section>
 
   <div class="below">
     <section class="card why-card rise d2">
-      <h2>서울의 밤이 먼저 꺼지고 있어요</h2>
+      <h2>다시 켜지는 서울의 밤, 되살릴 곳은 밤 9시 이후예요</h2>
       <div class="stats">
         <div class="stat"><span>하루 전체 외식 매출</span><b>−0.8%</b></div>
         <div class="stat hot"><span>밤 9시 ~ 12시</span><b>−8.4%</b></div>
-        <div class="stat hot"><span>밤에 사라진 매출</span><b>−4,191억 원</b></div>
+        <div class="stat hot"><span>되살릴 밤 매출</span><b>4,191억 원</b></div>
       </div>
-      <p>2023 → 2025년 서울 상권 1,577곳 외식 10업종 기준이에요. 밤 매출이 연장 비용을 못 넘으면 가게는 열지 않아요. 그래서 <b>상권의 평소 밤 대비 오늘 밤</b>을 공개된 식으로 계산해 알려 드려요.</p>
+      <p>건대 달빛야장 시범 때 상권 하루 매출은 <b>최대 32%</b> 늘었어요(서울시 발표 12/15). 손님이 온 골목에 가게 불까지 켜지면 그 밤이 더 오래가요. 그래서 <b>상권의 평소 밤 대비 오늘 밤</b>을 공개된 식으로 계산해 알려 드려요. 위 숫자는 2023 → 2025년 서울 상권 1,577곳 외식 10업종 기준이에요.</p>
     </section>
 
     <section class="alleys rise d3">
@@ -146,7 +155,7 @@
       <div id="agrid" class="agrid"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
       <div class="linkrow more">
         <a href="/intro.html" class="replay-intro">이야기 다시 보기</a>
-        <a href="/alley">상인회 골목 약속</a>
+        <a href="/how">계산식 · 출처</a>
         <a href="/stage">무대 화면</a>
       </div>
     </section>

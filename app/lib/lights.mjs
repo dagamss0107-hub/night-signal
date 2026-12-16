@@ -14,6 +14,7 @@
 //   불 줄 open_ok_n = 손님이 '열려 있어요'라고 알린 기기 수(open_ok + lit)
 //   lightsView(...).tips = 손님 제보 불(앱에 불이 없는 가게 · kind 'tip' · tip_n · tip_last · 운행일이 바뀌면 사라짐) — rows · counts · ticker 에는 안 섞음
 import fs from 'node:fs';
+import { openPromises } from './promises.mjs';
 import path from 'node:path';
 import { minutesLeft, isJustLit, hmToMin, minToHm, addDays, dowOfDate, DOWS } from './clock.mjs';
 import { mapIndustry, trdarOf } from './gather.mjs';
@@ -205,7 +206,7 @@ export function lightsView(ctx, { area = null } = {}) {
     if (!starMemo.has(device)) starMemo.set(device, weekNights(db, device, biz) >= STAR_NIGHTS);
     return starMemo.get(device);
   };
-  const promiseAreas = new Set((ctx.state?.promises || []).filter((p) => p.date === biz).map((p) => p.target));
+  const promiseAreas = new Set(openPromises(ctx.state, !!ctx.clock?.on).filter((p) => p.date === biz).map((p) => p.target));
   const labels = new Map(ctx.getTargets().map((t) => [t.key, t.label]));
 
   const rows = [];

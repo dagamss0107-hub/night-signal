@@ -63,7 +63,7 @@ export function createScheduler(ctx, { send = sendTo, realNow = () => Date.now()
       if (!test) {
         const rule = shouldSend18({
           dow: result.dow, I_raw: result.I?.raw ?? null, weather: result._alert?.weather ?? null, events: result._alert?.events ?? [],
-          promiseDay: (ctx.state?.promises || []).some((p) => p.target === target.key && p.date === date), daily: !!o.daily,
+          promiseDay: (ctx.state?.promises || []).some((p) => !p.demo && p.target === target.key && p.date === date), daily: !!o.daily,
         });
         if (!rule.send) { skip('평소와 비슷'); continue; }
         if (inQuiet(new Date(now))) { skip('조용한 시간'); continue; }

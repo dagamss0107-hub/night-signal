@@ -98,8 +98,21 @@ test('demo-reset — 시험 약속 · 참여를 지우고 cleared 에 숫자', a
     const r = await call(R, 'POST', '/api/ops/demo-reset', { body: {}, headers: { 'x-ops-key': 'k'.repeat(20) } });
     assert.equal(r.status, 200);
     assert.deepEqual([r.body.cleared.promises, r.body.cleared.joins], [1, 1]);
-    const g = (await call(R, 'GET', '/api/alley/kondae')).body;
-    assert.deepEqual([g.promises.length, g.promises[0].id, g.promises[0].count], [1, real.id, 1]);
+    // 진짜 약속은 남고 · 시연 약속(demo)이 오늘 밤으로 심어짐
+    let g = (await call(R, 'GET', '/api/alley/kondae')).body;
+    const keep = g.promises.filter((p) => !p.demo);
+    assert.deepEqual([keep.length, keep[0].id, keep[0].count], [1, real.id, 1]);
+    assert.deepEqual(g.promises.filter((p) => p.demo).map((p) => [p.date === g.date, p.count]), [[true, 5]]);
+    assert.equal(r.body.demo_promises, 2);
+    // 시연 시계를 끄면 시연 약속은 안 보임
+    ctx.clock.setOn(false);
+    g = (await call(R, 'GET', '/api/alley/kondae')).body;
+    assert.deepEqual(g.promises.map((p) => p.id), [real.id]);
+    // 장난 약속 지우기(운영 열쇠)
+    const H = { 'x-ops-key': 'k'.repeat(20) };
+    assert.equal((await call(R, 'POST', '/api/ops/promise-del', { body: { id: 'none' }, headers: H })).status, 404);
+    assert.equal((await call(R, 'POST', '/api/ops/promise-del', { body: { id: real.id } })).status === 200, false);
+    assert.equal((await call(R, 'POST', '/api/ops/promise-del', { body: { id: real.id }, headers: H })).body.removed, real.id);
   } finally { ctx.scheduler?.stop?.(); }
 });
 

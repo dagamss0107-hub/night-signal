@@ -52,8 +52,8 @@
     red: { cls: 'stop', name: '빨강', lamp: '.r' },
     grey: { cls: 'grey', name: '회색', lamp: null },
   };
-  // 등록 전 예시 = 건대 맛의거리 한식(가게 이름 없이 골목 · 업종 평균으로 · 화면 기본 상권 = 건대)
-  const DEMO = { target: 'kondae', industry: '한식음식점' };
+  // 등록 전 예시 = 사당1동 먹자골목 한식(기획안의 계산 예시 · 첫 시범 골목 · 가게 이름 없이 골목 · 업종 평균으로)
+  const DEMO = { target: 'sadang1', industry: '한식음식점' };
   const DEFAULTS = { close: 22, staff: 2, wage: 25000, util: 10000, ing: 35, tables: null, per_table: null };
   const TABLE_MID = { '0~1': 1, '2~3': 2.5, '4~5': 4.5, '6+': 6 };
   const OWNER_KEYS = ['close', 'staff', 'wage', 'util', 'ingredient', 'tables', 'per_table'];

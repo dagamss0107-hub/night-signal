@@ -1,5 +1,5 @@
 // 식과 출처(/how) — 서버가 쓰는 값 그대로 보여 줌(화면에서 식 · 기준을 따로 적지 않음)
-//   신호 식 = GET /api/signal?area=kondae 의 formula(앞쪽 = 식 · '이번 계산:' 줄 = 지금 셈한 예) · assumptions
+//   신호 식 = GET /api/signal?area=sadang1&industry=한식음식점(사장님 화면 예시와 같은 값) 의 formula(앞쪽 = 식 · '이번 계산:' 줄 = 지금 셈한 예) · assumptions
 //   불빛 = GET /api/legend rules → lib/legend.js renderLegend · 상품권 = legend.onnuri · legend.dalbit
 //   응원 골목 = GET /api/help-alleys · 막차 = GET /api/lasttrain/table(asof · source) · 기능 지도 = GET /api/features(비면 숨김)
 //   못 받은 칸은 숨기거나 '불러오지 못했어요'(지어낸 값 0)
@@ -22,7 +22,7 @@ function eqLine(s) {
 }
 
 async function drawFormula() {
-  const d = await get('/api/signal?area=kondae');
+  const d = await get('/api/signal?area=sadang1&industry=' + encodeURIComponent('한식음식점'));
   const f = (d && d.formula) || [];
   const rule = f.filter((x) => !/^이번 계산/.test(x));
   const ex = f.filter((x) => /^이번 계산/.test(x)).map((x) => x.replace(/^이번 계산:\s*/, ''));

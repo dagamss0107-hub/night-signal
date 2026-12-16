@@ -223,6 +223,12 @@ const COMMANDS = {
     await callOps('POST', '/api/ops/schedule-test', { inSec: sec });
   },
 
+  // 약속 하나 지우기(장난 글) — 번호는 http://localhost:8765/api/promises 에서 봄
+  async 'promise-del'() {
+    if (!args[1]) { console.log('node tools/ops.mjs promise-del <약속 번호>'); process.exitCode = 1; return; }
+    await callOps('POST', '/api/ops/promise-del', { id: args[1] });
+  },
+
   async verify() {
     const no = args.includes('no');
     const body = { ok: !no };

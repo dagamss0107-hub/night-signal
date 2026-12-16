@@ -25,7 +25,7 @@ import { createScheduler } from '../lib/scheduler.mjs';
 import { buildStoreIndex, activeRows, storeName, bustLights, normUntil } from '../lib/lights.mjs';
 import { bizDate, shiftIso } from '../lib/clock.mjs';
 import { parseCsv } from './legend.mjs';
-import { clearTestPromises } from '../lib/promises.mjs';
+import { clearTestPromises, seedDemoPromises } from '../lib/promises.mjs';
 
 const DEFAULT_ANCHOR = '2026-12-18T21:30:00+09:00';
 const REWIND_AT = '22:30';
@@ -187,7 +187,7 @@ export default (ctx) => {
     const pc = clearTestPromises(ctx.state);
     out.cleared.promises = pc.promises;
     out.cleared.joins = pc.joins;
-    if (pc.promises || pc.joins) ctx.saveState();
+    if (ctx.state) { out.demo_promises = seedDemoPromises(ctx.state, { biz, at: ctx.kstIso() }); ctx.saveState(); }
     c.setAnchor(Date.now(), anchor);
     c.setOn(true);
     const saved = ctx.saveDemo();
@@ -205,6 +205,18 @@ export default (ctx) => {
     const subs = ctx.db.prepare('SELECT COUNT(*) AS n FROM push_subs').get().n;
     ctx.log(`예약 알림 시험 잡음 · ${r.in_sec}초 뒤 · 구독 ${subs}`);
     ctx.sendJson(res, 200, { ok: true, ...r, subs, note: subs ? null : '알림 구독이 아직 없어요(화면에서 [알림 켜기] 먼저) — 시각이 되면 보낼 곳 없이 지나가요' });
+  }
+
+  // 약속 하나 지우기(장난 글이 올라왔을 때 · 운영 화면 열쇠 필요) — node tools/ops.mjs promise-del <id>
+  async function opsPromiseDel(req, res) {
+    if (!guardOps(ctx, req, res)) return;
+    const b = await ctx.readBody(req, 2048);
+    const i = (ctx.state?.promises || []).findIndex((p) => p.id === b.id);
+    if (i < 0) return ctx.sendJson(res, 404, { error: '그 번호의 약속이 없어요' });
+    const [p] = ctx.state.promises.splice(i, 1);
+    ctx.saveState(); bustLights(ctx);
+    ctx.log(`약속 지움 ${p.id} · ${p.target} ${p.date}`);
+    return ctx.sendJson(res, 200, { ok: true, removed: p.id, left: ctx.state.promises.length });
   }
 
   async function opsVerify(req, res) {
@@ -262,6 +274,7 @@ export default (ctx) => {
     ['POST', /^\/api\/ops\/demo$/, opsDemo],
     ['POST', /^\/api\/ops\/demo-reset$/, opsDemoReset],
     ['POST', /^\/api\/ops\/schedule-test$/, opsScheduleTest],
+    ['POST', /^\/api\/ops\/promise-del$/, opsPromiseDel],
     ['POST', /^\/api\/ops\/verify$/, opsVerify],
   ];
 };

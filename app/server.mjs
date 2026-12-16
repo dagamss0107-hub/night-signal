@@ -13,7 +13,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createClock, bizDate, serviceDay } from './lib/clock.mjs';
-import { promiseView as promView } from './lib/promises.mjs';
+import { promiseView as promView, openPromises } from './lib/promises.mjs';
 
 // ─── 자리 ───────────────────────────────────────────────
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +25,7 @@ const BUILD_DIR = pickDir('NH_BUILD_DIR', path.join(ROOT, 'data', 'build'));
 const LIVE_DIR = pickDir('NH_LIVE_DIR', path.join(ROOT, 'data', 'live'));
 const APPDATA_DIR = pickDir('NH_APP_DIR', path.join(ROOT, 'data', 'app'));
 const PORT = Number(process.env.PORT) || 8765;
-const VERSION = '2026-12-16.a18';
+const VERSION = '2026-12-16.a19';
 fs.mkdirSync(APPDATA_DIR, { recursive: true });
 
 // ─── 키(.env) · 비밀값 가리기 ────────────────────────────
@@ -617,7 +617,7 @@ async function goodDays(target) {
   const near = ev.rows.map((e) => ({ ...e, dist: center && e.lat != null ? distKm(center, [e.lat, e.lng]) : null }))
     .filter((e) => (e.dist != null ? e.dist <= 1.5 : !!e.gu && e.gu === target.gu));
   const span = (e) => daysBetween(e.start, e.end) + 1;
-  const promised = new Set(state.promises.filter((p) => p.target === target.key).map((p) => p.date));
+  const promised = new Set(openPromises(state, clock.on).filter((p) => p.target === target.key).map((p) => p.date));
 
   const days = [];
   for (let i = 0; i < 14; i++) {
@@ -853,7 +853,7 @@ async function apiGoodDays(req, res, q) {
 async function apiPromisesList(req, res, q) {
   const key = targetKey(q);
   const device = q.get('device');
-  const list = state.promises.filter((p) => !key || p.target === key).map((p) => promiseView(p, device))
+  const list = openPromises(state, clock.on).filter((p) => !key || p.target === key).map((p) => promiseView(p, device))
     .sort((a, b) => (a.past - b.past) || a.date.localeCompare(b.date) || b.created.localeCompare(a.created));
   sendJson(res, 200, { now: clock.nowIso(), today: bizDate(clock.now()), promises: list });
 }
@@ -883,7 +883,7 @@ async function apiLightsList(req, res, q) {
   const key = targetKey(q);
   const targets = getTargets().filter((t) => !key || t.key === key);
   const lights = state.lights.filter((l) => l.date === date && (!key || l.target === key)).map((l) => ({ ...l, area: l.target }));
-  const proms = state.promises.filter((p) => (!key || p.target === key)).map((p) => promiseView(p));
+  const proms = openPromises(state, clock.on).filter((p) => (!key || p.target === key)).map((p) => promiseView(p));
   const areas = await Promise.all(targets.map(async (t) => {
     let lv = null;
     try { lv = await getLive(t); } catch { /* getLive 는 던지지 않지만 혹시 */ }

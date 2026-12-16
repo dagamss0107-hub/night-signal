@@ -8,6 +8,20 @@ export const TEST_RE = /^(?:[ABC]test|Test)/;
 const isTest = (s) => typeof s === 'string' && TEST_RE.test(s);
 export const devOf = (v) => (typeof v === 'string' && DEVICE_RE.test(v) ? v : null);
 
+// 보이는 약속 — 시연 약속(demo:true · demo-reset 이 심음)은 시연 시계가 켜졌을 때만
+export const openPromises = (state, demoOn) => ((state && state.promises) || []).filter((p) => demoOn || !p.demo);
+
+// 시연 약속(건대 · 사당1동 · 오늘 밤) — 처음 연 사람이 '참여 수가 오르는 것'을 바로 눌러 보게 · 가게 이름은 가린 꼴 · 화면에 '시연' 딱지
+export function seedDemoPromises(state, { biz, at }) {
+  state.promises = (state.promises || []).filter((p) => !p.demo);
+  const mk = (target, short, kinds) => ({
+    id: `demo-${target}`, target, date: biz, title: '금요일 밤, 같이 엽니다 · 밤 11시까지', by: '시연 상인회', created: at, demo: true,
+    joins: kinds.map((k) => ({ shop: `${short} · ${k}`, device: null, at })),
+  });
+  state.promises.push(mk('kondae', '건대', ['한식 ①', '주점 ①', '치킨 ①', '일식 ①', '한식 ②']), mk('sadang1', '사당1동', ['한식 ①', '주점 ①', '서양식 ①', '한식 ②']));
+  return 2;
+}
+
 // 옛 꼴 → 지금 꼴(그 자리에서 고침 · 고친 줄이 있으면 true)
 export function normJoins(p) {
   let changed = false;
@@ -30,7 +44,7 @@ export function promiseView(p, biz, device = null) {
   const joins = p.joins.map((j) => ({ shop: j.shop, at: j.at ?? null, mine: !!dev && j.device === dev }));
   return {
     id: p.id, target: p.target, area: p.target, date: p.date, title: p.title, by: p.by, created: p.created,
-    joins, count: joins.length, past: p.date < biz, mine: joins.some((j) => j.mine),
+    joins, count: joins.length, past: p.date < biz, mine: joins.some((j) => j.mine), demo: !!p.demo,
   };
 }
 

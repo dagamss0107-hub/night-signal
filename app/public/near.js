@@ -197,7 +197,7 @@ function drawCalm() {
   const cur = rows.find((r) => r.key === area.key);
   const p = cur && cur.promise;
   $('prom').classList.toggle('hidden', !p);
-  if (p) $('promTx').textContent = `오늘은 이 골목이 같이 여는 날 · ${p.count}곳 참여`;
+  if (p) $('promTx').textContent = `오늘은 이 골목이 같이 여는 날 · ${p.count}곳 참여${p.demo ? ' · 시연' : ''}`;
   const b = $('calmBtn');
   if (!rows.some((r) => r.congest)) { b.classList.add('hidden'); return; }   // 혼잡도를 하나도 못 받으면 줄을 숨김
   const go = calmerThan(rows, area.key);

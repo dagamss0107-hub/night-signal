@@ -14,7 +14,7 @@
 //        · 상인회 코드 = .env ALLEY_CODE(tools/ops.mjs gen-secrets 가 넣음) · 서버에 없거나 6자 미만이면 쓰기는 전부 403 · 틀려도 403
 import crypto from 'node:crypto';
 import { buildStoreIndex, activeRows, storeName, bustLights } from '../lib/lights.mjs';
-import { promiseView, joinPromise, leavePromise, devOf } from '../lib/promises.mjs';
+import { promiseView, joinPromise, leavePromise, devOf, openPromises } from '../lib/promises.mjs';
 
 const DOWS = ['월', '화', '수', '목', '금', '토', '일'];
 const dowOf = (d) => { const [y, m, dd] = d.split('-').map(Number); return (new Date(Date.UTC(y, m - 1, dd)).getUTCDay() + 6) % 7; };
@@ -70,7 +70,7 @@ export default (ctx) => {
       if (line && line.area === t.key) pending.push({ store: line.id, nm: storeName(line), what: 'card' });
     }
     const device = devOf(q?.get?.('device'));
-    const proms = (ctx.state?.promises || []).filter((p) => p.target === t.key).map((p) => promiseView(p, biz, device));
+    const proms = openPromises(ctx.state, !!ctx.clock?.on).filter((p) => p.target === t.key).map((p) => promiseView(p, biz, device));
     const set = all('SELECT members_total FROM alley_settings WHERE area = ?', t.key)[0]?.members_total ?? null;
     const nStores = idx.list.filter((l) => l.area === t.key).length;
     const total = Number(set) > 0 ? Number(set) : nStores > 0 ? nStores : null;

@@ -17,7 +17,7 @@ import crypto from 'node:crypto';
 import { buildStoreIndex, lightsView, bustLights, normUntil, mission, storeName, bump } from '../lib/lights.mjs';
 import { signalColor, targetOfStore, SRC } from '../lib/signal-run.mjs';
 
-import { promiseView as promView } from '../lib/promises.mjs';
+import { promiseView as promView, openPromises } from '../lib/promises.mjs';
 const DEVICE_RE = /^[A-Za-z0-9]{22}$/;
 const CACHE_MS = 2000;
 const CONGEST_MS = 60 * 1000;
@@ -53,7 +53,7 @@ export default (ctx) => {
     const all = area ? lightsView(ctx, {}).rows : v.rows;
     const byArea = {};
     for (const r of all) byArea[r.area] = (byArea[r.area] || 0) + 1;
-    const proms = (ctx.state?.promises || []).filter((p) => !area || p.target === area).map((p) => promiseView(p, biz));
+    const proms = openPromises(ctx.state, !!ctx.clock?.on).filter((p) => !area || p.target === area).map((p) => promiseView(p, biz));
     const cg = congest();
     const areas = ctx.getTargets().filter((t) => !area || t.key === area).map((t) => ({
       key: t.key, area: t.key, label: t.label, gu: t.gu, dong: t.dong, center: t.center || null, place: t.place, dalbit: t.dalbit || null,
