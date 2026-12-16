@@ -183,6 +183,9 @@ function layout() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   PORTRAIT = H >= W * 1.05;
   document.body.classList.toggle('land', !PORTRAIT);
+  // 글 · 상자 크기 비례(--s): 휴대폰 = 1 · 태블릿 세로 = 폭에 맞춰 · 가로 화면(PC · 무대) = 높이와 폭 가운데 작은 쪽에 맞춰 커짐
+  const s = PORTRAIT ? Math.min(W / 390, H / 760) : Math.min(H / 490, W / 870);
+  document.documentElement.style.setProperty('--s', Math.max(1, Math.min(s, 3.4)).toFixed(3));
   if (!D) return;
   if (PORTRAIT) { S = Math.min((W / A) * 0.94, H * 0.6); anchorSeoul = [W / 2, H * 0.42]; }   // 세로 화면에서 서울 양 끝이 안 잘리게(폭의 약 99%)
   else { S = Math.min(H * 0.88, (W * 0.6) / A); anchorSeoul = [W * 0.6, H * 0.53]; }
@@ -450,7 +453,7 @@ function along(c, d) {
 // 무대 · PC 에서만 8개 골목 이름(가까운 두 쌍은 좌우로 나눔)
 function drawTargetLabels(g, sx, sy, ro, rr) {
   const LEFT = new Set(['seongsu_cafe', 'sadang_ogak', 'sangbong']);
-  const fs = STAGE ? Math.round(H * 0.019) : 15;
+  const fs = PORTRAIT ? 15 : Math.max(14, Math.round(Math.min(H * 0.019, W * 0.0108)));   // 골목 이름도 화면에 비례
   g.font = `700 ${fs}px Pretendard, 'Malgun Gothic', sans-serif`;
   g.textBaseline = 'middle';
   for (const tg of D.targets) {
@@ -532,7 +535,7 @@ function syncDom(t, mix, cam) {
     let top = outlineW[0];
     for (const p of outlineW) if (p.Y < top.Y) top = p;
     const mw = els.mark.offsetWidth || 100;
-    els.mark.style.transform = `translate(${Math.round(clamp(sxx(top.X) - mw / 2, 10, W - mw - 10))}px, ${Math.round(syy(top.Y) - 40)}px)`;
+    els.mark.style.transform = `translate(${Math.round(clamp(sxx(top.X) - mw / 2, 10, W - mw - 10))}px, ${Math.round(Math.max(PORTRAIT ? (els.mark.offsetHeight || 28) * 4.7 : 8, syy(top.Y) - (els.mark.offsetHeight || 28) * 1.35))}px)`;   // 화면 밖 · 장면 글 위로 안 나가게
   }
   // 진행 막대
   SCENES.forEach((s, i) => { els.bars[i].style.width = `${(win(t, s.t0, s.t1) * 100).toFixed(1)}%`; });
@@ -597,7 +600,7 @@ function bind() {
     else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
     else if (e.key === 'Escape' || ((e.key === 's' || e.key === 'S' || e.key === 'ㄴ' || e.code === 'KeyS') && !e.ctrlKey && !e.metaKey && !e.altKey)) skip();   // S = 건너뛰기(한글 자판이어도)
   });
-  window.addEventListener('resize', () => { layout(); if (FREEZE) render(T); });
+  window.addEventListener('resize', () => { layout(); if (FREEZE && D) render(T); });
   const onMq = () => { REDUCED = mq.matches || Q.get('still') === '1'; snaps.clear(); };
   if (mq.addEventListener) mq.addEventListener('change', onMq);
 }

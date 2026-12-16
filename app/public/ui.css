@@ -563,3 +563,7 @@ details.formula[open] summary::after { content: '닫기'; }
 .lt-dir small { display: block; font-size: 14px; color: var(--sub); line-height: 1.5; }
 .lt-dir small.lt-short { color: var(--text); font-weight: 650; }
 .lt-other, .lt-miss { margin-top: 10px; }
+
+/* 큰 모니터(1700px~): 글 · 단추가 멀리서도 읽히게 화면 전체를 비례로 키움(한 판 그대로) · 지도(/near) · 무대(/stage) · 오프닝은 이미 화면을 채워서 빼고 */
+@media (min-width: 1700px) { main.wrap, main.doc, main ~ footer, header.bar { zoom: 1.18; } }
+@media (min-width: 2300px) { main.wrap, main.doc, main ~ footer, header.bar { zoom: 1.45; } }
