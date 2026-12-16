@@ -68,6 +68,8 @@ button, a { font: inherit; color: inherit; text-decoration: none; border: 0; bac
 .num .delta { font-size: calc(18px * var(--s)); font-weight: 800; color: #ff8f7a; margin-top: 2px; }
 .num .areas { font-size: calc(15px * var(--s)); color: var(--sub); margin-top: calc(4px * var(--s)); }
 
+.num .hope { margin-top: calc(8px * var(--s)); font-size: calc(17px * var(--s)); font-weight: 800; color: var(--lamp2); }
+
 /* ── 아래: 출처 · 정직 딱지 ── */
 .foot { position: fixed; z-index: 20; left: calc(16px * var(--s)); right: calc(16px * var(--s)); bottom: calc(calc(14px * var(--s)) + env(safe-area-inset-bottom));
   display: flex; align-items: flex-end; justify-content: space-between; gap: calc(10px * var(--s)); pointer-events: none; }
@@ -139,7 +141,7 @@ body.stage .role.stage-only { display: flex; }
 .err { position: fixed; z-index: 26; left: calc(20px * var(--s)); right: calc(20px * var(--s)); top: 40%; text-align: center; font-size: calc(16px * var(--s)); color: var(--sub); }
 
 /* 좁은 휴대폰: 출처가 두 줄이 되므로 장면 글을 조금 올림 */
-@media (max-width: 379px) and (orientation: portrait) { .sc.at-bottom { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+@media (max-width: 479px) and (orientation: portrait) { .sc.at-bottom { bottom: calc(80px + env(safe-area-inset-bottom)); } }
 
 /* ── 가로 화면(PC · 무대): 글은 왼쪽 칸 ── */
 body.land .sc { left: 5vw; right: auto; width: 33vw; }
@@ -190,6 +192,7 @@ body.land .final { padding-top: calc(50px * var(--s)); padding-bottom: calc(40px
     <p class="big"><span class="old">5.006조</span><span class="arr">→</span><span class="now" id="cnt">5.006조</span></p>
     <p class="delta" id="dl">−0.0% · −0억 원</p>
     <p class="areas" id="ar">2년 새 밤 매출이 준 상권 <b id="arn">1,046</b>곳 / 1,577곳</p>
+    <p class="hope">되살릴 밤이 이만큼 있어요</p>
   </div>
 </section>
 
@@ -229,10 +232,10 @@ body.land .final { padding-top: calc(50px * var(--s)); padding-bottom: calc(40px
 
 <div class="foot" aria-hidden="true">
   <p class="src">
-    <span id="src1">출처 · 서울 열린데이터광장 추정매출-상권 2023 · 2025 · 외식 10업종 · 상권 1,577곳</span>
+    <span id="src1">출처 · 서울 열린데이터광장 추정매출-상권 2023 · 2025 · 한강 © OpenStreetMap</span>
     <span id="src3">가게 자리 · 공공데이터포털 소상공인 상가정보(2026-09) · 매출 · 서울 열린데이터광장</span>
     <span id="src4">상상 장면이에요 · 알림 숫자는 예시예요</span>
-    <span id="src6">상상 장면이에요 · 불빛 자리만 실제 상권</span>
+    <span id="src6">상상 장면이에요 · 불빛 자리만 실제 상권 · 한강 © OpenStreetMap</span>
   </p>
   <p class="tag"><span class="real" id="tagR">실제 데이터</span><span class="imag" id="tagI">상상 장면</span></p>
 </div>

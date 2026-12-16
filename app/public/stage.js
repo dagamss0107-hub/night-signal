@@ -8,6 +8,7 @@ import { lightLayers, drawLight, drawDust, isReduced, rulesOf, kst } from '/lib/
 import { createSvgMap, boundsOf } from '/lib/svgmap.js';
 import { renderLegend } from '/lib/legend.js';
 import { timeWords } from '/lib/card.js';
+import { loadSeoulBase, drawSeoulBase, drawSeoulNames } from '/lib/seoul-base.js';
 
 const Q = new URLSearchParams(location.search);
 const POLL_MS = 1800;            // '2초 안에 새 불' — 서버 캐시가 POST 때 지워진다는 전제(결과 md)
@@ -62,10 +63,10 @@ addEventListener('resize', fit);
 fit();
 
 // ── 서울 밤 별(canvas) ──
-const SKY = { CX: 1080, CY: 280, KM: 20, LAT0: 37.565, LNG0: 126.985 };   // 8곳 표시가 확대 창(위 494px)에 안 가리게
+const SKY = { CX: 1090, CY: 274, KM: 13.9, LAT0: 37.565, LNG0: 126.985 };   // 서울 전체(남북 약 30km)가 위 띠와 확대 창 사이에 다 보이게   // 8곳 표시가 확대 창(위 494px)에 안 가리게
 const MX = 111.32 * Math.cos(37.56 * Math.PI / 180);
 const P = (lat, lng) => [SKY.CX + (lng - SKY.LNG0) * MX * SKY.KM, SKY.CY + (SKY.LAT0 - lat) * 111 * SKY.KM];
-function drawSky(stars) {
+function drawSky(stars, base) {
   const cv = $('sky'), ctx = cv.getContext('2d');
   let g = ctx.createRadialGradient(1080, 380, 80, 1080, 380, 1200);
   g.addColorStop(0, '#0a1020'); g.addColorStop(1, '#05070d');
@@ -79,17 +80,20 @@ function drawSky(stars) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const [w, a] of [[60, 0.05], [28, 0.09], [10, 0.16], [3, 0.42]]) { ctx.beginPath(); ctx.arc(LX, LY, R - w / 2 + 2, Math.PI * 1.05, Math.PI * 1.95); ctx.strokeStyle = `rgba(70,140,255,${a})`; ctx.lineWidth = w; ctx.stroke(); }
   ctx.restore();
+  const at = (lng, lat) => P(lat, lng);
+  drawSeoulBase(ctx, base, at, { alpha: 0.95, unit: 1.1 });   // 서울 둘레 · 구 경계 · 한강(오프닝과 같은 밑그림)
   if (stars && stars.length) {
     // 밝기 = 2025 외식 밤 9~12시 매출(n25)
     const vmax = Math.max(...stars.map((d) => d[2] || 0)) || 1;
     const pts = stars.map(([lat, lng, v]) => { const [x, y] = P(lat, lng); return { x, y, w: v > 0 ? Math.pow(v / vmax, 0.42) : 0.03 }; });
     const off = document.createElement('canvas'); off.width = 1920; off.height = 1080;
-    drawDust(off.getContext('2d'), pts, { seed: 11, scale: 0.78 });
+    drawDust(off.getContext('2d'), pts, { seed: 11, scale: 0.62 });
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if ('filter' in ctx) { ctx.filter = 'blur(12px)'; ctx.globalAlpha = 0.75; ctx.drawImage(off, 0, 0); ctx.filter = 'none'; ctx.globalAlpha = 1; }
     ctx.drawImage(off, 0, 0);
     ctx.restore();
   }
+  drawSeoulNames(ctx, base, at, { alpha: 1, label: 17, river: 1 });
   g = ctx.createRadialGradient(1080, 420, 420, 1080, 420, 1200);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
@@ -302,7 +306,7 @@ async function main() {
   }
   areaGeo = geo;
   if (geo) for (const f of geo.features) labels[f.properties.key] = f.properties.label;
-  drawSky(stars && stars.stars);
+  drawSky(stars && stars.stars, await loadSeoulBase());
   drawLinks({});
 
   // 범례 한 줄 · 왼쪽 작은 그림

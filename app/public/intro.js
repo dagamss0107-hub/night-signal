@@ -3,6 +3,7 @@
 // 모든 장면이 시간 t(초) 하나로 정해짐 → ?t=12 로 그 순간을 똑같이 다시 그림(스크린샷 · 발표 연습)
 // 주소 옵션: ?stage=1 무대 큰 글 · ?t=초 그 순간에 멈춤(?play=1 이면 거기서 재생) · ?still=1 움직임 줄이기 강제 · ?roles=1 고르기 열기
 
+import { loadSeoulBase, drawSeoulBase, drawSeoulNames } from '/lib/seoul-base.js';
 const Q = new URLSearchParams(location.search);
 const STAGE = Q.get('stage') === '1';
 const FREEZE = Q.has('t') && Q.get('play') !== '1';
@@ -61,6 +62,7 @@ const COOL = sprite([[0, 'rgba(236,245,255,1)'], [0.35, 'rgba(160,196,255,.42)']
 
 // ── 상태 ──
 let D, A;                    // 데이터 · 서울 가로세로 비
+let BASE = null;             // 서울 밑그림(둘레 · 구 경계 · 한강) · 못 받으면 불빛만
 let pts = [];                // 서울 상권 빛
 let shops = [], edges = [], outlineW = [], cust = [], ENTR = [], FIRST = 0;
 let contentC = { X: 0, Y: 0 }, contentBox = null, boxSide = 0, chang = { X: 0, Y: 0 };
@@ -187,8 +189,8 @@ function layout() {
   const s = PORTRAIT ? Math.min(W / 390, H / 760) : Math.min(H / 490, W / 870);
   document.documentElement.style.setProperty('--s', Math.max(1, Math.min(s, 3.4)).toFixed(3));
   if (!D) return;
-  if (PORTRAIT) { S = Math.min((W / A) * 0.94, H * 0.6); anchorSeoul = [W / 2, H * 0.42]; }   // 세로 화면에서 서울 양 끝이 안 잘리게(폭의 약 99%)
-  else { S = Math.min(H * 0.88, (W * 0.6) / A); anchorSeoul = [W * 0.6, H * 0.53]; }
+  if (PORTRAIT) { S = Math.min((W / A) * 0.82, H * 0.6); anchorSeoul = [W / 2, H * 0.4]; }   // 세로 화면에서 서울 양 끝이 안 잘리게(폭의 약 99%)
+  else { S = Math.min(H * 0.84, (W * 0.56) / A); anchorSeoul = [W * 0.65, H * 0.53]; }
   K = S / 400;
   const cw = contentBox.x1 - contentBox.x0, ch = contentBox.y1 - contentBox.y0;
   if (PORTRAIT) { zAlley = Math.min((W * 0.82) / cw, (H * 0.34) / ch) / S; anchorAlley = [W / 2, H * 0.46]; }
@@ -266,6 +268,13 @@ function draw(g, t) {
   g.globalCompositeOperation = 'lighter';
   const grow = Math.min(2.2, Math.pow(cam.z, 0.22)); // 내려갈수록 빛이 조금 커짐(가까워지는 느낌)
 
+  // 서울 밑그림(둘레 · 구 · 한강) — 불빛이 이 지도 위에 켜짐 · 골목으로 내려가면 서서히 사라짐
+  const pj = D.meta.proj;
+  const at = (lng, lat) => [sx((lng - pj.minLng) / (pj.maxLng - pj.minLng) * A), sy((pj.maxLat - lat) / (pj.maxLat - pj.minLat))];
+  const mapA = appear * seoulA;
+  if (mapA > 0.003) drawSeoulBase(g, BASE, at, { alpha: mapA, unit: Math.max(0.9, S / 460) });
+  g.globalCompositeOperation = 'lighter';
+
   // 서울 상권 빛가루(움직임이 없는 순간은 미리 그려 둔 판을 그대로 씀)
   if (seoulA > 0.003) {
     const key = cam.p === 0 && seoulA >= 1 ? seoulStill(t) : null;
@@ -278,6 +287,13 @@ function draw(g, t) {
       seoulCache.key = key;
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(c, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
     } else drawSeoul(g, t, sx, sy, seoulA, grow);
+    // 이름은 불빛 위에: 한강은 늘 · 구 이름은 넓은 화면 첫 장면에서만
+    const nameA = mapA * (cam.p === 0 ? 1 : 0);
+    if (nameA > 0.003) {
+      drawSeoulNames(g, BASE, at, { alpha: nameA, label: Math.max(14, Math.round(S * 0.03)), gu: 0 });
+      if (!PORTRAIT && t < 16) drawSeoulNames(g, BASE, at, { alpha: nameA * (1 - smooth(win(t, 5.2, 7))), label: 0, gu: Math.max(14, Math.round(S * 0.021)) });
+      g.globalCompositeOperation = 'lighter';
+    }
     // 6장면: 창동에서 퍼지는 빛 물결(아주 흐리게)
     const wv = win(t, 45.6, 50.2);
     if (wv > 0 && wv < 1) {
@@ -609,7 +625,8 @@ async function main() {
   layout();
   bind();
   try {
-    prepare(await loadData());
+    const [data, base] = await Promise.all([loadData(), loadSeoulBase()]);
+    BASE = base; prepare(data);
   } catch (e) {
     // 데이터가 없어도 막히지 않게 바로 고르기 화면
     const p = document.createElement('p'); p.className = 'err'; p.textContent = '이야기를 불러오지 못했어요 · 아래에서 바로 시작해요';
