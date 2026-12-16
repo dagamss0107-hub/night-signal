@@ -298,7 +298,7 @@ function draw(g, t) {
     const wv = win(t, 45.6, 50.2);
     if (wv > 0 && wv < 1) {
       const rr = Math.pow(wv, 0.8) * 1.15 * S * cam.z;
-      g.globalAlpha = 0.16 * (1 - wv) * seoulA; g.lineWidth = 10 * K + 2; g.strokeStyle = '#ffd58a';
+      g.globalAlpha = 0.22 * (1 - wv) * seoulA; g.lineWidth = 2 * K + 1; g.strokeStyle = '#ffd58a';
       g.beginPath(); g.arc(sx(chang.X), sy(chang.Y), rr, 0, 6.283); g.stroke();
     }
     // 6장면: 먼저 켜 볼 8개 골목 노란 고리
