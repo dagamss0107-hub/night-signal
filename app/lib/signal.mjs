@@ -98,7 +98,7 @@ export function computeI(index, dow, date) {
   const today = pos(index.today?.fc21_23);
   if (today == null || nights < RULE.minNights) {
     const why = today == null
-      ? '오늘 18시 21~23시 예측 기록이 없음'
+      ? '오늘 저녁 6시 예측을 아직 못 받음'
       : `평일 기록이 ${nights}밤뿐(${RULE.minNights}밤부터 비교)`;
     return { ...base, nights, why };
   }

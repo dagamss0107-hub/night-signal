@@ -118,6 +118,8 @@ function peopleText(I, dow) {
     return `${pctText(I.raw)}${clip}`;
   }
   if (I.mode === 'none') return `평소 ${dow}요일 기준(실시간 인구 자료가 없는 골목)`;
+  // 평일 기록은 찼는데 오늘 저녁 6시 예측만 아직이면 그렇게 적음(12/17 · '3밤 · 2밤부터 비교'로 앞뒤가 안 맞던 글)
+  if ((I.nights ?? 0) >= 2) return `평소 ${dow}요일 기준(저녁 6시 예측이 오면 비교)`;
   return `평소 ${dow}요일 기준(평일 기록 ${I.nights ?? 0}밤 · 2밤부터 비교)`;
 }
 function weatherText(W) {

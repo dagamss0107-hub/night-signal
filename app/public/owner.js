@@ -373,6 +373,7 @@
       ? [[IC.info, L[0], '이 골목 · 업종 자료'], [IC.people, L[1], smallI], [IC.bill, L[2], '가게 설정에서 넣어요']]
       : [[IC.coin, L[0], smallB], [IC.people, L[1], smallI], [IC.bill, L[2], smallC]];
     const li = items.filter((x) => x[1]).map(([ic, t, s]) => `<li><span class="ic">${ic}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></li>`);
+    if (d.event_line || d.lasttrain_line) li.push('<li class="ref">참고 · 셈에는 넣지 않아요</li>');   // 근거 3줄과 나눔(12/17)
     if (d.event_line) li.push(`<li class="ev"><span class="ic">${IC.event}</span><div><b>${esc(d.event_line)}</b><small>서울시 문화행사 정보 · 근거로만 보여 줘요</small></div></li>`);
     if (d.lasttrain_line) {
       const isTrain = /막차 \d/.test(d.lasttrain_line) || /라스트오더/.test(d.lasttrain_line);

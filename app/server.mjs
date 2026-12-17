@@ -25,7 +25,7 @@ const BUILD_DIR = pickDir('NH_BUILD_DIR', path.join(ROOT, 'data', 'build'));
 const LIVE_DIR = pickDir('NH_LIVE_DIR', path.join(ROOT, 'data', 'live'));
 const APPDATA_DIR = pickDir('NH_APP_DIR', path.join(ROOT, 'data', 'app'));
 const PORT = Number(process.env.PORT) || 8765;
-const VERSION = '2026-12-16.a19';
+const VERSION = '2026-12-17.a20';
 fs.mkdirSync(APPDATA_DIR, { recursive: true });
 
 // ─── 키(.env) · 비밀값 가리기 ────────────────────────────
