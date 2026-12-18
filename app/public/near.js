@@ -39,7 +39,7 @@ setTimeout(() => geoDone(false), 20000);   // 화면이 중간에 멈춰도 사�
 // 새 판(V2 '등불 골목' · 12/18): <html data-skin="v2"> 일 때만 lib/near-skin.js 를 불러 머리줄 · 칩 · 등불 층 · 목록 카드 꼴을 바꿈(없으면 아무것도 안 함)
 const SKIN = document.documentElement.dataset.skin === 'v2';
 let skin = null;
-const skinReady = SKIN ? import('/lib/near-skin.js').then((m) => { skin = m.initSkin({ onBig: goNearest }); }).catch(() => null) : null;   // 첫 그림부터 새 판으로(옛 꼴이 잠깐 비치지 않게)
+const skinReady = SKIN ? import('/lib/near-skin.js').then((m) => { skin = m.initSkin({ onBig: goNearest, dust: () => (area ? shownStores() : []) }); }).catch(() => null) : null;   // 첫 그림부터 새 판으로(옛 꼴이 잠깐 비치지 않게)
 const atVenue = Q.get('at') === 'venue';
 const auto = Q.get('auto') === '1';
 if (auto && $('homeBtn')) $('homeBtn').classList.add('hidden');   // 무대 휴대폰 틀
@@ -282,7 +282,7 @@ function drawBoardV2(withD) {
     const gifts = []; if (!tip) { if (ov === true || ov === 'match') gifts.push('온누리'); else if (ov === 'owner') gifts.push('온누리상품권(확인 전)'); if ((dv === true || dv === 'match' || dv === 'owner') && hr >= 17 && hr < 24) gifts.push('달빛'); }
     rows.push({ id: lightKey(l), store: l.store || l.id, name, till, dim, tip, tag, gift: gifts.length ? (/\)$/.test(gifts[gifts.length - 1]) ? gifts.join(', ') : `${gifts.join(', ')}상품권`) : '', walk: me && d != null ? walkMin(d) : null });
     const lat = l.lat ?? (s && s.lat), lng = l.lng ?? (s && s.lng);
-    if (!tip && lat != null && lng != null) items.push({ id: String(l.store || l.id), name, until: left > 0 ? till : '', lat, lng, mark: !!tag, dim, mine: !!(my && l === my) });
+    if (!tip && lat != null && lng != null) items.push({ id: String(l.store || l.id), name, until: left > 0 ? till : '', lat, lng, mark: !!tag, dim, late: !!l.until && dayMin(l.until) >= 1440, bright: fl.firstN > 0 || !!fl.weekStar, mine: !!(my && l === my) });
   }
   const o = origin();
   skin.board({ rows, n: withD.filter((x) => x.l.kind !== 'tip').length, ok: lightsOk, prom: !$('prom').classList.contains('hidden'), label: o ? o.label : '', hasMe: !!me,
@@ -359,12 +359,13 @@ function markMine() {
 function liftMap() {
   const el = $('map'), sh = $('sheet');
   if (skin) skin.lift(openId && isOpen(sh) && !matchMedia(WIDE_MQ).matches ? sh.offsetHeight : 0);   // 새 판 골목길 판: 누른 가게 간판이 카드 위에 남게
-  if (!map || !openAt || openAt.lat == null || !isOpen(sh) || matchMedia(WIDE_MQ).matches) { el.style.transform = ''; return; }   // 넓은 화면 · 휴대폰 가로는 카드가 지도를 안 덮음(near.html 반응형과 같은 조건)
+  if (!map || !openAt || openAt.lat == null || !isOpen(sh) || matchMedia(WIDE_MQ).matches) { el.style.transform = ''; if (skin && skin.clash) skin.clash(); return; }   // 넓은 화면 · 휴대폰 가로는 카드가 지도를 안 덮음(near.html 반응형과 같은 조건)
   const [, y] = map.project(openAt.lat, openAt.lng);
   const H = innerHeight, topH = document.querySelector('.top').offsetHeight, shH = sh.offsetHeight;
   const want = (topH + (H - shH)) / 2;
-  const dy = Math.max(-shH + 40, Math.min(0, want - y));
+  const dy = Math.max(-shH + 40, Math.min(0, want - y - el.offsetTop));
   el.style.transform = dy ? `translateY(${Math.round(dy)}px)` : '';
+  if (skin && skin.clash) skin.clash();
 }
 // 지도가 스스로 다시 그린 뒤(칸 크기 · 길 받음) 위에 얹은 것들을 다시 맞춤
 function afterMap() { if (!map) return; markMine(); if (skin) skin.redraw(); liftMap(); }
@@ -388,6 +389,15 @@ function mountMap() {
     fitPoints: refStation() ? [refStation()] : [],   // 골목 대표역이 골목 밖에 있어도 판 안에(사당1동 = 사당역)
   };
   if (!feats.length && area.center) { const c = area.center; opts.bounds = { s: c.lat - 0.004, n: c.lat + 0.004, w: c.lng - 0.005, e: c.lng + 0.005 }; delete opts.areaKey; }
+  // 밤 지도: 골목 전체 대신 켜진 불에 맞춤(불이 적은 골목도 비어 보이지 않게 · 가장 좁을 때 약 330m)
+  if (document.documentElement.classList.contains('v4-night') && !matchMedia(WIDE_MQ).matches) {
+    const pts = mapLights().filter((l) => l.kind !== 'tip').map((l) => (l.lat != null ? l : storeOf(l))).filter((p) => p && p.lat != null);
+    if (pts.length) {
+      const la = pts.map((p) => p.lat), ln = pts.map((p) => p.lng); const b = { s: Math.min(...la), n: Math.max(...la), w: Math.min(...ln), e: Math.max(...ln) };
+      const gy = Math.max(0, 0.003 - (b.n - b.s)) / 2, gx = Math.max(0, 0.0042 - (b.e - b.w)) / 2;
+      opts.bounds = { s: b.s - gy, n: b.n + gy, w: b.w - gx, e: b.e + gx }; opts.pad = 0.06; opts.fitPoints = [];
+    }
+  }
   if (focusAt) { const c = focusAt; opts.bounds = { s: c.lat - 0.0016, n: c.lat + 0.0016, w: c.lng - 0.0016, e: c.lng + 0.0016 }; opts.fitPoints = []; opts.pad = 0; }   // 둘레 약 180m
   map = createSvgMap(el, opts);
   markMine();
@@ -397,6 +407,7 @@ function mountMap() {
 // 지도를 덮는 위 띠 · 아래 목록 높이(휴대폰 세로만 · 넓은 화면 · 가로는 왼쪽 칸이라 0) — 골목을 그 사이에 맞춤(J9-다)
 function mapInset() {
   if (matchMedia(WIDE_MQ).matches) return { top: 0, bottom: 0 };
+  if (document.documentElement.classList.contains('v4-night')) return { top: 56, bottom: 34 };   // 밤 지도 칸: 지도가 제 칸을 가짐 · 위 = 골목 이름 줄 · 아래 = 어두워지며 글로 이어지는 자리
   const top = document.querySelector('.top');
   const st = $('strip');
   return { top: top ? top.offsetHeight : 0, bottom: st ? Math.max(0, st.offsetHeight - (SKIN ? 0 : 20)) : 0 };   // 목록 위 20px = 투명하게 번지는 띠(새 판 V2 는 한지 판이 위부터 꽉 차서 0)
@@ -428,7 +439,7 @@ function applyStreets(a) {
   if (!v) return;
   const el = $('map');
   el.style.setProperty('--st-op', v.op); if (v.mw) el.style.setProperty('--st-mw', v.mw); if (v.name) el.style.setProperty('--st-name', v.name);
-  loadStreets(a).then((st) => { if (st && area === a && map) { map.update({ streets: st, streetOpts: { names: v.names, pois: v.pois } }); afterMap(); } });
+  loadStreets(a).then((st) => { if (skin && skin.streets && area === a) skin.streets(st); if (st && area === a && map) { map.update({ streets: st, streetOpts: { names: v.names, pois: v.pois } }); afterMap(); } });
 }
 function refreshMap() { if (map) { map.update({ lights: mapLights(), stores: shownStores(), me: me || (atVenue ? VENUE : null), glowCounts: glowCounts() }); markMine(); } }
 
@@ -489,7 +500,7 @@ function openCard(light, store) {
   openAt = light && light.lat != null ? { lat: light.lat, lng: light.lng } : s && s.lat != null ? { lat: s.lat, lng: s.lng } : null;
   if (light && map) map.select(lightKey(light));
   if (skin) skin.pick(light ? openId : null);
-  openSheet(sh, { history: !auto, onClose: () => { openId = null; openAt = null; if (focusAt) { focusAt = null; document.body.classList.remove('arrive'); mountMap(); applyStreets(area); } if (map) map.select(null); if (skin) skin.pick(null); $('map').style.transform = ''; $('strip').classList.remove('away'); document.body.classList.remove('card-open'); drawStrip(); } });
+  openSheet(sh, { history: !auto, onClose: () => { openId = null; openAt = null; if (focusAt) { focusAt = null; document.body.classList.remove('arrive'); mountMap(); applyStreets(area); } if (map) map.select(null); if (skin) skin.pick(null); $('map').style.transform = ''; if (skin && skin.clash) skin.clash(); $('strip').classList.remove('away'); document.body.classList.remove('card-open'); drawStrip(); } });
   $('strip').classList.add('away');
   document.body.classList.add('card-open');   // 넓은 화면(1280px~)에서 지도가 카드 칸만큼 비켜남(near.html 반응형)
   // 누른 불이 카드에 가리지 않게 지도를 위로 살짝 올림(다시 그리지 않고 옮기기만)
@@ -652,7 +663,7 @@ async function start() {
   if (cfg && cfg.demo && cfg.demo.on) {
     demoOn = true;
     const k = kst(new Date(cfg.demo.anchor_demo));
-    $('demoBand').textContent = `시연 · ${k.mo}/${k.d}(${DOW[k.dow]}) ${k.h}:${String(k.m).padStart(2, '0')}부터 흐르는 시계`;
+    $('demoBand').textContent = `시연 중이에요. 시계를 ${k.mo}/${k.d}(${DOW[k.dow]}) ${k.h}:${String(k.m).padStart(2, '0')}에 맞췄어요`;
     $('demoBand').classList.remove('hidden');
   }
 

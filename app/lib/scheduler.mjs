@@ -123,6 +123,7 @@ export function createScheduler(ctx, { send = sendTo, realNow = () => Date.now()
   function purge() {
     const d = db();
     const n = {};
+    try { d.exec('PRAGMA secure_delete = ON'); } catch { /* 못 켜면 그냥 지움 */ }   // 지운 줄 자리를 0 으로 덮음(12/19 · 번호 · 문자 값이 파일에 안 남게)
     d.exec('BEGIN');
     try {
       const devs = d.prepare('SELECT device FROM owners WHERE demo = 1').all().map((r) => r.device);
@@ -140,6 +141,7 @@ export function createScheduler(ctx, { send = sendTo, realNow = () => Date.now()
       kvSet(d, 'purged_at', iso(realNow()));
       d.exec('COMMIT');
     } catch (e) { d.exec('ROLLBACK'); throw e; }
+    try { d.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch (e) { ctx.log(`정리 뒤 기록 줄이기 못 함: ${e.message}`); }   // 쓰기 기록 파일(-wal)에 남은 옛 값도 비움
     bustLights(ctx);
     ctx.log(`12/19 13:00 정리 — 체험 · 시연 불 ${n.lights} · 맡김 ${n.holds} · 시연 중 등록 ${n.owners} · 문자 번호 ${n.phones} · 문자 줄 ${n.sms} · 손님 고리 줄 ${n.guest}`);
     return n;

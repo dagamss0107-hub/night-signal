@@ -3,9 +3,9 @@
 //     ⓪ 'code' = 번호를 넣은 바로 뒤 인증번호만(주소 · 신호 없음 · 확인 안 된 번호로 가는 문자는 이것 하나뿐)
 //     ① 'confirm' = 인증번호가 맞은 바로 뒤 오늘 밤 신호 · ② 'near' = ①의 약 1분 뒤 그 골목 지금 켜진 불 수(보낼 때 다시 셈) · 운영 'signal' = sms-signal(①과 같은 틀)
 //     줄 서는 순서 = ⓪ 먼저(화면 앞에서 기다림) → 그 밖은 넣은 순서 · 인증번호 10분은 '나간 시각'부터(일꾼이 보낸 뒤 owners.code_exp 를 다시 씀 · 한 건 약 40초라 몰리면 줄이 김)
-//   길: 이 서버(서브) → ssh main "node C:/Users/user/nh/tools/sms.cjs <번호> --b64 <글>" → 메인이 카톡PC 에 꽂힌 문자 폰(A53)으로 보냄
-//       (메인 실행기 = 다감님 도구 폰.cjs 의 sendSms 를 감쌈 · 사내메신저 · 장부에 안 남김 · 메인 화면 안 씀 · 폰 한 대라 한 번에 한 건 · 한 건 약 15초 + 폰 고르기 약 15초
-//        · 업무 자동화와 같은 폰이라 잠금 파일로 최대 10분 기다릴 수 있음 → 끊는 시간 12분 · 그동안 queued · 끝 코드 0 보냄 · 1 못 보냄 · 2 입력 오류 · 255 ssh 안 닿음)
+//   길: 이 서버(서브) → ssh main "node C:/Users/user/nh/tools/sms.cjs <번호> --b64 <글>" → 메인이 이어진 문자 폰으로 보냄
+//       (메인 실행기는 보내기만 하고 따로 기록을 안 남김 · 화면 안 씀 · 폰 한 대라 한 번에 한 건 · 한 건 약 15초 + 폰 고르기 약 15초
+//        · 다른 일과 같이 쓰는 폰이라 잠금 파일로 최대 10분 기다릴 수 있음 → 끊는 시간 12분 · 그동안 queued · 끝 코드 0 보냄 · 1 못 보냄 · 2 입력 오류 · 255 ssh 안 닿음)
 //   지킴: ① 번호 원문은 어디에도 안 둠 — DB 에는 잠근 값(lib/pii.mjs · AES-256-GCM · .env NH_PII_KEY · 보내기 직전에만 풂) + HMAC(한도 셈) + 가린 꼴(010-****-1234)
 //         · 답 · 기록 · 운영 출력 · 시험 · 공개 사본에는 가린 꼴만 · 열쇠가 없으면 번호 기능을 끔 · 모든 SQL 은 자리표(?)만
 //         ② 등록은 보내기를 기다리지 않음(대기열 → 일꾼 하나가 한 번에 한 건 · 비동기 ssh · 건 사이 8초 이상) — 메인이 꺼져도 등록은 성공
@@ -218,9 +218,9 @@ export function signalSmsText({ sig, shop, areaLabel, indLabel, example = false,
   if (color !== '회색' && sig?.profit != null && Number.isFinite(Number(sig.profit))) {
     const basis = example ? '사당1동 한식 예시' : `${areaLabel} ${indLabel} 기준`;
     lines.push(sig.signal === 'green'
-      ? `한 시간 더 열면 약 ${manSigned(sig.profit)} 원 남아요(어림 · ${basis})`
-      : sig.signal === 'yellow' ? `한 시간 더 열어도 남는 돈 ${manSigned(sig.profit)} 원 안팎이에요(어림 · ${basis})`
-        : `한 시간 더 열면 약 ${man(-Number(sig.profit))} 원 모자라요(어림 · ${basis})`);   // 사장님 화면(owner.js subline)과 같은 말
+      ? `한 시간 더 열면 약 ${manSigned(sig.profit)} 원 남아요(대략 · ${basis})`
+      : sig.signal === 'yellow' ? `한 시간 더 열어도 남는 돈 ${manSigned(sig.profit)} 원 안팎이에요(대략 · ${basis})`
+        : `한 시간 더 열면 약 ${man(-Number(sig.profit))} 원 모자라요(대략 · ${basis})`);   // 사장님 화면(owner.js subline)과 같은 말
   }
   lines.push(`근거 보기 ${url}/owner`, '※ 해커톤 시연 문자예요.');
   return lines.join('\n');

@@ -22,7 +22,7 @@
     + '.nh-tabs{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:border-box;height:calc(57px + env(safe-area-inset-bottom));padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--line)}'
     + '.nh-tabs :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;margin:0;padding:0;border:0;background:none;color:var(--sub);font:600 14px/1.2 var(--textf);letter-spacing:-.03em;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}'
     + '.nh-tabs svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
-    + '.nh-tabs [aria-current]{color:var(--text);font-weight:800}.nh-tabs [aria-current] svg{stroke:var(--lamp-ink);stroke-width:2.3}'
+    + '.nh-tabs [aria-current]{color:var(--lamp-ink);font-weight:800}.nh-tabs [aria-current] svg{stroke-width:2.2}'
     + '.nh-tabs :is(a,button):active{opacity:.6}'
     + V + ' .nh-tabs :focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:12px}'
     // 자판이 올라온 동안(글자를 넣는 동안)은 줄을 감추고 자리도 거둠
@@ -33,7 +33,7 @@
     + V + ' .is-owner #saveBtn{bottom:calc(var(--tabh) + var(--sp-3))}' + V + ' body.is-owner::after{bottom:var(--tabh)}'
     + V + '[data-tab="near"] .side{bottom:var(--tabh)}' + V + '[data-tab="near"] .strip{padding-bottom:var(--sp-2)}'
     + V + '.v3-lit .v3photo .roll{transform:translateY(min(0px,calc(100svh - var(--tabh) - var(--txt) - var(--cw) * 1.342)))}'
-    + V + '.v3-photo .v3title{margin-top:clamp(0px,calc(100svh - var(--tabh) - 706px),130px)}'
+    + V + '.v3-photo:not(.v4-night) .v3title{margin-top:clamp(0px,calc(100svh - var(--tabh) - 706px),130px)}'
     // 첫 화면: 세 갈래 단추가 보이는 동안은 숨김
     + V + '[data-tab="home"] .nh-tabs{transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s}' + V + '[data-tab="home"].tabs-on .nh-tabs{transform:none;visibility:visible;transition:transform .25s}'
     + '}'
@@ -43,9 +43,7 @@
     + '.nh-read .box{position:relative;box-sizing:border-box;max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:24px 24px max(20px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--hanji);word-break:keep-all}'
     + '.nh-read h2{margin:0 48px 12px 0;font-size:24px;font-weight:800;line-height:1.3;letter-spacing:-.045em}'
     + '.nh-read .x{position:absolute;top:14px;right:12px;width:44px;height:44px;border:0;background:none;color:inherit;font:400 20px/1 var(--textf);cursor:pointer}'
-    + '.nh-read .r{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center;padding:10px 0;border-top:1px solid #DDD3C0}'
-    + '.nh-read .r svg{display:block;width:48px;height:48px;border-radius:8px;background:#0D0F13}'
-    + '.nh-read .r b{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;line-height:1.4}.nh-read .r span{display:block;font-size:14px;line-height:1.5;color:var(--sub-ink)}'
+    + '.nh-read .k{min-height:370px;--line:#DDD3C0;--sub:var(--sub-ink)}'
     + '.nh-read .go{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-top:1px solid #DDD3C0;color:inherit;font-size:16px;font-weight:800;text-decoration:none}.nh-read .go::after{content:"\\203A";font-size:20px;color:var(--sub-ink)}'
     + '.nh-read :focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}'
     + '@media (min-width:960px){dialog.nh-read{margin:auto}.nh-read .box{border-radius:24px}}'
@@ -61,28 +59,23 @@
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; };
 
-  // 불빛 읽는 법 — 손님 지도가 그리는 꼴(lib/near-skin.js lampGlyph)과 같아야 함 · 지도 꼴을 바꾸면 여기 KINDS 도 같이
-  var sv = function (s) { return '<svg viewBox="-24 -24 48 48" aria-hidden="true">' + s + '</svg>'; };
-  var lamp = function (r, o) { return '<circle r="' + (r + 6) + '" fill="#FFB224" fill-opacity="' + .16 * (o || 1) + '"/><circle r="' + r + '" fill="#FFB224" fill-opacity="' + (o || 1) + '"/>'; };
-  var KINDS = [
-    [lamp(7), '노란 불', '지금 열려 있는 가게예요'],
-    [lamp(11), '큰 불', '열린 가게가 여럿 모여 있어요'],
-    [lamp(7, .45), '흐린 불', '곧 닫아요. 닫혀 있었다고 손님이 알려 준 곳도 흐리게 보여요'],
-    ['<circle r="4.5" fill="#fff"/>', '흰 점', '열려 있다고 손님이 알려 준 가게예요. 아직 확인 전이에요'],
-    [lamp(7) + '<circle cx="9" cy="-9" r="4.5" fill="#B9A7FF" stroke="#0D0F13" stroke-width="2"/>', '보라 점이 붙은 불', '진짜 가게가 아니라 보여 드리려고 켜 둔 예시예요']
-  ];
-  var dlg = null, from = null;
+  var dlg = null, from = null, mine = false;   // mine = 판을 열며 기록 한 칸을 넣음 → 휴대폰 [뒤로]가 화면을 떠나지 않고 이 판만 닫음(손님 카드와 같음)
+  addEventListener('popstate', function () { if (dlg && dlg.open) { mine = false; dlg.close(); } });
   function read() {
     if (!dlg) {
       dlg = document.createElement('dialog'); dlg.className = 'nh-read'; dlg.setAttribute('aria-label', '읽는 법');
-      dlg.innerHTML = '<div class="box"><button class="x" type="button" aria-label="닫기">✕</button><h2>불빛은 이런 뜻이에요</h2>'
-        + KINDS.map(function (k) { return '<div class="r">' + sv(k[0]) + '<div><b>' + k[1] + '</b><span>' + k[2] + '</span></div></div>'; }).join('')
-        + (HERE === 'read' ? '' : '<a class="go" href="/how">돈은 어떻게 계산했나요</a>') + '<a class="go" href="' + (HERE === 'near' ? '#' : '/near') + '">불 켜진 지도 보기</a></div>';
+      dlg.innerHTML = '<div class="box"><button class="x" type="button" aria-label="닫기">✕</button><h2>밝고 클수록<br>늦게까지 열어요</h2>'
+        + '<div class="k"></div>'   // 그림과 글 = lib/light-kinds.js(손님 지도와 같은 그림)
+        + (HERE === 'read' ? '' : '<a class="go" href="/how">돈은 어떻게 계산했나요</a>') + (HERE === 'near' ? '' : '<a class="go" href="/near">불 켜진 지도 보기</a>') + '<a class="go" href="#" data-how>사용 방법</a>' + (HERE === 'home' ? '' : '<a class="go" href="/?nointro=1">처음 화면으로</a>') + '</div>';   // 손님 화면에는 [처음으로] · [사용 방법]이 따로 없어서 여기가 그 길(12/19)
       document.body.appendChild(dlg);
-      dlg.addEventListener('click', function (e) { if (e.target.closest('a[href="#"]')) e.preventDefault(); if (e.target === dlg || e.target.closest('.x,a[href="#"]')) dlg.close(); });
-      dlg.addEventListener('close', function () { if (from && from.focus) from.focus({ preventScroll: true }); });
+      import('/lib/light-kinds.js').then(function (m) { m.renderKinds(dlg.querySelector('.k')); }).catch(function () { location.href = '/how#lights'; });
+      dlg.addEventListener('click', function (e) { if (e.target.closest('a[href="#"]')) e.preventDefault(); if (e.target === dlg || e.target.closest('.x,a[href="#"]')) dlg.close();
+        if (e.target.closest('[data-how]') && window.NHGuide) setTimeout(function () { window.NHGuide.open(/^(owner|alley|near)$/.test(HERE) ? 'here' : 'who'); }, 60);
+        var a = e.target.closest('a[href^="/"]'); if (a && mine && !e.ctrlKey && !e.metaKey) { e.preventDefault(); mine = false; location.replace(a.href); }   // 넣어 둔 칸을 그 화면으로 바꿈(뒤로 한 번에 돌아오게)
+      });
+      dlg.addEventListener('close', function () { if (mine) { mine = false; history.back(); } if (from && from.focus) from.focus({ preventScroll: true }); });
     }
-    from = document.activeElement; dlg.showModal(); dlg.querySelector('.box').scrollTop = 0;
+    from = document.activeElement; dlg.showModal(); try { history.pushState({ nhRead: 1 }, ''); mine = true; } catch (e) { /* 못 넣으면 예전처럼 */ } dlg.querySelector('.box').scrollTop = 0;
   }
 
   function build() {

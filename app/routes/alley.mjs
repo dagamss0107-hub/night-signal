@@ -184,7 +184,7 @@ export default (ctx) => {
     if (!p) return;
     const b = await ctx.readBody(req);
     const r = leavePromise(p, { shop: ctx.clean(b.shop, 40), device: b.device });
-    if (r.why === 'other') return bad(res, '참여한 그 휴대폰에서만 거둘 수 있어요', 403);
+    if (r.why === 'other') return bad(res, '참여한 그 휴대폰에서만 취소할 수 있어요', 403);
     if (r.left) ctx.saveState();
     ctx.sendJson(res, 200, { promise: promiseView(p, ctx.bizNow(), b.device), left: r.left });
   }

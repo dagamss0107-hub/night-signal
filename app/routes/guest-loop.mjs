@@ -12,7 +12,7 @@
 //   POST /api/guest/visit {device, store(가게 번호 또는 불 번호), party:'1|2|3-4|5+'} → {ok, visit, moved, kind, note}
 //   POST /api/guest/visit/cancel {device} → {ok, canceled}
 //   POST /api/guest/visit/arrive {device, store} → {ok, arrived}(가게 앞 30m 안이라는 사실만 · 위치는 받지 않음)
-//   GET  /api/guest/owner?device=열쇠[&label=골목 이름]
+//   GET  /api/guest/owner?device=열쇠[&label=화면이 보고 있는 골목 이름] — label 의 골목이 먼저 · lit · coming 도 그 골목에 켠 내 불만
 //        → {ok, area, label, lit, waiting, coming:{teams, people, arrived, window_min:30}, crowd:{place, pct, word, basis, time}|null}
 //        reach = {n, enough(n >= 5), window_min:60, note, area:{place, about, words, time}|null} — "지금 켜면 약 N명에게 보여요"(V3 6절)
 //          n = 최근 60분에 이 골목 손님 지도를 연 기기 + 이 골목 불 알림을 켠 기기(겹치면 한 번 · 보고 있는 사장님 자신은 뺌) · area = 실시간 도시데이터의 지금 일대 사람(범위의 가운데 · 상봉은 없음)
@@ -350,7 +350,7 @@ export function createGuestLoop(ctx, opts = {}) {
     const mid = p.mid;
     const w = crowdWords(mid, u.usual, u.dayLabel, R.crowdBand);
     if (!w) return null;
-    return { place: target.place, lvl: p.lvl, time: p.time, now: Math.round(mid), usual: Math.round(u.usual), pct: w.pct, word: w.word, basis: `어림 · ${u.basis}` };
+    return { place: target.place, lvl: p.lvl, time: p.time, now: Math.round(mid), usual: Math.round(u.usual), pct: w.pct, word: w.word, basis: `대략 · ${u.basis}` };
   }
 
   // ── 지금 켜면 몇 명에게 보이나 ──
@@ -667,15 +667,18 @@ export function createGuestLoop(ctx, opts = {}) {
     try { own = d.prepare('SELECT store, area FROM owners WHERE device = ?').get(device) || null; } catch { own = null; }
     const idx = buildStoreIndex(ctx);
     // 내 불 = 이 기기가 켠 불 · 내 가게로 등록한 가게의 불
-    const mine = activeRows(ctx).filter((r) => r.device === device || (own?.store && String(r.store ?? '') === String(own.store)));
-    let areaKey = (own?.store && idx.byId.get(String(own.store))?.area) || own?.area || mine[0]?.area || null;
-    if (!areaKey) {
-      const label = String(q.get('label') || '').trim().slice(0, 40);
-      areaKey = (label && ctx.getTargets().find((t) => t.label === label)?.key) || ctx.targetKey(q) || null;
-    }
+    const all = activeRows(ctx).filter((r) => r.device === device || (own?.store && String(r.store ?? '') === String(own.store)));
+    // 화면이 보고 있는 골목(label)이 먼저 — 성수에서 1분 체험을 한 기기가 사당1동 예시를 보는데 성수 사람 수가 나오던 것(12/19)
+    //   label 이 없으면 등록한 가게의 골목 → 등록 없이 켠 진짜 불의 골목(체험 불로는 골목을 짐작하지 않음)
+    const label = String(q.get('label') || '').trim().slice(0, 40);
+    const areaKey = (label && ctx.getTargets().find((t) => t.label === label)?.key)
+      || (own?.store && idx.byId.get(String(own.store))?.area) || own?.area || all.find((r) => r.kind === 'real')?.area || ctx.targetKey(q) || null;
     const target = areaKey ? ctx.findTarget(areaKey) : null;
     if (!target) return ctx.sendJson(res, 200, { ok: true, area: null, label: null, lit: false, waiting: 0, coming: comingOf(d, [], now), crowd: null, reach: null });
     const g = groupOf(target.key);
+    // 답의 모든 값은 이 골목 것만 — 다른 골목에 켠 불은 빼고 · 진짜 불이 있으면 체험 불에 온 손님을 내 손님으로 안 셈
+    const here = all.filter((r) => (g ? g.keys : [target.key]).includes(r.area)); const real = here.filter((r) => r.kind === 'real');
+    const mine = real.length ? real : here;
     let live = null; let crowd = null;
     try { live = await liveNow(target); } catch { live = null; }
     try { crowd = await crowdOf(target, live); } catch { crowd = null; }

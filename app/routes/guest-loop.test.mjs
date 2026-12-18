@@ -19,7 +19,7 @@ function setup({ at = T0, demoAt = '2026-12-18T21:30:00+09:00', crowd = null, li
     db.prepare('INSERT INTO push_log (device, kind, biz_date, sent_at, status, title) VALUES (?, ?, ?, ?, 201, ?)').run(sub.device, o.kind, o.biz_date, o.nowIso, msg.title);
     return { ok: true, status: 201 };
   };
-  const g = createGuestLoop(ctx, { send, ready: () => true, crowdOf: crowd ? async () => crowd : undefined, liveNow: live !== undefined ? async () => live : undefined });
+  const g = createGuestLoop(ctx, { send, ready: () => true, crowdOf: crowd ? async () => crowd : undefined, liveNow: typeof live === 'function' ? async (x) => live(x) : live !== undefined ? async () => live : undefined });
   const R = [...g.routes, ...lightsRoutes(ctx)];
   const post = (url, body) => call(R, 'POST', url, { body, headers: H });
   const get = (url) => call(R, 'GET', url);
@@ -499,4 +499,55 @@ test('오늘 밤 이 골목에 [지금 갈게요]를 누른 손님 수 — 시�
   await light(dev('owner4'), 'S1', '24:00');
   assert.equal(await go(G2, 'S1'), 1);
   assert.equal(await go(dev('g4'), 'K1'), 2);
+});
+
+test('사장님 화면 — 보고 있는 골목이 먼저: 다른 골목에 켠 체험 불의 사람 수 · 손님이 섞이지 않음(등록한 사장님 · 체험만 한 기기 · 아무것도 안 한 기기)', async () => {
+  const extra = fixtureFiles()['targets.json'].concat([{ key: 'sadang1', label: '사당1동 먹자골목', trdar_cd: '9990001', gu: '동작구', dong: '사당1동', place: '사당역', center: [37.48, 126.98] }]);
+  const live = (x) => ({ place: x.place, lvl: '보통', time: '2026-12-18 21:25', date: '2026-12-18', mid: x.key === 'sadang1' ? 21000 : x.key === 'kondae' ? 33000 : 7800 });
+  const { ctx, post, get, light } = setup({ live, files: { 'targets.json': extra } });
+  const ins = ctx.db.prepare("INSERT INTO lights (id, store, area, device, kind, until_hm, lit_at, lit_at_real, biz_date, demo, shared_n) VALUES (?, ?, ?, ?, 'trial', '23:00', ?, ?, ?, 1, 0)");
+  const trial = (id, store, area, device) => ins.run(id, store, area, device, ctx.nowIso(), ctx.kstIso(), ctx.bizNow());
+  const owner = async (d, label) => (await get(`/api/guest/owner?device=${d}${label ? `&label=${encodeURIComponent(label)}` : ''}`)).body;
+  const T = dev('tried'); const N = dev('nothing');
+  await post('/api/guest/look', { vid: dev('v1'), area: 'seongsu_stn' });
+  await post('/api/guest/look', { vid: dev('v2'), area: 'seongsu_stn' });
+  await post('/api/guest/look', { vid: dev('v3'), area: 'sadang1' });
+  await post('/api/guest/alley', { device: dev('g9'), area: 'seongsu_stn' });
+
+  // ① 성수에서 체험만 한 기기가 사당1동 예시를 봄 → 사당1동 값만 · 체험 불에 온 손님도 안 나옴
+  trial('t1', 'S1', 'seongsu_stn', T);
+  await post('/api/guest/visit', { device: G1, store: 'S1', party: '2' });
+  let o = await owner(T, '사당1동 먹자골목');
+  assert.deepEqual([o.area, o.label, o.lit, o.waiting, o.coming.teams], ['sadang1', '사당1동 먹자골목', false, 0, 0]);
+  assert.deepEqual([o.reach.n, o.reach.area.place, o.reach.area.about], [1, '사당역', 21000]);
+  //   체험한 그 골목을 보면(성수 두 골목은 한 묶음) 체험 불을 반영
+  o = await owner(T, '성수역');
+  assert.deepEqual([o.area, o.lit, o.waiting, o.coming.teams, o.reach.n, o.reach.area.about], ['seongsu_stn', true, 1, 1, 3, 7800]);
+  //   골목 이름이 아직 없으면 체험 불로 골목을 짐작하지 않음
+  o = await owner(T);
+  assert.deepEqual([o.area, o.lit, o.reach], [null, false, null]);
+
+  // ② 건대 가게를 등록한 사장님이 성수에서 체험도 함 → 건대 값 · 내 가게 손님만
+  ctx.db.prepare('INSERT INTO owners (device, store, area) VALUES (?, ?, ?)').run(O1, 'K1', 'kondae');
+  trial('t2', 'S2', 'seongsu_stn', O1);
+  await post('/api/guest/visit', { device: G2, store: 'S2', party: '5+' });
+  for (const lb of ['건대 맛의거리', '']) {
+    o = await owner(O1, lb);
+    assert.deepEqual([o.area, o.lit, o.coming.teams, o.reach.n, o.reach.area.place], ['kondae', false, 0, 0, '건대입구역']);
+  }
+  await light(O1, 'K1');
+  trial('t3', 'K2', 'kondae', O1);   // 같은 골목에서 체험까지 했어도 내 가게 불에 온 손님만
+  await post('/api/guest/visit', { device: dev('g3'), store: 'K1', party: '2' });
+  await post('/api/guest/visit', { device: dev('g4'), store: 'K2', party: '2' });
+  o = await owner(O1, '건대 맛의거리');
+  assert.deepEqual([o.area, o.lit, o.coming.teams, o.coming.people], ['kondae', true, 1, 2]);
+  //   다른 골목 예시를 보는 동안에는 그 골목 값만(내 가게 불 · 손님을 그 골목 것처럼 안 보임)
+  o = await owner(O1, '사당1동 먹자골목');
+  assert.deepEqual([o.area, o.lit, o.coming.teams, o.reach.area.place], ['sadang1', false, 0, '사당역']);
+
+  // ③ 아무것도 안 한 기기 → 화면에 보이는 골목 · 이름이 없거나 모르는 이름이면 빈 답
+  o = await owner(N, '사당1동 먹자골목');
+  assert.deepEqual([o.area, o.lit, o.reach.n, o.reach.area.place], ['sadang1', false, 1, '사당역']);
+  assert.equal((await owner(N)).area, null);
+  assert.equal((await owner(N, '없는 골목')).area, null);
 });

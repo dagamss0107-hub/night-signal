@@ -6,7 +6,7 @@
 <style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f13" data-old="#06080f">
-<title>식과 출처 · 숫자는 공개된 식으로 · 밤장사 신호등</title>
+<title>계산 방법과 자료 · 밤장사 신호등</title>
 <!-- 링크 미리보기(카톡 · 문자 · SNS) — 그림 바꾸면 ?v= 숫자를 올림(카카오가 옛 그림을 기억함) · 12/18 -->
 <meta name="description" content="식과 출처 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
 <meta property="og:type" content="website">
@@ -110,6 +110,12 @@
   html[data-skin="v2"] .feat .inl { min-height: var(--tap); color: var(--text); text-decoration-color: var(--lamp); }
   html[data-skin="v2"] .made { font-size: var(--fs-h3) !important; font-weight: var(--fw-heavy); letter-spacing: var(--ls-h3); line-height: var(--lh-snug) !important; }
   @media (min-width: 900px) { html[data-skin="v2"] .doc .card { padding: var(--sp-6) 0; } html[data-skin="v2"] .srcs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-7) var(--sp-8); } html[data-skin="v2"] .doc-head { margin-bottom: var(--sp-6); } }
+  /* 쉬운 세 걸음(12/19) */
+  .easy { list-style: none; counter-reset: e; display: grid; margin: 0; padding: 0; }
+  .easy li { counter-increment: e; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 0; padding: 14px 0; border-top: 1px solid var(--line); }
+  .easy li::before { content: counter(e); grid-row: span 2; font-weight: 800; color: var(--lamp-ink); }
+  .easy b { font-size: 18px; line-height: 1.4; letter-spacing: -.03em; } .easy span { font-size: 16px; line-height: 1.55; color: var(--sub); }
+  #eqBox { margin-top: 16px; }
 </style>
 <script src="/guide.js" defer></script>   <!-- 방문 수 세기(12/18 J29) — 이 화면은 사용 방법 판이 저절로 안 뜸 -->
 <link rel="stylesheet" href="/theme.css?v=d845063a" data-oldv="?v=1">
@@ -123,25 +129,33 @@
 
 <main class="doc wide">
   <div class="doc-head">
-    <h1>숫자는 공개된 식으로, 문장은 정해 둔 틀로</h1>
-    <p>저녁 6시, 오늘 밤 한 시간 더 열면 남는지 알려 주는 신호예요. '내 가게 매출 예측'이 아니라 '상권의 평소 밤 대비 오늘 밤' 어림이에요(상권 = 이 골목이 속한 서울시 상권). 아래 식 · 기준 · 출처를 그대로 공개해요.</p>
+    <h1>남는 돈은 이렇게 계산해요</h1>
+    <p>내 가게 매출을 맞히는 게 아니에요. 우리 동네의 보통 밤과 오늘 밤을 비교해서 대략 알려 드려요. 계산식과 자료는 아래에 모두 있어요.</p>
   </div>
   <nav class="jump" aria-label="이 화면 안에서 이동">
-    <a href="#formula">신호 식</a><a href="#lights">불빛 읽는 법</a><a href="#help">응원 골목</a><a href="#gift">상품권 표시</a><a href="#train">막차</a><a href="#sources">출처 · 수집 기간</a><a href="#made">만든 방법</a>
+    <a href="#formula">계산 방법</a><a href="#lights">불빛 읽는 법</a><a href="#help">응원 골목</a><a href="#gift">상품권 표시</a><a href="#train">막차</a><a href="#sources">출처 · 수집 기간</a><a href="#made">만든 방법</a>
   </nav>
 
   <div class="doc-grid two">
     <section class="card" id="formula" aria-label="신호 식">
-      <div class="h2">오늘 밤 신호 식</div>
-      <ol class="eq" id="eq"><li><span class="skel"></span></li></ol>
+      <div class="h2">세 가지만 봐요</div>
+      <ol class="easy">
+        <li><b>보통 밤에 얼마나 팔까요</b><span>같은 동네, 같은 종류의 가게가 이 요일 밤 한 시간에 파는 돈이에요. 사장님이 적어 준 숫자가 있으면 그 숫자를 써요.</span></li>
+        <li><b>오늘 밤엔 사람이 얼마나 많을까요</b><span>보통 때보다 많으면 더 팔고, 적으면 덜 판다고 봐요. 비나 눈이 오면 조금 줄여요.</span></li>
+        <li><b>드는 돈을 빼면 얼마가 남을까요</b><span>재료 사는 돈, 같이 일하는 사람 돈, 전기와 가스 값을 빼요. 그래서 남는 돈으로 신호 색을 정해요.</span></li>
+      </ol>
       <div class="sig3" aria-label="신호 색 기준">
         <div><i style="background:var(--go)"></i>초록 = 한 시간 더 열면 남는 돈이 넉넉해요</div>
-        <div><i style="background:var(--wait)"></i>노랑 = 남는 돈이 비슷해요 · 신호는 평소대로 닫기를 권해요(정하는 건 사장님)</div>
-        <div><i style="background:var(--stop)"></i>빨강 = 비용이 더 커요</div>
-        <div><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--sub)"></i>회색 = 견줄 자료가 모자라요(지어내지 않아요)</div>
+        <div><i style="background:var(--wait)"></i>노랑 = 버는 돈과 드는 돈이 비슷해요. 평소대로 닫는 걸 추천해요(정하는 건 사장님)</div>
+        <div><i style="background:var(--stop)"></i>빨강 = 드는 돈이 더 많아요</div>
+        <div><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--sub)"></i>회색 = 비교할 자료가 모자라요(숫자를 지어내지 않아요)</div>
       </div>
+      <details class="formula" id="eqBox">
+        <summary>계산식 그대로 보기</summary>
+        <ol class="eq" id="eq"><li><span class="skel"></span></li></ol>
+      </details>
       <details class="formula ex" id="exBox">
-        <summary>지금 이 식으로 셈한 예 · 사당1동 먹자골목 한식</summary>
+        <summary>실제로 계산해 본 예 · 사당1동 먹자골목 한식</summary>
         <ul id="ex"></ul>
         <ul id="assume"></ul>
       </details>
@@ -149,7 +163,7 @@
 
     <section class="card" id="lights" aria-label="불빛 읽는 법">
       <div class="h2">불빛 읽는 법</div>
-      <p class="tiny" style="margin-bottom:6px">손님 지도 · 무대 화면의 불빛은 아래 규칙 하나로 그려요 · 기기에서 움직임 줄이기를 켜면 깜빡임이 멈춰요</p>
+      <p class="tiny" style="margin-bottom:6px">밝고 클수록 늦게까지 열어요. 휴대폰에서 움직임 줄이기를 켜면 깜빡이지 않아요</p>
       <div id="legendBox"></div>
     </section>
   </div>
@@ -171,16 +185,16 @@
         <li><b>사장님 표시</b><small>명단에 없는데 사장님이 '받아요'를 켠 가게는 점선 고리 · '사장님 표시 · 확인 전'으로 따로 보여요</small></li>
         <li><b>늘 같이 적는 글</b><small>결제 전 가게에 확인하세요 · 명단은 위 날짜 기준이라 그 뒤 바뀐 가게는 다를 수 있어요</small></li>
       </ul>
-      <details class="formula" style="margin-top:10px"><summary>명단과 견주는 방법</summary><p class="tiny" id="onMethod" style="margin-top:6px"></p></details>
+      <details class="formula" style="margin-top:10px"><summary>명단과 맞춰 보는 방법</summary><p class="tiny" id="onMethod" style="margin-top:6px"></p></details>
     </section>
 
     <section class="card" id="train" aria-label="막차">
-      <div class="h2">막차 · 라스트오더</div>
+      <div class="h2">막차 · 마지막 주문</div>
       <ul class="dots">
         <li><b>○○까지 막차</b><small>그 역에서 갈아타는 큰 역(예: 신도림)까지 가는 가장 늦은 열차의 예정 시각</small></li>
         <li><b>○○까지만</b><small>그보다 늦지만 중간 역까지만 가는 열차</small></li>
         <li><b>걸어서 약 ○분</b><small>직선 거리 × 1.3 ÷ 분당 67m(올림) · 가정</small></li>
-        <li><b>라스트오더</b><small>마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림 · 가정</small></li>
+        <li><b>마지막 주문</b><small>마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림 · 가정</small></li>
         <li><b>반영하지 않는 것</b><small>지연 · 갈아타는 시간 · 임시 열차 · 시간표 자료가 없는 노선은 '자료 없음'으로 적어요</small></li>
       </ul>
       <p class="tiny" id="trainSrc" style="margin-top:10px"></p>
@@ -203,7 +217,7 @@
           <li>지하철 역별 시간표 · 첫차막차<small id="srcTrain">2026-12-15 받음</small></li>
           <li>서울사랑상품권 가맹점(OA-21099)<small>달빛상품권 표시 · 2026-08-10 명단 · 12/15 받음</small></li>
           <li>착한가격업소<small>가게 자료에 붙여 둠(화면 표시는 다음 단계) · 12/15 받음</small></li>
-          <li>지하철 역별 시간대별 승하차 인원(OA-12252)<small>골목 대표역의 밤 9~12시 승하차 하루 평균 · 2026년 11월분 · 12/18 받음 · 신호 셈에는 안 써요</small></li>
+          <li>지하철 역별 시간대별 승하차 인원(OA-12252)<small>골목 대표역의 밤 9~12시 승하차 하루 평균 · 2026년 11월분 · 12/18 받음 · 신호 계산에는 안 써요</small></li>
         </ul>
       </div>
       <div class="srcg">
@@ -211,7 +225,7 @@
         <ul>
           <li>소상공인시장진흥공단 상가(상권)정보(15012005)<small id="srcStores">가게 이름 · 업종 · 자리</small></li>
           <li>온누리상품권 가맹점(3060079)<small>온누리 표시 · 2026-10-31 명단 · 12/15 받음</small></li>
-          <li>네이버 검색광고 API(공식) 검색량<small>상인회 화면의 "이 동네를 찾는 검색" · 최근 한 달 합 · 12/17 받음 · 신호 셈에는 안 써요</small></li>
+          <li>네이버 검색광고 API(공식) 검색량<small>상인회 화면의 "이 동네를 찾는 검색" · 최근 한 달 합 · 12/17 받음 · 신호 계산에는 안 써요</small></li>
           <li>외식업체 경영실태조사(농림축산식품부 · 한국농촌경제연구원 · 2025)<small>재료비 기본값 40.7% · 매출 대비 식재료비 · 2024년 실적 · 사장님이 넣으면 그 값이 먼저예요</small></li>
           <li>공연예술통합전산망(KOPIS · (재)예술경영지원센터 · www.kopis.or.kr)<small>콘서트 · 뮤지컬 · 연극 등 공연 · 같이 열기 좋은 날 추천 · 근거 줄에만 · 12/18 ~ 12/31 공연 · 12/18 받음</small></li>
         </ul>
@@ -227,7 +241,8 @@
       <div class="srcg v2-only">
         <b>그림 · 영상 · 글꼴 · 소리</b>
         <ul>
-          <li>첫 화면 · 손님 화면 · 사장님 화면 그림 · 영상<small>첫 화면과 손님 화면의 시장 골목 그림 다섯 장, 사장님 화면 그림은 Meta AI(Muse)로 만들었어요 · 실제 골목과 가게, 사람이 아니에요 · 2026-12-18~19 만듦 · 시연 · 발표 자료로만 써요</small></li>
+          <li>첫 화면 · 손님 화면 · 사장님 화면 그림 · 영상<small>첫 화면 · 손님 화면 · 제출 영상의 시장 골목 그림 다섯 장, 사장님 화면 그림은 Meta AI(Muse)로 만들었어요 · 실제 골목과 가게, 사람이 아니에요 · 2026-12-18~19 만듦 · 시연 · 발표 자료로만 써요<br>하늘로 올라가며 보이는 골목 그림(첫 화면 · 이야기 끝 화면 · 제출 영상)도 Meta AI(Muse)로 만들었어요. 실제 장소가 아니에요.</small></li>
+          <li>하늘에서 본 서울의 밤(첫 화면 · 이야기 끝 화면 · 제출 영상)<small>AI 그림이 아니에요. 서울 열린데이터광장의 상권 자리와 모양(OA-15560), 2025년 밤 9~12시 외식 추정매출(OA-15572)로 그린 빛이에요. 많이 판 동네일수록 환해요. 잔 불빛 하나가 가게 하나를 뜻하지는 않아요. 가장 환한 자리와 숫자는 지금 불을 켠 가게 수예요. 한강 © OpenStreetMap.</small></li>
           <li>글꼴 Pretendard<small>SIL Open Font License 1.1 · 라이선스 전문을 같이 둠</small></li>
           <li>제출 영상의 소리<small>AI 음성(VoxCPM2 · Qwen3-TTS) · 음악은 AI 작곡(새 영상 피아노 VCSL · CC0 / 12/18 21:15 판 Neon Cloverleaf · CC0) · 효과음 SFX Kit(CC0) · 불 켜지는 소리(새 영상 · 사장님 화면)는 직접 만든 소리(스위치 = Claude Code · 피아노 = VCSL CC0) · 새 영상의 골목 소리는 Meta AI(Muse) 영상에 든 소리</small></li>
         </ul>
@@ -251,8 +266,8 @@
     <div class="h2">만든 방법</div>
     <p class="made">Claude Code(Anthropic)를 써서 만들었어요.</p>
     <ul class="dots" style="margin-top:10px">
-      <li>화면의 숫자는 위에 적은 식으로만 계산해요<small>생성형 AI가 숫자를 만들지 않아요</small></li>
-      <li>근거 세 줄 문장은 정해 둔 문장 틀에 숫자를 끼워 만들어요</li>
+      <li>화면의 숫자는 위에 적은 방법으로만 계산해요<small>생성형 AI가 숫자를 만들지 않아요</small></li>
+      <li>이유를 알려 주는 세 줄은 미리 정해 둔 글에 숫자를 넣어 만들어요</li>
       <li>자료가 없으면 회색 · '자료 없음'으로 적고 값을 지어내지 않아요</li>
       <li>시연 시계 · 체험 불 · 시연 불은 보라색 표시로 진짜 불과 나눠 보여요</li>
     </ul>

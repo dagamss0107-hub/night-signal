@@ -136,7 +136,7 @@
     });
     $('restBtn').addEventListener('click', restOn);
     $('alertSwitch').addEventListener('change', onAlertSwitch);
-    $('sheetBg').addEventListener('click', closeSheet);
+    $('sheetBg').addEventListener('click', () => closeSheet());
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => { /* 알림 없이도 화면은 됨 */ });
     try { await NH.config(); } catch { /* 시계 차이 없이 */ }
     paintDemoBand().then(() => { if (V2) v2Head(); });
@@ -233,7 +233,7 @@
       if (!ad) return;
       const h = Number(ad.slice(11, 13)); const m = ad.slice(14, 16);
       const when = `${hourText(h).replace(/\s?\d+시$/, '')} ${h % 12 || 12}:${m}`;
-      $('demoBand').textContent = V2 ? `시연 시계, ${NH.md(ad.slice(0, 10))} ${when}부터` : `시연 · ${NH.md(ad.slice(0, 10))} ${when}부터 흐르는 시계`;
+      $('demoBand').textContent = V2 ? `시연 중이에요. 시계를 ${NH.md(ad.slice(0, 10))} ${when}에 맞췄어요` : `시연 · ${NH.md(ad.slice(0, 10))} ${when}부터 흐르는 시계`;
       $('demoBand').classList.remove('hidden');
     } catch { /* 띠 없이 */ }
   }
@@ -311,9 +311,9 @@
     $('sigPill').innerHTML = `<span class="sn">${esc(s.name)}</span><span class="sd"> · </span>${esc(NH.md(d.date))} 밤`;   // 나눈 까닭: 새 판(v2) 휴대폰에서 두 줄로 놓을 때 점만 남지 않게(보이는 글은 그대로)
     $('headline').innerHTML = headHtml(d);
     const p = d.profit;
-    $('subline').innerHTML = d.signal === 'green' ? `한 시간 더 열면 약 <b>${manSigned(p)} 원</b> 남아요(어림)`
-      : d.signal === 'yellow' ? `한 시간 더 열어도 남는 돈 <b>${manSigned(p)} 원</b> 안팎이에요(어림)`
-        : d.signal === 'red' ? `한 시간 더 열면 약 <b>${man(-p)} 원</b> 모자라요(어림)`
+    $('subline').innerHTML = d.signal === 'green' ? `한 시간 더 열면 약 <b>${manSigned(p)} 원</b> 남아요(대략)`
+      : d.signal === 'yellow' ? `한 시간 더 열어도 남는 돈 <b>${manSigned(p)} 원</b> 안팎이에요(대략)`
+        : d.signal === 'red' ? `한 시간 더 열면 약 <b>${man(-p)} 원</b> 모자라요(대략)`
           : esc(d.grey_reason || d.headline || '');
 
     // 딱지: 골목 · 업종 · 기준 · 회색(오늘 밤 사람 자료) · 미리 보기
@@ -428,8 +428,8 @@
     const exampleNums = (d.assumptions || []).some((a) => a.startsWith('사장님 숫자가 없어'));
     const smallB = !d.B || d.B.source == null ? '서울 상권 추정매출 2025'
       : d.B.source === 'owner' ? '사장님 입력 × 이 골목 요일 모양(서울 상권 추정매출 2025)'
-        : d.B.source === 'food_total' ? '서울 상권 추정매출 2025 · 이 골목 외식 전체 점포당 어림'
-          : '서울 상권 추정매출 2025 · 점포당 어림(프랜차이즈 포함)';
+        : d.B.source === 'food_total' ? '서울 상권 추정매출 2025 · 이 골목 음식점 전체의 한 곳 평균'
+          : '서울 상권 추정매출 2025 · 가게 한 곳 평균(프랜차이즈 포함)';
     const smallI = d.I && d.I.mode === 'forecast'
       ? `서울 실시간 도시데이터 · ${(d.inputs_from && d.inputs_from.today) || '저녁 6시 예측'}`
       : (d.I && d.I.why) || '서울 실시간 도시데이터';
@@ -442,8 +442,8 @@
     if (d.event_line || d.lasttrain_line) li.push('<li class="ref">참고 · 계산에는 안 넣어요</li>');
     if (d.event_line) li.push(`<li class="ev"><span class="ic">${IC.event}</span><div><b>${esc(String(d.event_line).replace(/\s*·\s*계산에는 안 넣어요\s*$/, ''))}</b><small>서울시 문화행사 정보 · 근거로만 보여 줘요</small></div></li>`);
     if (d.lasttrain_line) {
-      const isTrain = /막차 \d/.test(d.lasttrain_line) || /라스트오더/.test(d.lasttrain_line);
-      li.push(`<li class="train"><span class="ic">${IC.train}</span><div><b>${esc(d.lasttrain_line)}</b><small>${isTrain ? '서울 열린데이터광장 지하철 시간표 · 예정 시각 · 라스트오더는 가정' : '서울 상권 추정매출 2025 · 0시 뒤 매출'}</small></div></li>`);
+      const isTrain = /막차 \d/.test(d.lasttrain_line) || /라스트오더|마지막 주문/.test(d.lasttrain_line);
+      li.push(`<li class="train"><span class="ic">${IC.train}</span><div><b>${esc(d.lasttrain_line)}</b><small>${isTrain ? '서울 열린데이터광장 지하철 시간표 · 예정 시각 · 마지막 주문 시각은 가정' : '서울 상권 추정매출 2025 · 0시 뒤 매출'}</small></div></li>`);
     }
     $('why').innerHTML = V2 ? v2Why(d, { smallB, smallI, smallC }) : li.join('');
     $('eq').innerHTML = (d.formula || []).map((f) => {
@@ -458,7 +458,7 @@
     const s = SIG[d.signal] || SIG.grey;
     if (d.signal === 'grey') return `오늘 밤 신호 · 회색 · ${d.grey_reason || d.headline || '계산 못 해요'}`;
     const head = String(d.headline || '').replace(/^오늘은\s*/, '');
-    return `오늘 밤 ${s.name} · ${head} · ${manSigned(d.profit)} 원(어림)`;
+    return `오늘 밤 ${s.name} · ${head} · ${manSigned(d.profit)} 원(대략)`;
   }
 
   // ── 골목 창 그림(창 하나 = 오늘 불 켠 가게 하나 · 점선 창 = 내 가게) ──
@@ -633,7 +633,7 @@
   function v2Init() {
     const col = document.querySelector('.grid > .col'); const hero = $('hero'); const stack = document.querySelector('.col.stack-y');
     // 간판 그림(꺼짐 → 켜짐) · 켠 뒤 글 · 근거 두 줄
-    col.insertAdjacentHTML('afterbegin', '<div class="v2pic" aria-hidden="true"><img class="off" data-src="/media/owner-off.jpg" alt=""><img class="on" data-src="/media/owner-on.jpg" alt=""></div><p class="v2cap">Meta AI로 만든 그림</p>');
+    col.insertAdjacentHTML('afterbegin', '<div class="v2pic" aria-hidden="true"><img class="off" data-src="/media/owner-off.jpg" alt=""><img class="on" data-src="/media/owner-on.jpg" alt=""></div>');
     hero.insertAdjacentHTML('beforeend', '<div class="litsay" id="litSay" role="status"></div><div class="duo" id="duo"></div>');
     // 아래로 내리는 것: 골목 줄 · 딱지 · 가게 숫자 고치기(첫 화면에는 문장 하나 · 예상치 하나 · 단추 하나)
     const now = document.createElement('section'); now.className = 'card'; now.id = 'nowCard'; now.setAttribute('aria-label', '지금 골목');
@@ -644,7 +644,7 @@
     $('v2Edit').addEventListener('click', () => $('editBtn').click());
     const sum = document.querySelector('#formula summary'); if (sum) sum.textContent = '계산식 그대로 보기';
     const hs = document.querySelector('#hoursCard .src'); if (hs) hs.textContent = '막대는 한 시간 매출이에요. 하루 평균을 1배로 봤어요. 서울 상권 추정매출 2025';
-    document.addEventListener('nh:guest-owner', () => { v2Duo(); v2LitSay(!!mine); });
+    document.addEventListener('nh:guest-owner', () => { const box = $('glOwner'); if (box) box.style.display = v2Guest() ? '' : 'none'; v2Duo(); v2LitSay(!!mine); });   // 다른 골목 답이면 아래쪽 '알림을 켠 손님 n명' 줄도 감춤
     if (window.NHLamp) window.NHLamp.first();
     v2Keyboard();
     v2Head();
@@ -670,9 +670,9 @@
   function v2Render(d) {
     const p = d.profit; const lab = (d.target && d.target.label) || '이 골목';
     const before18 = !d.fixed_at && NH.now() < Date.parse(`${d.date}T18:00:00+09:00`);
-    const basis = before18 ? '저녁 6시에 오늘 밤 사람 수로 한 번 더 셈해요'
-      : d.B && d.B.source === 'owner' ? '사장님이 넣은 숫자로 어림했어요'
-        : `${lab} ${v2Kind(d)} 평균으로 ${mode() === 'demo' ? '본 예시예요' : '어림했어요'}`;
+    const basis = before18 ? '저녁 6시에 오늘 밤 사람 수로 한 번 더 계산해요'
+      : d.B && d.B.source === 'owner' ? '사장님이 넣은 숫자로 계산했어요'
+        : `${lab} ${v2Kind(d)} 평균으로 ${mode() === 'demo' ? '본 예시예요' : '계산했어요'}`;
     $('subline').innerHTML = d.signal === 'grey' || p == null ? `<span class="w">${esc(d.grey_reason || (d.lines && d.lines[2]) || '자료가 준비되면 예상 금액을 보여 드려요')}</span>`
       : `<span class="k">한 시간 더 열면 예상</span><b>${signKo(p)}</b><span class="w">${esc(basis)}</span>`;
     $('lightBtn').textContent = d.signal === 'green' ? OPEN_TX : '그래도 열게요';   // 노랑 · 빨강 문장은 '닫으세요'라서 큰 자리는 [평소대로 닫을게요](= 오늘은 쉬어요 동작) · 여는 쪽은 작은 글
@@ -682,12 +682,17 @@
     if (window.NHLamp) window.NHLamp.later();   // 신호 카드가 뜬 뒤 한가할 때 간판 그림을 받음
     v2Duo();
   }
+  // 손님 고리 답(lib/guest-loop.js)은 이 화면의 골목 것일 때만 씀 — 성수에서 1분 체험을 켠 휴대폰으로 열면 서버가 성수 값을 주어, 사당1동 신호 밑에 성수 사람 수가 나오던 것(12/19 재기 시험 창)
+  function v2Guest() {
+    const g = window.NHGuestOwner; const key = last && last.target && last.target.key;
+    return g && g.area && key && g.area === key ? g : null;
+  }
   // 근거 두 줄 — ① 오늘 밤 골목 사람(평소 같은 요일과 견줌) ② 지금 켜면 몇 명에게(손님 알림 서버가 센 수) → 적으면 지금 이 일대 사람 → 둘 다 없으면 골목에 켜진 불
   function v2Duo() {
     const box = $('duo'); const d = last; if (!box || !d) return;
     const pm = /([+−-])\s?(\d+)%/.exec(String(d.diff_line || ''));
     const people = !d.I || d.I.mode !== 'forecast' ? `평소 ${d.dow}요일 기준이에요` : pm ? `평소 ${d.dow}요일보다 ${pm[2]}% ${pm[1] === '+' ? '많아요' : '적어요'}` : `평소 ${d.dow}요일과 비슷해요`;
-    const r = (window.NHGuestOwner && window.NHGuestOwner.reach) || null; const near = (r && r.area) || v2Heads;
+    const G = v2Guest(); const r = (G && G.reach) || null; const near = (r && r.area) || v2Heads;
     const two = !mine && r && r.enough ? ['지금 켜면', `<em>약 ${Number(r.n).toLocaleString('ko-KR')}명</em>에게 보여요`, r.note]
       : !mine && near && near.words ? [`지금 ${near.place} 일대`, `<em>약 ${esc(near.words)}</em>이 있어요`]
         : ['골목에 켜진 불', lit > 0 ? `${lit}곳이 켰어요` : '첫 불을 켜 보세요'];
@@ -710,12 +715,13 @@
     if (d.signal === 'grey' || d.E == null) { L.filter(Boolean).forEach((t) => out.push(row(plain(t), '이 골목과 업종 자료'))); return out.join(''); }
     out.push(row(B.source === 'owner' || B.value == null ? plain(L[0]) : `${lab} ${v2Kind(d)}은 평소 ${d.dow}요일 밤 한 시간에 ${wonKo(B.value)}어치 팔아요`.replace('카페은', '카페는'), plain(S.smallB)));
     out.push(row(I.mode === 'forecast' ? (pm ? `오늘 밤은 사람이 ${pm[2]}% ${pm[1] === '+' ? '더 많아요' : '적어요'}` : '오늘 밤 사람은 평소와 비슷해요') : plain(L[1]), plain(S.smallI)));
-    out.push(row(`그래서 ${wonKo(d.E)} 팔고, 재료비 ${Math.round(d.ingredient * 1000) / 10}%와 연장 비용 ${wonKo(d.cost)}을 빼면 ${wonKo(d.profit)}이 ${d.profit < 0 ? '모자라요' : '남아요'}`, plain(S.smallC)));
-    if (d.event_line || d.lasttrain_line) out.push('<li class="ref">계산에는 넣지 않은 참고</li>');
+    out.push(row(`그래서 ${wonKo(d.E)} 팔고, 재료비 ${Math.round(d.ingredient * 1000) / 10}%와 더 여는 데 드는 돈 ${wonKo(d.cost)}을 빼면 ${wonKo(d.profit)}이 ${d.profit < 0 ? '모자라요' : '남아요'}`, plain(S.smallC)));
+    if (d.event_line || d.lasttrain_line) out.push('<li class="ref">참고만 하세요. 계산에는 안 넣었어요</li>');
     if (d.event_line) out.push(row(plain(String(d.event_line).replace(/\s*·\s*계산에는 안 넣어요\s*$/, '')), '서울시 문화행사 정보'));
-    const lt = /^(\S+)(.*?) (\S+)까지 막차 ([\d:]+) · 라스트오더 ([\d:]+) 추천\(가정\)$/.exec(String(d.lasttrain_line || ''));   // 서버 글 꼴이 맞을 때만 문장으로 나눔(아니면 서버 글 그대로)
-    if (lt) out.push(row(`${lt[1]}${lt[2]}에서 ${lt[3]}까지 가는 막차는 ${lt[4]}이에요. 라스트오더는 ${lt[5]}을 추천해요`, '서울 열린데이터광장 지하철 시간표, 라스트오더는 가정한 값'));
-    else if (d.lasttrain_line) out.push(row(d.lasttrain_line, /막차 \d|라스트오더/.test(d.lasttrain_line) ? '서울 열린데이터광장 지하철 시간표' : '서울 상권 추정매출 2025'));
+    const lt = /^(\S+)(.*?) (\S+)까지 막차 ([\d:]+) · (?:라스트오더|마지막 주문) ([\d:]+) 추천\(가정\)(?: · (.+))?$/.exec(String(d.lasttrain_line || ''));   // 서버 글 꼴이 맞을 때만 문장으로 나눔(아니면 서버 글 그대로)
+    const ltMore = lt && lt[6] ? `. ${lt[6].replace(/ · (?![^()]*\))/g, '. ').replace(/ · /g, ', ')}` : '';   // 토요일 안내 · 막차 뒤 손님(괄호 안은 쉼표)
+    if (lt) out.push(row(`${lt[1]}${lt[2]}에서 ${lt[3]}까지 가는 막차는 ${lt[4]}이에요. 마지막 주문은 ${lt[5]}까지 받는 걸 추천해요${ltMore}`, `서울 열린데이터광장 지하철 시간표, 마지막 주문 시각은 저희가 정해 본 값${/매출/.test(ltMore) ? ', 매출은 서울 상권 추정매출 2025' : ''}`));
+    else if (d.lasttrain_line) out.push(row(d.lasttrain_line, /막차 \d|라스트오더|마지막 주문/.test(d.lasttrain_line) ? '서울 열린데이터광장 지하철 시간표' : '서울 상권 추정매출 2025'));
     return out.join('');
   }
   // 손님 지도에서 내 불 — 불 번호가 있으면 카드까지 바로(번호 판의 길과 같음)
@@ -726,9 +732,9 @@
   }
   // 켠 뒤 글 — 손님이 [지금 갈게요]를 누르면 "오고 있는 손님 n팀, n명쯤"이 문장 바로 아래 크게(값 · 글 = 손님 고리 lib/guest-loop.js 의 답 그대로 · 0팀이면 '밤 n시까지 …')
   function v2LitSay(on) {
-    const el = $('litSay'); const c = (on && window.NHGuestOwner && window.NHGuestOwner.lit && window.NHGuestOwner.coming) || {};
+    const el = $('litSay'); const c = (on && v2Guest() && v2Guest().lit && v2Guest().coming) || {};
     const teams = Number(c.teams) || 0; const came = Number(c.arrived) || 0; const num = (s) => esc(s).replace(/\d+/g, '<em>$&</em>');
-    const wait = Number(on && window.NHGuestOwner && window.NHGuestOwner.waiting) || 0;   // 이 골목 불 알림을 켠 기기 수
+    const wait = Number(on && v2Guest() && v2Guest().waiting) || 0;   // 이 골목 불 알림을 켠 기기 수
     document.documentElement.classList.toggle('come', on && (teams > 0 || came > 0));
     if (!on || !last) return;
     const big = teams > 0 ? ['오고 있는 손님', `${teams}팀, ${Number(c.people) || 0}명쯤`] : ['가게 앞에 도착한 손님', `${came}팀`];
@@ -832,14 +838,33 @@
     if (opts.store) Object.assign(draft, opts.store);
     if (draft.ing == null || !Number.isFinite(Number(draft.ing))) draft.ing = DEFAULTS.ing; // 재료비가 비어 저장된 옛 값 → 기본값
     if (step === 2 && draft.shop) stepNums(); else if (step === 3) stepAlert(); else stepFind();
-    $('sheetBg').classList.add('show'); $('sheet').classList.add('show');
+    $('sheetBg').classList.add('show'); $('sheet').classList.add('show'); regPush();
     $('sheet').scrollTop = 0;
   }
-  function closeSheet() { $('sheetBg').classList.remove('show'); $('sheet').classList.remove('show'); }
+  function closeSheet(byPop) {
+    $('sheetBg').classList.remove('show'); $('sheet').classList.remove('show');
+    if (V2 && byPop !== true && !urlPreview && history.state && history.state.nhReg) { skipPop = true; history.back(); }   // 단추 · 끌기로 닫으면 넣어 둔 기록 한 칸도 거둠
+  }
+  // 휴대폰 [뒤로](새 판) — 화면을 떠나지 않게 판을 열 때 기록 한 칸을 넣음 · 1단계 = 판만 닫힘 · 2 · 3단계 = 앞 단계로(적은 것은 그대로)
+  let regStep = 0; let skipPop = false;
+  function regPush() { if (V2 && !(history.state && history.state.nhReg)) { try { history.pushState({ nhReg: 1 }, ''); } catch { /* 기록 없이 */ } } }
+  if (V2) addEventListener('popstate', () => {
+    if (skipPop) { skipPop = false; return; }
+    if (!$('sheet').classList.contains('show')) return;
+    if (regStep >= 2) { regPush(); if (regStep === 3) stepNums(); else stepFind(); } else closeSheet(true);
+  });
   // 단계가 바뀌면 판을 맨 위부터(앞 단계에서 내린 자리가 남아 제목이 잘리던 것)
-  const stepDots = (n) => { if (V2) requestAnimationFrame(() => { $('sheet').scrollTop = 0; }); return `<div class="grab"></div><div class="steps">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; };
+  const stepDots = (n) => { regStep = n; if (V2) requestAnimationFrame(() => { $('sheet').scrollTop = 0; }); return `<div class="grab"></div><div class="steps">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; };
   const tLabel = (key) => (targets.find((t) => t.key === key) || {}).label || '';
 
+  // 빈 칸 알림 한 줄 — 그 칸 바로 아래(칩은 바로 위) · 고르거나 적으면 사라짐 · 보이는 자리로 내려 줌
+  function needSay(el, text) {
+    $('sheet').querySelectorAll('.need').forEach((x) => x.remove());
+    const p = document.createElement('p'); p.className = 'need'; p.setAttribute('role', 'alert'); p.style.cssText = 'margin:8px 0;font-size:16px;font-weight:700;color:var(--text)'; p.textContent = text;
+    if (el.classList.contains('chips')) el.before(p); else el.after(p);
+    el.addEventListener(el.classList.contains('chips') ? 'click' : 'input', () => p.remove(), { once: true });
+    (el.closest('.field') || el).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   async function stepFind() {
     if (!targets.length) { try { targets = (await NH.loadTargets()).targets || []; } catch { targets = []; } }
     // 새 판: 2단계와 같은 작은 제목(.field > .lab)으로 골목과 업종을 나눔 · 지금까지의 판(옛 판)은 그대로
@@ -853,7 +878,7 @@
       ${grp('골목', `<div class="chips" id="tchips">${targets.map((t) => `<button class="chip ${t.key === draft.target ? 'on' : ''}" data-k="${esc(t.key)}">${esc(t.label)}</button>`).join('')}</div>`)}
       ${grp('업종', `<div class="chips" id="ichips"${V2 ? '' : ' style="margin-top:8px"'}>${Object.keys(IND_SHORT).map((k) => `<button class="chip ${k === draft.industry ? 'on' : ''}" data-k="${esc(k)}">${esc(IND_SHORT[k])}</button>`).join('')}</div>`)}
       <div class="row2" style="margin-top:20px"><button class="btn ghost" id="cancel">닫기</button><button class="btn lampb" id="next">다음</button></div>`;
-    $('cancel').onclick = closeSheet;
+    $('cancel').onclick = () => closeSheet();
     $('tchips').querySelectorAll('.chip').forEach((b) => (b.onclick = () => {
       draft.target = b.dataset.k; draft.store = null; draft.lat = draft.lng = null;
       $('tchips').querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
@@ -864,8 +889,11 @@
     }));
     $('next').onclick = () => {
       const typed = $('q').value.trim();
-      if (!typed) { $('q').focus(); $('q').placeholder = '가게 이름을 적어 주세요'; return; }
+      if (!typed) { needSay($('q'), '가게 이름을 먼저 적어 주세요'); $('q').focus(); return; }
       if (typed !== draft.shop) { draft.shop = typed; draft.store = null; }
+      // 목록에서 고른 가게는 업종 · 골목이 이미 있음 — 이름만 적은 가게는 골라야 그 업종으로 계산(비면 골목 음식점 전체 평균이 됨)
+      if (!draft.store && !draft.target) { needSay($('tchips'), '골목을 골라 주세요'); return; }
+      if (!draft.store && !draft.industry) { needSay($('ichips'), '업종을 골라 주세요'); return; }
       stepNums();
     };
     if (!allStores) { try { allStores = (await NH.get('/api/stores-all')).stores || []; } catch { allStores = []; } }
@@ -930,7 +958,7 @@
       $('perField').classList.toggle('hidden', draft.tables === 'none');
       if (noT) {
         $('mNote').textContent = draft.tables === 'none'
-          ? '골목 평균에는 밤에 일찍 닫는 가게까지 들어가서 대부분 빨강이 나와요 · 어림으로라도 넣으시면 훨씬 잘 맞아요'
+          ? '골목 평균에는 밤에 일찍 닫는 가게까지 들어가서 대부분 빨강이 나와요 · 대략이라도 넣으시면 훨씬 잘 맞아요'
           : '테이블 수를 넣으면 골목 평균 대신 사장님 숫자로 계산해요';
       } else if (!draft.per_table) {
         $('mNote').textContent = '한 테이블 금액도 골라 주세요';

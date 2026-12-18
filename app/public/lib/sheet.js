@@ -68,6 +68,7 @@ if (typeof document !== 'undefined') {
   // 손잡이를 아래로 끌어 닫기(터치)
   let y0 = null, target = null;
   document.addEventListener('touchstart', (e) => {
+    if (window.NHSheetDrag) return;   // 새 판은 lib/sheet-drag.js 가 맡음(손을 따라오고 반 넘게 내리면 닫힘)
     const g = e.target.closest && e.target.closest('.sheet.show .grab');
     if (!g) return;
     target = g.closest('.sheet'); y0 = e.touches[0].clientY;

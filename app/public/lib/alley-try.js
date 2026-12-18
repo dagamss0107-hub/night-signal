@@ -209,7 +209,7 @@ export function html(kind, x) {
       <div class="nm${ask ? '' : ' gone'}"><input data-shopin="${esc(x.id)}" maxlength="40" placeholder="가게 이름" aria-label="참여할 가게 이름" enterkeyhint="done"><button type="button" data-hang>걸기</button></div>
       <p class="hook" data-hook>${hook}</p>${pop ? bigSw : ''}<span class="msg" data-msg role="status"></span>
       <button type="button" hidden data-join="${esc(x.id)}">켜기</button>
-      <p class="under">${x.mine ? `<button type="button" data-leave="${esc(x.id)}">참여 거두기</button><a class="v2-go" href="/owner">불 켜러 가기 ›</a>` : '<a href="/owner">오늘 밤 신호 먼저 보기</a>'}</p>
+      <p class="under">${x.mine ? `<button type="button" data-leave="${esc(x.id)}">참여 취소하기</button><a class="v2-go" href="/owner">불 켜러 가기 ›</a>` : '<a href="/owner">오늘 밤 신호 먼저 보기</a>'}</p>
     </div>${x.when}`;
 }
 

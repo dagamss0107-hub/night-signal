@@ -13,7 +13,7 @@
   };
   var CSS = '.rise{position:absolute;inset:0;overflow:hidden;background:#070A0E;visibility:hidden}.rise.show{visibility:visible}'
     + '.rise>div{position:absolute}.rise img{position:absolute;inset:0;width:100%;height:100%;display:block}'
-    + '.rise .rs-r2::after{content:"";position:absolute;inset:-2px;box-shadow:inset 0 0 70px 46px #070A0E}'
+    + '.rise .rs-r2{-webkit-mask:radial-gradient(closest-side,#000 52%,transparent) 50% 50%/300% 300% no-repeat;mask:radial-gradient(closest-side,#000 52%,transparent) 50% 50%/300% 300% no-repeat}'
     + '.rise .rs-r2 .rs-on{-webkit-mask:radial-gradient(closest-side,#000 58%,transparent) 0 0/0 0 no-repeat;mask:radial-gradient(closest-side,#000 58%,transparent) 0 0/0 0 no-repeat}'
     + '.rise .rs-r3 i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#FFF6DC 0,#FFDF9A 8%,rgba(255,190,70,.72) 17%,rgba(255,160,40,.24) 42%,rgba(255,140,20,0))}'
     + '.rise .rs-fog{inset:-30%;opacity:0;background:radial-gradient(38% 26% at 34% 42%,rgba(64,82,116,.85),transparent),radial-gradient(46% 24% at 66% 56%,rgba(48,64,98,.9),transparent),radial-gradient(60% 40% at 50% 48%,rgba(26,36,60,.96),transparent 92%)}'
@@ -31,7 +31,7 @@
     var box = document.createElement('div'); box.className = 'rise'; box.setAttribute('aria-hidden', 'true');
     box.innerHTML = '<div class="rs-r3"><img class="rs-city" alt=""></div><div class="rs-r2"><img class="rs-off" alt=""><img class="rs-on" alt=""></div><div class="rs-fog"></div><div class="rs-orb"></div><div class="rs-sh"></div><div class="rs-n"><b></b><span>곳</span><small>지금 불이 켜져 있어요</small></div>';
     var q = function (s) { return box.querySelector(s); }, r2 = q('.rs-r2'), r3 = q('.rs-r3'), on = q('.rs-on'), num = q('.rs-n'), lamp = q('.rs-orb'), fog = q('.rs-fog');
-    var kind = '', areas = [], runs = [], L = [0, 0], F = [0, 0], P = null, W = 0, H = 0, span2 = 0;
+    var kind = '', areas = [], runs = [], timers = [], L = [0, 0], F = [0, 0], P = null, W = 0, H = 0, span2 = 0;
     function src(k) { return '/media/rise-' + kind + '-' + k + '.webp?v=' + V; }
     function load() {
       if (P) return P;
@@ -60,12 +60,15 @@
       var n = areas.reduce(function (s, a) { return s + a.n; }, 0); num.firstChild.textContent = n || ''; num.style.display = n ? '' : 'none';
     }
     function run(el, kf, o) { var a = el.animate(kf, Object.assign({ duration: D, fill: 'both', easing: 'linear' }, o || {})); runs.push(a); return a; }
-    function clear() { runs.forEach(function (a) { a.cancel(); }); runs = []; }
+    function clear() { runs.forEach(function (a) { a.cancel(); }); runs = []; timers.forEach(clearTimeout); timers = []; }
+    function rest(top) {   // 멈춘 모습을 글자 그대로 적어 둠(top = 맨 위 단) — 움직임 값으로 붙잡아 두면 크롬에서 두 번째부터 ③ 이 안 그려지는 일이 있었음(12/19 재 봄)
+      r2.style.display = top ? 'none' : ''; r3.style.opacity = num.style.opacity = top ? 1 : ''; r3.querySelectorAll('i').forEach(function (e) { e.style.opacity = top ? 1 : ''; });
+    }
     function frames(fn) { var o = []; for (var i = 0; i <= N; i++) o.push(Object.assign({ offset: i / N }, fn(i / N * D))); return o; }
     function maskTo(S) { var lx = L[0] - parseFloat(r2.style.left), ly = L[1] - parseFloat(r2.style.top), s = S + 'px ' + S + 'px', p = (lx - S / 2) + 'px ' + (ly - S / 2) + 'px'; return { webkitMaskSize: s, maskSize: s, webkitMaskPosition: p, maskPosition: p }; }
 
     function play(from, stage) {
-      clear(); layout(); box.classList.add('show');
+      clear(); layout(); rest(false); if (from) from.style.opacity = ''; box.classList.add('show');
       // ① 시장 골목이 불 하나로
       if (from) {
         var b = from.getBoundingClientRect(), hb = host.getBoundingClientRect(), x = L[0] - (b.left - hb.left), y = L[1] - (b.top - hb.top), big = Math.hypot(b.width, b.height), at = ' at ' + x + 'px ' + y + 'px)';
@@ -77,23 +80,28 @@
       var ln = Math.log;
       run(r2, frames(function (t) {
         var s = Math.exp(mix(ln(6.5), ln(1.16), span(t, 420, 2250)) + mix(0, ln(1.06 / 1.16), Math.min(1, Math.max(0, (t - 2000) / 800))) + mix(0, ln(0.15 / 1.06), span(t, 2560, 4100))), k = span(t, 2600, 3900);
-        return { opacity: 1 - span(t, 2900, 3480), transform: 'translate(' + (mix(0, F[0] - L[0], k)).toFixed(1) + 'px,' + (mix(0, F[1] - L[1], k)).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')' };
+        return { opacity: Math.max(0.01, from ? span(t, 540, 900) : 1) * (1 - span(t, 2900, 3480)), transform: 'translate(' + (mix(0, F[0] - L[0], k)).toFixed(1) + 'px,' + (mix(0, F[1] - L[1], k)).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')' };
       }));
+      // 작아지기 시작하면 그림 둘레를 둥글게 풀어 네모 테두리가 안 보이게
+      var soft = function (p) { return { webkitMaskSize: p + '% ' + p + '%', maskSize: p + '% ' + p + '%' }; }; run(r2, [soft(300), soft(104)], { delay: 2380, duration: 620, easing: 'ease-in-out' });
       run(on, [maskTo(0), maskTo(span2)], { delay: 620, duration: 1750, easing: 'cubic-bezier(.5,.05,.45,1)' });
       // ②와 ③ 사이 옅은 안개 한 번
       run(fog, frames(function (t) { return { opacity: 0.74 * Math.min(span(t, 2500, 3100), 1 - span(t, 3120, 3860)), transform: 'scale(' + mix(1.9, 0.9, span(t, 2400, 4100)).toFixed(3) + ')' }; }));
       // ③ 서울의 밤 + 지금 불 켠 골목 + 숫자
-      run(r3, frames(function (t) { return { opacity: span(t, 2760, 3260), transform: 'scale(' + Math.exp(mix(ln(5.2), 0, 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - 2560) / (D - 2560))), 3))).toFixed(4) + ')' }; }));
-      r3.querySelectorAll('i').forEach(function (e, i) { run(e, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0.45, offset: 0.5 }, { opacity: 1 }], { delay: 3250 + i * 70, duration: 520 }); });
+      run(r3, frames(function (t) { return { opacity: Math.max(0.01, span(t, 2760, 3260)), transform: 'scale(' + Math.exp(mix(ln(5.2), 0, 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - 2560) / (D - 2560))), 3))).toFixed(4) + ')' }; }));
+      r3.querySelectorAll('i').forEach(function (e, i) { run(e, [{ opacity: 0.01 }, { opacity: 1, offset: 0.3 }, { opacity: 0.45, offset: 0.5 }, { opacity: 1 }], { delay: 3250 + i * 70, duration: 520 }); });
       run(num, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { delay: 3650, duration: 500, easing: 'ease-out' });
-      if (stage) { setTimeout(function () { if (box.classList.contains('show')) stage(3); }, 3150); }
+      if (stage) timers.push(setTimeout(function () { stage(3); }, 3150));
+      timers.push(setTimeout(function () { clear(); rest(true); if (from) from.style.opacity = 0; }, D + 40));
       return D + 60;
     }
-    function still() { clear(); layout(); box.classList.add('show'); r2.style.display = 'none'; num.style.opacity = 1; }
+    function still() { clear(); layout(); rest(true); box.classList.add('show'); }
     function back(to, ms) {   // 켜진 시장 골목으로 서서히 되돌아감
-      ms = ms || 900; if (to) { var a = to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' }); var fromRuns = runs.filter(function (r) { return r.effect && r.effect.target === to; }); fromRuns.forEach(function (r) { r.cancel(); }); a.onfinish = function () { clear(); box.classList.remove('show'); }; } else { clear(); box.classList.remove('show'); }
+      if (!to) { clear(); box.classList.remove('show'); return; }
+      clear(); rest(true); to.style.opacity = ''; var a = to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms || 900, easing: 'ease' });
+      a.onfinish = function () { if (!runs.length) box.classList.remove('show'); };
     }
-    function resize() { if (!box.classList.contains('show')) return; layout(); runs.forEach(function (a) { try { a.finish(); } catch (e) { /* 이미 끝남 */ } }); }
+    function resize() { if (!box.classList.contains('show')) return; var moving = runs.length > 0; if (moving) return; layout(); rest(true); }   // 도는 중에는 그대로 두고 끝난 뒤 자리만 다시 잡음
     return { el: box, load: load, play: play, still: still, back: back, resize: resize };
   };
 })();

@@ -267,6 +267,75 @@ html[data-skin="v2"].v3-photo .v3litp .v3title { margin: 0; max-width: none; } h
 html[data-skin="v2"].v3-photo .v3litp .v3sign { margin: var(--sp-2) 0; } html[data-skin="v2"].v3-photo .v3litp .under { margin-top: var(--sp-1); }
 @media (min-width: 960px) { html[data-skin="v2"].v3-photo { --cw: var(--side); } }
 @media (prefers-reduced-motion: reduce) { .v3photo *, html.v3-lit .v3photo img.lit, html.v3-lit.v3-photo .v3litp { transition: none; animation: none; } }
+/* ── 밤 지도(12/19 시안 '가' · lib/near-skin.js NIGHT · lib/night-canvas.js) — 지도에는 불과 길만 · 글자는 이름 하나와 출처 ── */
+html.v4-night #map .nightcv { position: absolute; left: 0; top: 0; display: block; }
+html[data-skin="v2"].v4-night #map :is(.nm-dust, .nm-glows, .nm-streets, .nm-areas, .nm-shops, .nm-stns, .nm-stn, .nm-poi, .nm-lab) { display: none; }
+html[data-skin="v2"].v4-night #map svg.map { position: relative; background: none; }
+html[data-skin="v2"].v4-night #map .nm-attr { right: 14px; color: rgba(255, 255, 255, .5); }
+html[data-skin="v2"] #map .v4nm { font-family: var(--textf); font-size: var(--fs-body); font-weight: var(--fw-heavy); letter-spacing: -.03em; fill: #fff; paint-order: stroke; stroke: rgba(7, 10, 14, .8); stroke-width: 5px; stroke-linejoin: round; }
+html[data-skin="v2"].v4-night .strip > .v3desc { display: none; }   /* 설명 두 줄 없이 문장 하나(넓은 화면 왼쪽 칸도) */
+html[data-skin="v2"].v4-night .v3none a { padding: 0 var(--sp-4); border: var(--bw) solid var(--line); border-radius: 12px; text-decoration: none; }   /* 누르는 글 = 보조 단추(theme.css 6절과 같은 꼴) */
+html[data-skin="v2"].v4-night .v3none { gap: var(--sp-2); }
+.v4bell, .v4mark { display: none; }
+@keyframes v4bulb { 0% { transform: scale(.4); box-shadow: none; } 45% { transform: scale(1.9); box-shadow: 0 0 26px 10px rgba(255, 190, 70, .85); } 100% { transform: none; box-shadow: 0 0 12px 3px rgba(255, 178, 36, .55); } }
+@media (prefers-reduced-motion: reduce) { html.v4-play *, html.v4-play *::before { transition: none !important; animation: none !important; } }
+@media (max-width: 639px), (max-width: 959px) and (orientation: portrait), (max-width: 959px) and (min-height: 521px) {
+  html[data-skin="v2"].v4-night { --mh: clamp(270px, 50svh, 520px); --pad: 20px; }   /* 지도 = 화면 절반(시안 330 ÷ 656) · 20px = 시안 여백 */
+  html[data-skin="v2"].v4-night #map { top: 0; bottom: auto; height: var(--mh); visibility: visible; }
+  html[data-skin="v2"].v4-night .side, html[data-skin="v2"].v4-night.v3-photo .side { background: none; pointer-events: none; }
+  html[data-skin="v2"].v4-night .side > :is(.top, .strip) { pointer-events: auto; }
+  html[data-skin="v2"].v4-night :is(.top, .strip), html[data-skin="v2"].v4-night.v3-photo :is(.top, .strip) { background: none; }
+  html[data-skin="v2"].v4-night #map .nm-attr { top: auto !important; bottom: 20px !important; }   /* !important = svgmap.js 가 줄에 적는 자리 */
+  html[data-skin="v2"].v4-night .top { position: relative; z-index: 2; height: 56px; padding-right: var(--sp-2); } html[data-skin="v2"].v4-night .v3head { min-height: 56px; }
+  html[data-skin="v2"].v4-night .v3place { font-size: var(--fs-lead); } html[data-skin="v2"].v4-night .v3right { display: none; }
+  html[data-skin="v2"] .v4bell { display: grid; place-items: center; width: 48px; height: 48px; border: 0; background: none; color: #fff; cursor: pointer; } html[data-skin="v2"] .v4bell.hidden { display: none; }
+  .v4bell svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; } html[data-skin="v2"] .v4bell[aria-pressed="true"] { color: var(--lamp); } .v4bell[aria-pressed="true"] svg { fill: currentColor; }
+  html[data-skin="v2"].v4-night .say { position: absolute; left: var(--pad); right: var(--pad); top: 56px; margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: 12px; background: var(--night4); }
+  html[data-skin="v2"].v4-night .v4gap { flex: none; height: calc(var(--mh) - 66px); }   /* 문장은 지도가 어두워지는 끝에 10px 겹침 */
+  html[data-skin="v2"].v4-night .v3title, html[data-skin="v2"].v4-night.v3-photo .v3title { margin: 0; max-width: none; font-size: 30px; line-height: 1.2; }   /* 30px = 시안 값(360 폭에서 한 줄) */
+  html[data-skin="v2"].v4-night .v3title br, html[data-skin="v2"].v4-night .strip > .v3desc, html[data-skin="v2"].v4-night #calmBtn, html[data-skin="v2"].v4-night .v3foot :is(.hook, .under), html[data-skin="v2"].v4-night:not(.v3-lit) .v3foot [data-demo-slot] { display: none; }
+  html[data-skin="v2"].v4-night .v3sub { min-height: 28px; font-size: var(--fs-body); } html[data-skin="v2"].v4-night .v3count b { font-weight: var(--fw-strong); }
+  html[data-skin="v2"].v4-night .v4mark:not(.hidden) { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-cap); font-weight: var(--fw-body); color: var(--mute); }
+  .v4mark::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--trial); }
+  html[data-skin="v2"].v4-night #cards.v3board { display: flex; flex-direction: column; gap: 0; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 8px; border: 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }   /* 아래 14px = 반쯤 잘린 줄이 뚝 끊겨 보이지 않게 */
+  html[data-skin="v2"].v4-night #cards .v3sign:first-child { margin-top: 0; }
+  html[data-skin="v2"].v4-night .ncard.v3sign { position: static; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: 0; opacity: 1; }
+  html[data-skin="v2"].v4-night .ncard.v3sign .sign-on { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-h3); color: #fff; }
+  html[data-skin="v2"].v4-night .ncard.v3sign .sign-on i { display: none; } html[data-skin="v2"].v4-night .ncard.v3sign.on .sign-on { color: var(--lamp); }
+  html[data-skin="v2"].v4-night .ncard.v3sign .sign-on em { width: 7px; height: 7px; overflow: hidden; border-radius: 50%; background: var(--trial); text-indent: 20px; }   /* 시연 · 체험 · 테스트 매장 = 보라 점 하나(낱말은 읽어 주는 글과 카드에) */
+  html[data-skin="v2"].v4-night .ncard.v3sign .sign-sub { flex: none; margin: 0; font-size: 17px; font-weight: 500; color: rgba(255, 255, 255, .78); } html[data-skin="v2"].v4-night .ncard.v3sign .sign-sub { display: flex; flex-direction: row-reverse; align-items: baseline; gap: var(--sp-2); } html[data-skin="v2"].v4-night .ncard.v3sign .v3gift { margin: 0; font-size: var(--fs-cap); font-weight: 600; color: var(--lamp-hot); }   /* 17px = 시안 값 · 상품권 쓸 수 있는 가게 = 마감 시각 앞 작은 글(딱지 없음) */
+  html[data-skin="v2"].v4-night .v3none { position: static; margin: var(--sp-2) 0; } html[data-skin="v2"].v4-night .v3road { display: none; }
+  html[data-skin="v2"].v4-night .v3foot, html[data-skin="v2"].v4-night.v3-photo .v3foot { padding: var(--sp-3) 0 var(--sp-1); }
+  /* ── 불 밝히는 순간(본보기 lit.html 의 자리 · 시간) — 글은 제자리에서 갈리고 큰 단추는 움직이지 않음 ── */
+  html[data-skin="v2"].v4-night .strip { position: relative; }
+  html[data-skin="v2"].v4-night .v3litp { display: none; }
+  html[data-skin="v2"].v4-night.v4-play .v3litp { display: flex; flex-direction: column; position: absolute; inset: 0; z-index: 2; padding: 0 var(--pad) var(--sp-3); pointer-events: none; }
+  html[data-skin="v2"].v4-play .strip > :not(.v3litp) { transition: opacity .16s; } html[data-skin="v2"].v4-play .strip { pointer-events: none !important; }
+  html[data-skin="v2"].v4-go1 .strip > :not(.v3litp, .v3foot) { opacity: 0; } html[data-skin="v2"].v4-go2 .strip > .v3foot { opacity: 0; }
+  html[data-skin="v2"].v4-night .v3litp > * { opacity: 0; transform: translateY(10px); transition: transform .32s cubic-bezier(.2, .9, .3, 1), opacity .24s; }
+  html[data-skin="v2"].v4-go2 .v3litp > :not(.under, .v4cap) { opacity: 1; transform: none; } html[data-skin="v2"].v4-night.v4-play.v4-go2 .v3litp { pointer-events: auto; } html[data-skin="v2"].v4-play #map { transition: transform .24s ease-out; }
+  html[data-skin="v2"].v4-go2 .v3litp > :nth-child(2) { transition-delay: .1s; } html[data-skin="v2"].v4-go2 .v3litp > :nth-child(3) { transition-delay: .16s; } html[data-skin="v2"].v4-go2 .v3litp > :nth-child(4) { transition-delay: .22s; }
+  html[data-skin="v2"].v4-night .v3litp > .big { transform: none; margin-top: auto; transition: none; } html[data-skin="v2"].v4-night .v3litp > .big { order: 9; }
+  html[data-skin="v2"].v4-go3 .v3litp > :is(.under, .v4cap) { opacity: 1; transform: none; } html[data-skin="v2"].v4-play:not(.v4-go3) .v3litp .under { pointer-events: none; }
+  html[data-skin="v2"].v4-night .v3litp .v3title { font-size: 30px; font-weight: var(--fw-disp); line-height: 1.2; letter-spacing: var(--ls-disp); }
+  html[data-skin="v2"].v4-night .v4n { display: flex; align-items: baseline; gap: 6px; margin: var(--sp-1) 0 0; font-size: var(--fs-body); font-weight: 600; color: #fff; } html[data-skin="v2"].v4-night .v3litp > .hidden { display: none; }
+  html[data-skin="v2"].v4-night .v4n b { display: inline-block; height: 30px; overflow: hidden; font-size: 26px; line-height: 30px; font-weight: 800; color: var(--lamp); vertical-align: bottom; } .v4n b i { display: block; font-style: normal; transition: transform .34s cubic-bezier(.3, 1.3, .5, 1); }
+  .v4-up .v4n.roll b i { transform: translateY(-30px); }
+  html[data-skin="v2"] .v4str { position: relative; display: flex; justify-content: space-between; align-items: center; flex: none; height: 22px; margin: 12px 0 4px; } .v4str::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255, 255, 255, .2); }
+  .v4str i { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #2B2F38; } .v4str i.on:not(.new), .v4-up .v4str i.new { background: #FFD58A; box-shadow: 0 0 12px 3px rgba(255, 178, 36, .55); }
+  .v4-up .v4str i.new { animation: v4bulb .46s cubic-bezier(.3, 1.5, .5, 1) both; }
+  html[data-skin="v2"].v4-night .v3litp .v3sign { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex: none; min-height: var(--tap); margin: 0; padding: 0; } html[data-skin="v2"].v4-night .v3litp .v3sign .sign-on { font-size: var(--fs-h3); color: #fff; } html[data-skin="v2"].v4-night .v3litp .v3sign .sign-on i { display: none; }
+  html[data-skin="v2"].v4-night .v3litp .v3sign .sign-on em { width: 7px; height: 7px; overflow: hidden; border-radius: 50%; background: var(--trial); text-indent: 20px; } html[data-skin="v2"].v4-night .v3litp .v3sign .sign-sub { margin: 0; font-size: 17px; font-weight: 500; color: rgba(255, 255, 255, .78); } html[data-skin="v2"].v4-night .v3litp .v3gift { display: none; }
+  html[data-skin="v2"].v4-night .v3litp .under { margin: auto 0 var(--sp-1); flex-wrap: nowrap; justify-content: space-between; } html[data-skin="v2"].v4-night .v3litp .under button { flex: none; padding: 0; border: 0; font-size: var(--fs-body); font-weight: 600; color: rgba(255, 255, 255, .85); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: 5px; }   /* 큰 단추 하나만 · 나머지는 밑줄 글(누르는 높이 44px 그대로) */ html[data-skin="v2"].v4-night .v3litp .under + .big { margin-top: 0; }
+  html[data-skin="v2"].v4-night .v4cap { position: absolute; right: 14px; top: -38px; margin: 0; font-size: var(--fs-cap); color: rgba(255, 255, 255, .7); text-shadow: 0 0 4px #070A0E, 0 0 8px #070A0E; }
+  /* 2.4초: 지도가 다가가며 시장 골목 사진으로(사진 자리 · 어둠은 본보기 값을 지도 높이 기준으로) */
+  html[data-skin="v2"].v4-night .side { isolation: auto; } html[data-skin="v2"].v4-night .v3photo { display: block; z-index: 0; opacity: 0; transition: opacity .8s; pointer-events: none; } html[data-skin="v2"].v4-night .side > :is(.top, .strip) { z-index: 2; }
+  html[data-skin="v2"].v4-night .v3photo img.lit { opacity: 1; } html[data-skin="v2"].v4-night .v3photo img:not(.lit) { display: none; }
+  html[data-skin="v2"].v4-night .v3photo .roll { transform: translateY(min(0px, calc(var(--mh) - 29px - 100vw * 1.342))); transition: none; }
+  html[data-skin="v2"].v4-night .v3photo .sh.off { display: none; } html[data-skin="v2"].v4-night .v3photo .sh.lit { opacity: 1; background: linear-gradient(180deg, rgba(13, 15, 19, .92) 0, rgba(13, 15, 19, .8) 44px, rgba(13, 15, 19, 0) 108px, rgba(13, 15, 19, 0) calc(var(--mh) - 78px), rgba(13, 15, 19, .84) calc(var(--mh) - 4px), #0D0F13 calc(var(--mh) + 70px)); }
+  html[data-skin="v2"].v4-go3 .v3photo { opacity: 1; } html[data-skin="v2"].v4-go3 #map .nightcv { transform: scale(1.14); transition: transform .9s cubic-bezier(.4, 0, .6, 1); } html[data-skin="v2"] #map .v4nm { transition: opacity .4s; } html[data-skin="v2"].v4-go3 #map :is(.v4nm, .nm-attr) { opacity: 0; }
+  html[data-skin="v2"].v4-night:not(.v4-play) .v3cap > span:not(.demo-band) { display: none; }
+}
 /* 아주 낮은 휴대폰(주소창까지 보이는 664 · 640): 문장 한 단계 작게 */
 @media (max-width: 959px) and (max-height: 700px) { html[data-skin="v2"] .v3title { max-width: none; font-size: 28px; margin-top: 0; } html[data-skin="v2"] .v3title br { display: none; } html[data-skin="v2"] .v3desc { margin-top: var(--sp-1); } html[data-skin="v2"] .v3foot { padding-top: var(--sp-3); } html[data-skin="v2"] .hook { margin-bottom: var(--sp-2); } }
 /* 지도: 길은 흰색 5 · 9% · 불은 납작한 한 점 + 옅은 고리 한 겹 · 이름은 글자만 */

@@ -3,7 +3,7 @@
 //   좋은 날    = GET /api/good-days?target=  → picks[{date, dow, score, reason, events[], has_promise}] · rule · events(받은 때) — 못 받으면 그 칸을 숨김(숫자를 지어내지 않음)
 //   제안 넣기  = POST /api/promises {target, date, title, by, device}  (서버가 상인회 코드를 받지 않음 · 12/16 확인)
 //   참여       = POST /api/promises/{id}/join {shop, device}           → {promise, already, why} · 같은 휴대폰 · 같은 가게 이름은 한 번만
-//   참여 거두기 = POST /api/promises/{id}/leave {shop, device}          → {promise, left} · 참여한 그 휴대폰에서만(mine 인 약속에만 단추)
+//   참여 취소하기 = POST /api/promises/{id}/leave {shop, device}          → {promise, left} · 참여한 그 휴대폰에서만(mine 인 약속에만 단추)
 //   12초마다 다시 받고, 참여 수가 오른 약속은 숫자를 튕기고 테두리를 한 번 밝힘
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -164,7 +164,7 @@
       const names = p.joins.map((j) => `<span class="pill${j.mine || j.shop === shop ? ' me' : ''}${!firstDraw && !old.has(j.shop) ? ' new' : ''}">${esc(j.shop)}</span>`).join('');
       let act = '';
       if (p.past) act = '<span class="msg">지난 약속이에요</span>';
-      else if (mine) act = `<span class="joined">우리 가게 참여했어요</span><button class="btn ghost sm" type="button" data-leave="${esc(p.id)}">참여 거두기</button>`;
+      else if (mine) act = `<span class="joined">우리 가게 참여했어요</span><button class="btn ghost sm" type="button" data-leave="${esc(p.id)}">참여 취소하기</button>`;
       else if (named) act = '<span class="joined">우리 가게 참여했어요</span>';
       else act = `${shop ? '' : `<input class="inp shop-in" style="flex:1 1 100%" data-shopin="${esc(p.id)}" maxlength="40" placeholder="우리 가게 이름(예: 골목식당)" aria-label="참여할 가게 이름" enterkeyhint="done">`}<button class="btn lampb sm" type="button" data-join="${esc(p.id)}">우리 가게도 참여</button>`;
       const litN = mems.length && n && today && !p.past ? p.joins.filter((j) => litNames.has(j.shop)).length : null;
@@ -195,7 +195,7 @@
     const n = p.joins.length; const mine = !!p.mine; const named = !!shop && p.joins.some((j) => j.shop === shop);
     const before = lastCount.get(p.id); const up = !firstDraw && before != null && n > before;
     const names = p.joins.slice(-5).map((j) => `<b class="sign-on">${esc(p.demo ? String(j.shop).replace(/^.+? · /, '') : j.shop)}</b>`).join('');
-    const act = mine ? `<p class="under"><span class="joined">우리 가게도 켜기로 했어요</span><button type="button" data-leave="${esc(p.id)}">참여 거두기</button></p>`
+    const act = mine ? `<p class="under"><span class="joined">우리 가게도 켜기로 했어요</span><button type="button" data-leave="${esc(p.id)}">참여 취소하기</button></p>`
       : named ? '<p class="under"><span class="joined">우리 가게도 켜기로 했어요</span></p>'
         : `<div class="v2-join">${shop ? '' : `<input class="shop-in" data-shopin="${esc(p.id)}" maxlength="40" placeholder="우리 가게 이름" aria-label="참여할 가게 이름" enterkeyhint="done">`}<button type="button" data-join="${esc(p.id)}">우리 가게도 켜기</button></div>`;
     return `<article class="prom v2-more" data-id="${esc(p.id)}"><h3>${esc(md(p.date))}${n ? '에도 같이 켜져요' : '에도 같이 켤까요?'}</h3>
@@ -225,18 +225,18 @@
     const sub = (j) => (today && litNames.has(j.shop) ? `지금 불 켬${until(j.shop)}` : till || '같이 켜요');
     const signs = p.past ? [] : [
       ...others.slice(more).map((j) => li(old && !firstDraw && !old.has(j.shop) ? ' new' : '', `<b class="sign-on">${esc(strip(j.shop))}</b><span class="sign-sub">${esc(sub(j))}</span>`)),
-      ...undecided.slice(0, Math.max(0, Math.min(3, V2_MAX - others.length))).map((m) => li(' off', `<b class="sign-off">${esc(m.nm)}</b><span class="sign-sub">미정</span>`)),
+      ...undecided.slice(0, Math.max(0, Math.min(3, V2_MAX - others.length))).map((m) => li(' off', `<b class="sign-off">${esc(m.nm)}</b><span class="sign-sub">아직</span>`)),
       me ? li(` own${old && !firstDraw && !old.has(me.shop) ? ' new' : ''}`, mine ? `<button type="button" data-sign="${esc(p.id)}" aria-pressed="true"><b class="sign-on">${esc(me.shop)}</b><span class="sign-sub">우리 가게 · ${esc(sub(me))}</span></button>` : `<b class="sign-on">${esc(me.shop)}</b><span class="sign-sub">우리 가게 · ${esc(sub(me))}</span>`)
-        : shop ? li(' off own', `<button type="button" data-sign="${esc(p.id)}" aria-pressed="false"><b class="sign-off">${esc(shop)}</b><span class="sign-sub">우리 가게 · 미정</span></button>`)
-          : li(' off own', `<input class="shop-in" data-shopin="${esc(p.id)}" maxlength="40" placeholder="우리 가게 이름" aria-label="참여할 가게 이름" enterkeyhint="done"><span class="sign-sub">우리 가게 · 미정</span>`),
+        : shop ? li(' off own', `<button type="button" data-sign="${esc(p.id)}" aria-pressed="false"><b class="sign-off">${esc(shop)}</b><span class="sign-sub">우리 가게 · 아직</span></button>`)
+          : li(' off own', `<input class="shop-in" data-shopin="${esc(p.id)}" maxlength="40" placeholder="우리 가게 이름" aria-label="참여할 가게 이름" enterkeyhint="done"><span class="sign-sub">우리 가게 · 아직</span>`),
     ];
-    const dim = p.past ? '' : undecided.length ? ` · ${undecided.length}곳 미정` : total ? ` · 골목 가게 ${total}곳` : '';
+    const dim = p.past ? '' : undecided.length ? ` · ${undecided.length}곳은 아직` : total ? ` · 골목 가게 ${total}곳` : '';
     const cnt = `<b class="num${n ? '' : ' zero'}${up ? ' bump' : ''}">${n}</b>${n ? `곳 ${p.past ? '참여' : '켜기로 했어요'}<span class="dim">${dim}</span>` : p.past ? '참여한 가게가 없었어요' : '첫 가게를 기다려요'}`;
     const hook = hookOn && today ? HOOK : HOOK_LATER;
     const when = `<div class="when">${own && !p.past ? `${esc(own)}<br>` : ''}${esc(p.by || '상인회')}에서 제안했어요${p.demo && !/^시연/.test(p.by || '') ? ' <span class="pill trial-t demo-t">시연</span>' : ''}</div>`;
     if (Try && !p.past) return `<article class="prom${today ? ' today' : ''}" data-id="${esc(p.id)}">${Try.html(TRY, { esc, id: p.id, shop: shop || (me && me.shop) || '', mine, named: named && !mine, head, cnt, when, hook: hookOn, today, date: p.date, till, area: data.area.label, neighbors: [...others.slice(more).map((j) => ({ nm: strip(j.shop) })), ...undecided.slice(0, Math.max(0, V2_MAX - others.length)).map((m) => ({ nm: m.nm, off: true }))] })}</article>`;
     const act = p.past ? '<span class="msg">지난 약속이에요</span>'
-      : mine ? `<span class="joined">우리 가게도 켜기로 했어요</span><p class="under"><button type="button" data-leave="${esc(p.id)}">참여 거두기</button>${today ? '<a class="v2-go" href="/owner">불 켜러 가기 ›</a>' : ''}</p>`
+      : mine ? `<span class="joined">우리 가게도 켜기로 했어요</span><p class="under"><button type="button" data-leave="${esc(p.id)}">참여 취소하기</button>${today ? '<a class="v2-go" href="/owner">불 켜러 가기 ›</a>' : ''}</p>`
         : named ? '<span class="joined">우리 가게도 켜기로 했어요</span>'
           : `<button class="big" type="button" data-join="${esc(p.id)}">우리 가게도 켜기</button>${today ? '<p class="under"><a href="/owner">오늘 밤 신호 먼저 보기</a></p>' : ''}`;
     return `<article class="prom${today ? ' today' : ''}${p.past ? ' past' : ''}" data-id="${esc(p.id)}">
@@ -272,7 +272,7 @@
       try {
         const r = await NH.post(`/api/promises/${encodeURIComponent(b.dataset.leave)}/leave`, { shop, device: NH.device() });
         await load();
-        if (r && !r.left) { back(); say('거둘 참여가 없어요', true); }
+        if (r && !r.left) { back(); say('취소할 참여가 없어요', true); }
       } catch (err) {
         back();
         say(`거두지 못했어요 · ${err.message}`, true);   // 서버 답 그대로
@@ -346,7 +346,7 @@
     }
   }
 
-  // 새 판: 이유 첫 구절은 한 줄로 보이고(시간은 '밤 9~12시'로 풀어 씀), [까닭 더 보기] 안에는 행사 수 한 문장 + 행사 목록(제목 한 줄 · 종류와 거리 한 줄) — 같은 문장을 두 번 쓰지 않음
+  // 새 판: 이유 첫 구절은 한 줄로 보이고(시간은 '밤 9~12시'로 풀어 씀), [이유 더 보기] 안에는 행사 수 한 문장 + 행사 목록(제목 한 줄 · 종류와 거리 한 줄) — 같은 문장을 두 번 쓰지 않음
   const v2First = (reason) => String(reason || '').split(' · ')[0].replace(/밤\(21~24시\)/, '밤 9~12시').replace('이 골목 평소보다', '평소보다').replace(/높음$/, '높아요').replace(/낮음$/, '낮아요');
   function v2Reason(reason, events) {
     const [, near = '', ...names] = String(reason || '').split(' · ');
@@ -355,7 +355,7 @@
     const list = (events || []).map((e) => [e.title, [e.src === 'KOPIS' ? '공연' : '', e.dist_km != null ? `${e.dist_km}km` : '', e.seats >= 500 ? `${Number(e.seats).toLocaleString('ko-KR')}석` : ''].filter(Boolean).join(', ')]);
     const top = names.join(' · '); if (top && !list.some(([t]) => t === top)) list.unshift([top, '']);   // 서버가 이유에 적은 행사가 목록에 없으면 맨 앞에
     const more = (line ? `<p>${esc(line)}</p>` : '') + (list.length ? `<ul class="v2-evs">${list.map(([t, d]) => `<li>${esc(t)}${d ? `<span>${esc(d)}</span>` : ''}</li>`).join('')}</ul>` : '');
-    return `<p>${esc(v2First(reason))}</p>${more ? `<details class="v2-src"><summary>까닭 더 보기</summary>${more}</details>` : ''}`;
+    return `<p>${esc(v2First(reason))}</p>${more ? `<details class="v2-src"><summary>이유 더 보기</summary>${more}</details>` : ''}`;
   }
 
   // 같이 열기 좋은 날 — 서버가 준 추천만(못 받으면 칸을 숨김)
@@ -442,7 +442,7 @@
         const num = (p.querySelector('b') || {}).textContent || '';
         const full = p.textContent.replace(/\s+/g, ' ').trim();
         // 390 폭에서 한 줄 — 역 이름 · 기간 · 출처는 [이 숫자들의 출처] 안 원래 문장에 그대로
-        const lab = /매출/.test(full) ? '달빛야장 시범 때 하루 매출' : /1기/.test(full) ? '서울시가 뽑은 골목' : /타고 내리는|승하차/.test(full) ? '밤 9~12시 승하차' : /검색/.test(full) ? '한 달 동네 검색' : full;
+        const lab = /매출/.test(full) ? '달빛야장 때 하루 매출' : /1기/.test(full) ? '서울시가 뽑은 골목' : /타고 내리는|승하차/.test(full) ? '밤 9~12시 지하철 손님' : /검색/.test(full) ? '한 달 동네 검색' : full;
         rows.push(`<li>${esc(full)}${srcHtml ? ` — ${srcHtml}` : ''}</li>`);
         p.innerHTML = `<b>${esc(num)}${/매출/.test(full) ? ' 늘었어요' : ''}</b><span class="v2-lab">${esc(lab)}</span>`;
         p.setAttribute('data-v2', '1');
@@ -472,7 +472,7 @@
       if (!(c && c.demo && c.demo.on)) return;
       const a = String(c.demo.anchor_demo || '');
       $('demoBand').textContent = a ? `시연 · ${md(a.slice(0, 10))} ${clock(a.slice(11, 16))}부터 흐르는 시계` : '시연 중이에요 · 시각과 불빛은 시연용이에요';
-      if (V2) $('demoBand').textContent = `시연 중이에요${a ? `. 시계는 ${md(a.slice(0, 10))} ${clock(a.slice(11, 16))}부터 흘러요` : ''}`;
+      if (V2) $('demoBand').textContent = `시연 중이에요${a ? `. 시계를 ${md(a.slice(0, 10))} ${clock(a.slice(11, 16))}에 맞췄어요` : ''}`;
       $('demoBand').classList.remove('hidden');
     }).catch(() => { /* 띠 없이 */ });
     setArea(first, false);

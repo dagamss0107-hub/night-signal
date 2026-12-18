@@ -141,10 +141,10 @@ function weatherText(W) {
 export function line2({ I, W, dow }) {
   return `오늘 밤 사람 ${peopleText(I, dow)}${weatherText(W)}`;
 }
-// ③ '{E} × (1 − 재료비 {p}%) − 연장 비용 {cost} = {profit}'
+// ③ '{E} × (1 − 재료비 {p}%) − 더 여는 데 드는 돈 {cost} = {profit}'
 export function line3({ E, ingredient, cost, profit }) {
   const p = rateText(ingredient);
-  return `${man(E)} 원 × (1 ${MINUS} 재료비 ${p}%) ${MINUS} 연장 비용 ${man(cost)} 원 = ${manSigned(profit)} 원`;
+  return `${man(E)} 원 × (1 ${MINUS} 재료비 ${p}%) ${MINUS} 더 여는 데 드는 돈 ${man(cost)} 원 = ${manSigned(profit)} 원`;
 }
 
 // 오늘 차이 줄(자르기 전 I 로) — 알림 본문 · 화면 위 한 줄
@@ -199,7 +199,7 @@ export function lasttrainLine({ lasttrain, night06share, dow, closeHm = null } =
     const st = String(lasttrain.station || '');
     const stn = st && !st.endsWith('역') ? `${st}역` : st;
     const line = lasttrain.line ? `(${lasttrain.line})` : '';
-    parts.push(`${stn}${line} ${lasttrain.hub}까지 막차 ${clockText(lasttrain.t)} · 라스트오더 ${clockText(lastOrderHm(lasttrain.t, closeHm))} 추천(가정)`);
+    parts.push(`${stn}${line} ${lasttrain.hub}까지 막차 ${clockText(lasttrain.t)} · 마지막 주문 ${clockText(lastOrderHm(lasttrain.t, closeHm))} 추천(가정)`);
     if (lasttrain.sat || dow === '토') parts.push('토요일은 막차가 약 1시간 빨라요');
   }
   const s = Number(night06share);
@@ -223,7 +223,7 @@ export function signalPush(result, extra = {}) {
     };
   }
   const head = String(result.headline || '').replace(/^오늘은\s*/, '');
-  const parts = [`${manShort(result.profit)} 원(어림)`, result.diff_line];
+  const parts = [`${manShort(result.profit)} 원(대략)`, result.diff_line];
   for (const r of result.W?.reasons || []) parts.push(r.replace(/\s*×[\d.]+$/, ''));
   if (extra.lit > 0) parts.push(`${extra.area ? `${extra.area} 골목 ` : '골목 '}오늘 ${extra.lit}곳 열 예정`);
   return { title: `오늘 밤 신호 · ${color} · ${head}`, body: parts.filter(Boolean).join(' · ') };

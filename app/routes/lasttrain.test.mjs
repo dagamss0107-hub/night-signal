@@ -26,7 +26,7 @@ test('막차 표 — 시연 00:30 은 12/18 평일 표 · 골목 역만 · 근�
   assert.equal((await call(R, 'GET', '/api/lasttrain/table')).body.area.key, 'kondae');
   // 신호 근거 줄(금요일 12/18 · 성수역 가게)
   const s = await call(R, 'GET', '/api/signal?store=S1&date=2026-12-18');
-  assert.match(s.body.lasttrain_line, /^성수역 신도림까지 막차 0:22 · 라스트오더 /);
+  assert.match(s.body.lasttrain_line, /^성수역 신도림까지 막차 0:22 · 마지막 주문 /);
   // 토요일은 다른 표
   const sat = await call(R, 'GET', '/api/signal?store=S1&date=2026-12-19');
   assert.match(sat.body.lasttrain_line, /사당까지 막차 .*토요일은 막차가 약 1시간 빨라요/);

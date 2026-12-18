@@ -202,7 +202,23 @@
     html[data-skin="v2"].lit .is-owner .litsay { display: block; margin-top: auto; padding-bottom: var(--sp-3); text-align: left; color: #F6F1E7; }
     html[data-skin="v2"].lit .is-owner .litsay .fine { color: #CFC6B6; }
     html[data-skin="v2"].lit.come .is-owner .v2pic::after { background: linear-gradient(to bottom, rgba(13, 15, 19, .55) 0, rgba(13, 15, 19, 0) 16%, rgba(13, 15, 19, 0) 34%, rgba(13, 15, 19, .84) 56%, #0D0F13 82%); }   /* 글이 길어진 만큼 어둠이 조금 위에서 */
+    @media (max-height: 760px) { html[data-skin="v2"].lit .is-owner .v2pic::after { background: linear-gradient(to bottom, rgba(13, 15, 19, .55) 0, rgba(13, 15, 19, 0) 14%, rgba(13, 15, 19, 0) 26%, rgba(13, 15, 19, .8) 48%, #0D0F13 78%); } }   /* 낮은 화면은 글이 사진 가운데까지 올라와서 어둠도 그만큼 위에서(글 밝기 차이) */
+    /* 켜진 장면의 작은 단추 둘(오늘은 쉬어요 · 지도 앱 시간도 맞추기)을 한 줄로 → 글이 그만큼 내려와 간판 글과 할머니 손이 보임(12/19) */
+    html[data-skin="v2"].lit .is-owner .cta:not(.v2close) { column-gap: var(--sp-2); }
+    html[data-skin="v2"].lit .is-owner .cta:not(.v2close) #restBtn { flex: 1 1 0; width: auto; min-width: 0; padding: 0 var(--sp-1); }
+    html[data-skin="v2"].lit .is-owner .cta:not(.v2close) .note:has(a) { flex: 1.35 1 0; min-width: 0; margin: var(--sp-2) 0 0; }
+    html[data-skin="v2"].lit .is-owner .cta:not(.v2close) .note a { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--tap); padding: 0 var(--sp-1); border: var(--bw) solid rgba(246, 241, 231, .45); border-radius: 12px; color: #F6F1E7; white-space: nowrap; }
+    /* 낮은 휴대폰(카카오톡 안 · 사파리): 간판 그림을 조금 올리고 어둠도 내려온 글 자리에 맞춤 */
+    @media (max-height: 760px) {
+      html[data-skin="v2"].lit .is-owner .v2pic img { object-position: 50% 14%; }
+      html[data-skin="v2"].lit:not(.come) .is-owner .v2pic::after { background: linear-gradient(to bottom, rgba(13, 15, 19, .55) 0, rgba(13, 15, 19, 0) 14%, rgba(13, 15, 19, 0) 32%, rgba(13, 15, 19, .8) 54%, #0D0F13 80%); }
+    }
     html[data-skin="v2"].lit .is-owner .cta { background: none; }
+    /* 12/19 02:1x 켜진 장면 고침 — 메뉴 줄(lib/tabbar.js)이 주는 bottom 이 여기서는(position: relative) 단추 줄을 그만큼 밀어 올려 글을 덮었음 · 둘째 단추 테두리 규칙(theme.css 8절)이 글을 먹색으로 덮었음 */
+    html[data-skin="v2"].lit .is-owner #cta { bottom: auto; }
+    html[data-skin="v2"].lit .is-owner .cta:not(.v2close) #restBtn { color: #F6F1E7; border-color: rgba(246, 241, 231, .45); }   /* 사진 위 글 = 종이색 · 선 = 종이색 45% */
+    html[data-skin="v2"].lit .nh-tabs { background: #0D0F13; border-top-color: rgba(246, 241, 231, .16); }   /* 켜진 밤 장면과 한 결로 */
+    html[data-skin="v2"].lit .nh-tabs :is(a, button) { color: #CFC6B6; } html[data-skin="v2"].lit .nh-tabs [aria-current] { color: #F6F1E7; } html[data-skin="v2"].lit .nh-tabs [aria-current] svg { stroke: var(--lamp); }
     html[data-skin="v2"].lit .is-owner [data-demo-slot] { position: relative; z-index: 1; } html[data-skin="v2"].lit .is-owner .demo-band { color: #CFC6B6; }
     html[data-skin="v2"].lit .is-owner #lightBtn { background: var(--lamp); color: var(--ink); }
     html[data-skin="v2"].lit .is-owner :is(#restBtn, .cta .note), html[data-skin="v2"].lit .is-owner .gl-owner p, html[data-skin="v2"].lit .is-owner .gl-owner p :is(b, small) { color: #CFC6B6; }   /* 밤 위 보조 글 = 종이색 한 단계 아래 */
@@ -273,7 +289,6 @@
   html[data-skin="v2"] .is-owner .btn.lampb { background: var(--ink); color: #fff; }
   html[data-skin="v2"] .is-owner .btn.ghost { border-color: var(--line); color: var(--text); }
   html[data-skin="v2"] .is-owner .sheet .steps i { background: var(--line); } html[data-skin="v2"] .is-owner .sheet .steps i.on { background: var(--ink); }
-  html[data-skin="v2"] .is-owner .sheet :is(.chips, .opts):not(.x) { margin-left: calc(-1 * var(--sp-3)); }   /* 테두리 없는 고르는 글 — 글자를 제목 선에 맞춤 */
   /* 판 아래 단추 줄은 늘 보이게(내용만 굴러감 · 휴대폰 높이 640~700 에서 [다음]이 첫 칸 밖이던 것) · 홈 표시줄 여백은 단추 줄이 가짐 · 자판이 올라오면 판이 그 위로(--kb · --vvh = owner.js v2Keyboard) */
   html[data-skin="v2"] .is-owner .sheet:has(> .row2:last-child) { padding-bottom: 0; }
   html[data-skin="v2"] .is-owner .sheet > .row2:last-child { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)) !important; padding: var(--sp-3) var(--pad) max(var(--sp-4), env(safe-area-inset-bottom)); background: var(--hanji); border-top: var(--bw) solid var(--line); }   /* !important = 줄의 inline margin-top */
@@ -298,6 +313,37 @@
     html[data-skin="v2"] .is-owner #lamp { width: 52px; padding: var(--sp-2) 0; gap: var(--sp-1); } html[data-skin="v2"] .is-owner #lamp i { width: 30px; height: 30px; }
     html[data-skin="v2"] .is-owner #headline { margin-top: var(--sp-4) !important; } html[data-skin="v2"] .is-owner #subline { margin-top: var(--sp-3); }
     html[data-skin="v2"] .is-owner #lightBtn { min-height: var(--btn); }
+  }
+  /* 작은 휴대폰 — 둘째 줄('지금 ○○ 일대')이 큰 단추에 가리던 것(12/19 다감님 "작은 휴대폰에서 둘째 줄 가리는 것도 고쳐줘") · 켜기 전 화면만 */
+  @media (max-width: 959px) and (max-height: 650px) {   /* 갤럭시 360×640 쯤: 신호등과 틈만 조금 더 줄임 */
+    html[data-skin="v2"]:not(.lit) .is-owner #lamp { width: 44px; padding: 7px 0; } html[data-skin="v2"]:not(.lit) .is-owner #lamp i { width: 26px; height: 26px; }
+    html[data-skin="v2"]:not(.lit) .is-owner #headline { margin-top: var(--sp-3) !important; } html[data-skin="v2"]:not(.lit) .is-owner #subline { margin-top: var(--sp-2); } html[data-skin="v2"]:not(.lit) .is-owner .duo { padding-top: var(--sp-1); }
+    html[data-skin="v2"]:not(.lit) .is-owner .duo > div { min-height: 40px; } html[data-skin="v2"]:not(.lit) .is-owner .cta { padding-top: var(--sp-2); } html[data-skin="v2"]:not(.lit) .is-owner .cta.v2close #restBtn { min-height: var(--btn); }   /* 시연 표시 줄까지 메뉴 줄 위에 온전히 */
+  }
+  @media (max-width: 959px) and (max-height: 620px) {   /* 더 낮으면 신호등을 길거리 신호등처럼 눕힘 */
+    html[data-skin="v2"]:not(.lit) .is-owner #lamp { flex-direction: row; width: auto; padding: 8px 12px; gap: var(--sp-2); }
+  }
+  @media (max-width: 959px) and (max-height: 590px) {   /* 아이폰 SE · 카카오톡 안: 단추 둘도 한 줄로 */
+    html[data-skin="v2"]:not(.lit) .is-owner #cta { column-gap: var(--sp-2); }
+    html[data-skin="v2"]:not(.lit) .is-owner .cta:not(.v2close) #restBtn, html[data-skin="v2"]:not(.lit) .is-owner .cta.v2close #lightBtn { flex: 1 1 0; width: auto; min-width: 0; margin-top: 0; padding: 0 var(--sp-1); min-height: var(--btn); }
+    html[data-skin="v2"]:not(.lit) .is-owner .cta:not(.v2close) #lightBtn, html[data-skin="v2"]:not(.lit) .is-owner .cta.v2close #restBtn { flex: 1.5 1 0; width: auto; min-width: 0; margin-top: 0; padding: 0 var(--sp-1); min-height: var(--btn); }
+  }
+  /* 둘째 줄에 작은 설명이 붙은 때('지금 켜면 약 n명' 아래 한 줄)만 그 높이만큼 한 단계씩 더 줄임 — 설명이 큰 단추에 반쯤 가리던 것(12/19) */
+  @media (max-width: 959px) and (max-height: 760px) {
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #lamp { width: 52px; padding: var(--sp-2) 0; gap: var(--sp-1); } html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #lamp i { width: 30px; height: 30px; }
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #headline { margin-top: var(--sp-4) !important; }
+  }
+  @media (max-width: 959px) and (max-height: 670px) {
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #lamp { width: 44px; padding: 7px 0; } html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #lamp i { width: 26px; height: 26px; }
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #headline { margin-top: var(--sp-3) !important; } html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #subline { margin-top: var(--sp-2); } html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) .duo { padding-top: var(--sp-2); } html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) .cta { padding-top: var(--sp-2); }
+  }
+  @media (max-width: 959px) and (max-height: 650px) {
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #lamp { flex-direction: row; width: auto; padding: 8px 12px; gap: var(--sp-2); }
+  }
+  @media (max-width: 959px) and (max-height: 620px) {
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) #cta { column-gap: var(--sp-2); }
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) .cta:not(.v2close) #restBtn, html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) .cta.v2close #lightBtn { flex: 1 1 0; width: auto; min-width: 0; margin-top: 0; padding: 0 var(--sp-1); min-height: var(--btn); }
+    html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) .cta:not(.v2close) #lightBtn, html[data-skin="v2"]:not(.lit) .is-owner:has(.duo small) .cta.v2close #restBtn { flex: 1.5 1 0; width: auto; min-width: 0; margin-top: 0; padding: 0 var(--sp-1); min-height: var(--btn); }
   }
   /* 넓은 화면 = 왼쪽 절반 간판 사진(꺼짐 → 켜짐) · 오른쪽 종이 한 줄 440px */
   @media (min-width: 960px) {
@@ -366,17 +412,17 @@
       <section class="card mcard rise hidden" id="mission" role="status" aria-label="불 켜기 미션"></section>
       <section class="card money rise d1" id="money" aria-label="남는 돈">
         <div class="label" id="moneyLabel">한 시간 더 열면 남는 돈</div>
-        <div class="bignum"><b id="profitBig">-</b><small>(어림)</small></div>
+        <div class="bignum"><b id="profitBig">-</b><small>(대략)</small></div>
         <div class="mstack" id="mstack" aria-hidden="true"></div>
         <div class="rows" id="rows"></div>
         <div class="diff" id="diff"></div>
       </section>
 
       <section class="card rise d2" id="whyCard" aria-label="근거">
-        <div class="h2" style="margin-bottom:12px">이렇게 셈했어요</div>
+        <div class="h2" style="margin-bottom:12px">이렇게 계산했어요</div>
         <ul class="why" id="why"><li><span class="skel" style="grid-column:1/-1"></span></li></ul>
         <details class="formula" id="formula" style="margin-top:12px">
-          <summary>식 보기 · 숫자는 공개된 식으로</summary>
+          <summary>계산식 그대로 보기</summary>
           <div class="eq" id="eq"></div>
           <ul class="assume" id="assume"></ul>
           <p class="src" id="src"></p>
@@ -411,7 +457,7 @@
 </main>
 
 <p class="foot">출처: 서울 열린데이터광장(서울시 상권분석서비스 추정매출-상권, 점포-상권, 실시간 도시데이터, 행정동별 생활인구, 문화행사), 공공데이터포털(소상공인 상가(상권)정보), 사장님 입력<br>
-숫자는 공개된 식으로 계산하고 근거 문장은 정해 둔 문장 틀로 만들어요. 생성형 AI가 숫자를 만들지 않아요. '내 가게 매출 예측'이 아니라 '상권의 평소 밤 대비 오늘 밤' 어림이에요. Claude Code(Anthropic)로 만들었어요. 팀 불켜는골목</p>
+계산 방법은 모두 보여 드려요. 문장은 미리 정해 둔 글에 숫자를 넣어 만들어요. 생성형 AI가 숫자를 만들지 않아요. 내 가게 매출을 맞히는 게 아니라, 우리 동네의 보통 밤과 오늘 밤을 비교한 대략의 값이에요. Claude Code(Anthropic)로 만들었어요. 팀 불켜는골목</p>
 
 <div class="pop" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet-bg" id="sheetBg"></div>

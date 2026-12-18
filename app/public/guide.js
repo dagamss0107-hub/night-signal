@@ -35,16 +35,16 @@
   };
   // 새 판(html data-skin="v2" · 통과본 12/18 22:30) = 짧은 문장 · 작은 노란 제목 없음 · 모양은 theme.css 5절
   const V2 = document.documentElement.getAttribute('data-skin') === 'v2';
-  if (V2) { const t = document.createElement('script'); t.src = '/lib/tabbar.js?v=1'; document.head.append(t); }   // 아래 메뉴 줄(12/19) — 어느 화면에 나올지는 그 파일이 정함
+  if (V2) for (const f of ['/lib/tabbar.js?v=3', '/lib/sheet-drag.js?v=1']) { const t = document.createElement('script'); t.src = f; document.head.append(t); }   // 아래 메뉴 줄 · 판을 손으로 끌어 닫기(12/19) — 어느 화면에서 할지는 그 파일이 정함
   if (V2) {
     const moveDemo = () => { const b = document.getElementById('demoBand'), t = document.querySelector('[data-demo-slot]'); if (b && t && !t.contains(b)) { t.appendChild(b); b.classList.add('at-end'); } };   // 시연 표시 = 화면 맨 아래 작은 글(theme.css 머리줄 절)
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moveDemo, { once: true }); else moveDemo();
-    DO.owner.lines = ['신호등이 오늘 한 시간 더 열지 알려 줘요', '예상 금액과 까닭을 바로 아래에서 봐요', '[오늘 밤 열게요]를 눌러요. 번호를 한 번 확인하면 손님 지도에 불이 켜져요'];
+    DO.owner.lines = ['신호등이 오늘 한 시간 더 열지 알려 줘요', '얼마가 남을지, 왜 그런지 바로 아래에서 봐요', '[오늘 밤 열게요]를 눌러요. 번호를 한 번 확인하면 손님 지도에 불이 켜져요'];
     DO.alley.lines = ['우리 골목을 골라요', '같이 여는 날에 우리 가게도 참여해요', '참여한 가게가 골목에 켜져요'];
     DO.near.lines = ['아직 불 켜진 가게를 봐요', '가게를 누르면 닫는 시각과 상품권이 나와요', '[지금 갈게요]를 누르면 골목이 밝아져요'];
     DO.try.lines = ['오늘 밤만 이 가게 사장님이 돼요', '신호를 보고 열지 정해요', '열면 손님 지도에 불이 켜져요'];
   }
-  const NOTE = V2 ? '로그인도 설치도 없어요. 보라 점은 시연 표시예요.' : "로그인 · 설치 없음 · 보라 띠 = 시연 시계 · '시연' 딱지 = 시연용 자료";
+  const NOTE = V2 ? '로그인도 설치도 없어요. 보라 점이 있으면 예시예요.' : "로그인 · 설치 없음 · 보라 띠 = 시연 시계 · '시연' 딱지 = 시연용 자료";
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const read = () => { try { return String(localStorage.getItem(KEY) || ''); } catch { return 'all'; } };

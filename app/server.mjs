@@ -18,7 +18,7 @@ import { promiseView as promView, openPromises } from './lib/promises.mjs';
 import { cacheControlFor } from './lib/cache-policy.mjs';
 import { parseRange } from './lib/byte-range.mjs';
 import { testPortSmsMode } from './lib/sms.mjs';
-import { publicError, asObject, securityHeaders } from './lib/http-safe.mjs';
+import { publicError, asObject, securityHeaders, isLoopback } from './lib/http-safe.mjs';
 import { safeEvents } from './lib/text-guard.mjs';
 
 // ─── 자리 ───────────────────────────────────────────────
@@ -31,7 +31,7 @@ const BUILD_DIR = pickDir('NH_BUILD_DIR', path.join(ROOT, 'data', 'build'));
 const LIVE_DIR = pickDir('NH_LIVE_DIR', path.join(ROOT, 'data', 'live'));
 const APPDATA_DIR = pickDir('NH_APP_DIR', path.join(ROOT, 'data', 'app'));
 const PORT = Number(process.env.PORT) || 8765;
-const VERSION = '2026-12-19.a37';
+const VERSION = '2026-12-19.a39';
 fs.mkdirSync(APPDATA_DIR, { recursive: true });
 
 // ─── 키(.env) · 비밀값 가리기 ────────────────────────────
@@ -1178,6 +1178,9 @@ const server = http.createServer(async (req, res) => {
     else res.end();
   }
 });
+// 12/19 보안: 이 PC 안에서 붙은 연결만 받음 — 같은 와이파이의 다른 기기가 노트북 주소:포트로 바로 붙는 길을 닫음
+//   공개 주소는 그대로 됨(중계 = Tailscale 이 127.0.0.1 로 넘김 · 12/19 02:30 확인) · 같은 와이파이에서 열어 볼 일이 있으면 NH_LAN=1 로 켬
+if ((process.env.NH_LAN ?? ENV.NH_LAN) !== '1') server.on('connection', (s) => { if (!isLoopback(s.remoteAddress)) s.destroy(); });
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') log(`포트 ${PORT} 를 다른 프로그램이 쓰는 중 — PORT=8768 처럼 다른 번호로 띄우세요`);
   else log(`서버 오류: ${e.message}`);

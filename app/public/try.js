@@ -42,7 +42,7 @@
     signal: {
       signal: 'green', headline: '오늘은 밤 11시까지 여세요', profit: 80000, close_h: 22, date: '2026-12-18', dow: '금',
       target: { key: 'seongsu_stn', label: '성수역' }, B: { label: '골목 평균 기준' }, I: { grey: false },
-      lines: ['(예시) 평소 금요일 밤 한 시간 매출 줄', '(예시) 오늘 밤 골목 사람 줄', '(예시) 매출 × (1 − 재료비) − 연장 비용 = 남는 돈 줄'],
+      lines: ['(예시) 평소 금요일 밤 한 시간 매출 줄', '(예시) 오늘 밤 골목 사람 줄', '(예시) 매출 × (1 − 재료비) − 더 여는 데 드는 돈 = 남는 돈 줄'],
     },
   };
 
@@ -89,12 +89,12 @@
   const nearHref = () => `/near?at=venue&store=${encodeURIComponent((cur && cur.store && cur.store.id) || '')}`;
   function v2Init() {
     const b = document.querySelector('.tc-b'); const a2 = document.querySelector('.tc-a2');
-    b.insertAdjacentHTML('afterbegin', '<div class="v2pic" aria-hidden="true"><img class="off" data-src="/media/owner-off.jpg" alt=""><img class="on" data-src="/media/owner-on.jpg" alt=""></div><p class="v2cap">Meta AI로 만든 그림</p>');
+    b.insertAdjacentHTML('afterbegin', '<div class="v2pic" aria-hidden="true"><img class="off" data-src="/media/owner-off.jpg" alt=""><img class="on" data-src="/media/owner-on.jpg" alt=""></div>');
     $('hero').prepend($('leadQ')); $('leadQ').textContent = '체험할 가게를 고르고 있어요';
     $('headline').insertAdjacentHTML('afterend', '<p id="v2sub"></p>');
     $('hero').insertAdjacentHTML('beforeend', '<div class="litsay" id="litSay" role="status"></div><div class="duo" id="duo"></div>');
     a2.prepend($('done'), $('empty'), $('why'), $('shop'), $('testNote'));   // 근거 · 가게 · 안내 글은 첫 화면 아래로
-    $('why').querySelector('summary').textContent = '이렇게 셈했어요';
+    $('why').querySelector('summary').textContent = '이렇게 계산했어요';
     $('demoBand').textContent = '체험 화면, 시연 데이터';
     if (window.NHLamp) window.NHLamp.first();
     const bar = document.querySelector('header.bar'); const fit = () => document.documentElement.style.setProperty('--hdr', `${Math.round(bar.getBoundingClientRect().bottom + window.scrollY)}px`);
@@ -107,7 +107,7 @@
     const kind = B.source === 'food_total' ? '음식점' : SHOP_KO[s.ind || d.industry] || '음식점'; const lab = (d.target && d.target.label) || '이 골목';
     const grey = !d.signal || d.signal === 'grey' || d.profit == null;
     $('v2sub').innerHTML = grey ? `<span class="w">${esc(d.grey_reason || (d.lines && d.lines[2]) || '자료가 준비되면 예상 금액을 보여 드려요')}</span>`
-      : `<span class="k">한 시간 더 열면 예상</span><b>${Number(d.profit) < 0 ? MINUS : '+'}${wonKo(d.profit)}</b><span class="w">${esc(lab)} ${kind} 평균으로 어림했어요</span>`;
+      : `<span class="k">한 시간 더 열면 예상</span><b>${Number(d.profit) < 0 ? MINUS : '+'}${wonKo(d.profit)}</b><span class="w">${esc(lab)} ${kind} 평균으로 계산했어요</span>`;
     const pm = /([+−-])\s?(\d+)%/.exec(String(d.diff_line || ''));
     const people = !d.I || d.I.mode !== 'forecast' ? `평소 ${d.dow || '금'}요일 기준이에요` : pm ? `평소 ${d.dow}요일보다 ${pm[2]}% ${pm[1] === '+' ? '많아요' : '적어요'}` : `평소 ${d.dow}요일과 비슷해요`;
     const rows = [['오늘 밤 골목 사람', people]];
@@ -120,7 +120,7 @@
     const root = document.documentElement; const s = (cur && cur.store) || {};
     $('litSay').innerHTML = `<p class="t">불이 켜졌어요</p><p>${esc([s.nm, s.br].filter(Boolean).join(' '))}, ${esc(hmWords(until))}까지 켜져요. 이 골목 알림을 켠 손님이 계시면 알려 드려요.</p>`;
     const li = document.querySelectorAll('#done .feats li span');   // 되는 것 넷 — 새 판 단추 이름과 읽는 말로
-    ['한 시간 더 열면 남는지, 셈한 근거까지 보여 드려요', '[오늘 밤 열게요]를 누르면 손님 지도에 불이 켜져요', '상인회가 정한 날에 골목이 같이 열어요 <a class="more" href="/alley">골목 약속 보기 ›</a>', '저녁 6시에 오늘 밤 신호를 알림으로 받아요'].forEach((h, i) => { if (li[i]) li[i].innerHTML = h; });
+    ['한 시간 더 열면 남는지, 왜 그런지도 보여 드려요', '[오늘 밤 열게요]를 누르면 손님 지도에 불이 켜져요', '상인회가 정한 날에 골목이 같이 열어요 <a class="more" href="/alley">골목 약속 보기 ›</a>', '저녁 6시에 오늘 밤 신호를 알림으로 받아요'].forEach((h, i) => { if (li[i]) li[i].innerHTML = h; });
     root.classList.add('lit'); if (window.NHLamp) window.NHLamp.load(); if (fresh && window.NHLamp) window.NHLamp.lit();
     $('openBtn').textContent = '지도에서 내 체험 불 보기'; $('openBtn').removeAttribute('aria-disabled');
     $('ctaNote').innerHTML = `<a href="/alley">골목 약속 보기</a><a href="${esc(verifyHref())}">내 가게로 시작하기</a>`;

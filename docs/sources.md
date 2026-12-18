@@ -42,8 +42,9 @@
 | G | 달빛상품권(100억 원 · 17~24시 · 6개 동) | [내 손안에 서울 2026-10-19](https://mediahub.seoul.go.kr/archives/2019784) | 달빛상품권 안내 글 | 발행 안내 | 2026-12-16 확인 | (글로만) |
 | H | 한강 모양 | © OpenStreetMap contributors(ODbL) | 오프닝 · 무대 지도 | 2026-12-16 판 | 2026-12-16 | `app/public/stage-data/seoul-base.json` |
 | H-2 | 지도 길 · 길 이름 · 지하철 출구 · 큰 장소 이름 | © OpenStreetMap contributors(ODbL) · Overpass API · OSM 공식 API | 골목 지도 밑그림(골목 8곳 전부 · 가게 이름은 받지 않음) | 2026-12-18 판 | 2026-12-18(골목별 한 번 받아 앱에 저장) | `app/public/stage-data/streets/<골목>.json` · 받는 스크립트 `data/scripts/fetch_streets.mjs` · `data/scripts/fetch_streets_osmapi.mjs` |
-| H-3 | 첫 화면 · 손님 화면 · 사장님 화면 그림 · 영상 | Meta AI(Muse)로 만든 영상 · 그림(AI 생성 · 실제 장소 · 실제 상호 · 실제 사람 아님) — 시장 골목 그림 다섯 장(첫 화면 · 손님 화면 — 한 장씩 만듦) · 눈 골목 영상 · 사장님 간판 그림 · 팀 불켜는골목이 만듦 | 첫 화면 · 손님 화면 · 사장님 화면 | — | 2026-12-18~19 만듦(시연 · 발표 자료로만 · 화면에 'Meta AI로 만든 그림' 딱지) | `app/public/media/` · `SOURCES.md` |
-| H-4 | 글꼴 | Pretendard — SIL Open Font License 1.1(전문 `OFL-Pretendard.txt`) · 고운바탕 Bold · Bebas Neue — SIL OFL 1.1(전문 같은 폴더) | Pretendard = 모든 화면 · 장표 / 고운바탕 · Bebas Neue = 시안 화면 · 예비 장표 | — | 고운바탕 · Bebas Neue 는 쓰는 글자만 추림 | `app/public/fonts/` |
+| H-3 | 첫 화면 · 손님 화면 · 사장님 화면 그림 · 영상 | Meta AI(Muse)로 만든 영상 · 그림(AI 생성 · 실제 장소 · 실제 상호 · 실제 사람 아님) — 시장 골목 그림 다섯 장(첫 화면 · 손님 화면 — 한 장씩 만듦) · 눈 골목 영상 · 사장님 간판 그림 · 첫 화면에서 하늘로 올라가며 보이는 골목 그림도 Meta AI(Muse)로 만들었어요. 실제 장소가 아니에요(제출 영상 제목 장면의 골목도 같은 그림) · 팀 불켜는골목이 만듦 | 첫 화면 · 손님 화면 · 사장님 화면 | — | 2026-12-18~19 만듦(시연 · 발표 자료로만 · 화면에 'Meta AI로 만든 그림' 딱지) | `app/public/media/` · `SOURCES.md` |
+| H-3b | 하늘에서 본 서울의 밤(그림) | AI 그림이 아니에요. 서울 열린데이터광장의 상권 자리와 모양(OA-15560), 2025년 밤 9~12시 외식 추정매출(OA-15572)로 그린 빛이에요. 많이 판 동네일수록 환해요. 잔 불빛 하나가 가게 하나를 뜻하지는 않아요. 가장 환한 자리와 숫자는 첫 화면에서는 지금 불을 켠 가게 수예요(장표 · 영상의 가장 환한 자리는 12/18 시연 때 불을 켠 골목). 한강 © OpenStreetMap contributors(ODbL) | 첫 화면 · 오프닝 끝 화면 · 제출 영상 제목 장면 · 장표 7쪽 | 추정매출 2025 1~4분기 | 2026-12-19 그림 | `app/public/media/rise-*-sky.webp` · `docs/deck/img/5min/seoul-night.jpg` |
+| H-4 | 글꼴 | Pretendard — SIL Open Font License 1.1(전문 `OFL-Pretendard.txt`) · 고운바탕 Bold · Bebas Neue — SIL OFL 1.1(전문 같은 폴더) | Pretendard = 모든 화면 · 장표 / 고운바탕 · Bebas Neue = 시안 화면 · 예비 장표(Bebas Neue 는 제출 영상 잠금 화면의 시계 글자에도) | — | 고운바탕 · Bebas Neue 는 쓰는 글자만 추림 | `app/public/fonts/` |
 | H-5 | 디자인 시안 그림(시안 단계) | AI 그림(RealVisXL V5.0 Lightning · CreativeML Open RAIL++-M) · Meta AI 그림 · Unsplash 사진 1장(Hoyoun Lee) | `/look/lamp` 시안 화면 | — | 2026-12-18 | `app/public/look/lamp/SOURCES.md` |
 | I | 서울시 행정구역 시군구 정보(OA-11677 · 서울 열린데이터광장 · 공개 저장소 southkorea/seoul-maps 의 줄인 판) | 구 경계 · 서울 둘레 | 오프닝 · 무대 지도 | 2015 | 2026-12-16 | 같은 파일 |
 
@@ -53,15 +54,17 @@
 
 출처 · 수집 기간: 서울 열린데이터광장 7종 + 부속 3종(추정매출-상권 2023 1분기~2025 4분기 · 점포-상권 2025 · 영역-상권 · 실시간 도시데이터 2026-12-14부터 30분마다 · 생활인구 2026-09~11 · 문화행사 12/18~31 · 지하철 시간표 12/15 + 서울사랑상품권 가맹점 8/10 명단 · 착한가격업소 12/15 · 지하철 승하차 2026-11) · 공공데이터포털(상가(상권)정보 2026-09 기준 · 온누리상품권 가맹점 10/31 명단) · KOPIS 공연 12/18~31 · 네이버 검색광고 API 검색량(최근 한 달) · 농식품부 · 한국농촌경제연구원 외식업체 경영실태조사(재료비 기본값 40.7% · 2024년 실적) · 카카오맵(장소 번호 1,364곳 · 12/18) · 지도 길 © OpenStreetMap contributors(12/18 · 골목 8곳) · 영업시간 = 지도 · 플랫폼에 사장님이 설정해 둔 공개 영업시간을 가져와 등록 · 받은 기간 2026-12-15 ~ 12-16
 
-- 5분 장표(12/18)는 장표 4 표 + 장표 7 맨 아래 한 줄로 이 내용을 보여 줘요
+- 5분 장표는 부록 3 표 + 장표 7 오른쪽 아래 한 줄로 이 내용을 보여 줘요
 
 ## 3-1. 제출 영상에 쓴 소리 · 그림
 
-- 목소리(두 판 같음): AI 합성 음성 · 읽기 VoxCPM2(github.com/OpenBMB/VoxCPM) · 음색 = Qwen3-TTS(github.com/QwenLM/Qwen3-TTS)로 새로 만든 목소리 · 둘 다 Apache-2.0 · 실제 사람 목소리를 본뜨지 않음
-- 새 영상(demo-v4 · 예비 demo-v3) 음악: 'One Lamp at a Time' · 작곡 = Claude Code(Anthropic)가 음을 직접 적음 · 피아노 소리 = VCSL Steinway B(Versilian Studios · github.com/sgossner/VCSL · CC0 1.0) · 연주 · 믹스 도구 music-skill(github.com/owoevan-dev/music-skill · MIT)
+- 제출할 영상 = `demo-v6c.mp4`(1분 56초 · 2026-12-19 03:16) · 그림이 같고 목소리 말투만 다른 판 = `demo-v6c-emo.mp4` · 예비 = `demo-v6.mp4` · `demo-v5.mp4` · 아래는 이 판들에 같이 맞는 말이고, 다른 것은 그 줄에 적음
+- 목소리(모든 판 같은 도구): AI 합성 음성 · 읽기 VoxCPM2(github.com/OpenBMB/VoxCPM) · 음색 = Qwen3-TTS(github.com/QwenLM/Qwen3-TTS)로 새로 만든 목소리 · 둘 다 Apache-2.0 · 실제 사람 목소리를 본뜨지 않음
+- 새 영상(demo-v6c · 예비 demo-v6 · demo-v5) 음악: 'One Lamp at a Time' · 작곡 = Claude Code(Anthropic)가 음을 직접 적음 · 피아노 소리 = VCSL Steinway B(Versilian Studios · github.com/sgossner/VCSL · CC0 1.0) · 연주 · 믹스 도구 music-skill(github.com/owoevan-dev/music-skill · MIT)
 - 12/18 21:15 판(demo-final-aegyo-8-5-6) 음악: 'Neon Cloverleaf' · music-skill · CC0 · AI 작곡
-- 효과음: 알림 · 누름 · 됨 소리 = SFX Kit(github.com/wyzowl/sfx-kit · CC0) · 불 켜지는 소리 `lamp-on.mp3`(새 영상 · 사장님 화면) = 스위치 소리는 Claude Code(Anthropic)로 직접 만듦 · 피아노는 VCSL Steinway B 녹음(CC0 1.0) · 새 영상의 골목 소리 = Meta AI(Muse)로 만든 골목 영상에 든 소리(예비 demo-v3 은 불 켜지는 소리도 이 영상의 소리)
-- 그림 · 장면: 실제 앱 화면 녹화 + Meta AI(Muse)로 만든 그림(AI 생성 · 실제 장소 · 실제 상호 · 실제 사람 아님) — 시장 골목 다섯 단계(4단계는 옷 무늬를 지운 판) · 국밥집 간판 꺼진 판 · 켜진 판 · 잠금화면 바탕
+- 효과음: 알림 · 누름 · 됨 소리 = SFX Kit(github.com/wyzowl/sfx-kit · CC0) · 불 켜지는 소리 `lamp-on.mp3`(새 영상 · 사장님 화면) = 스위치 소리는 Claude Code(Anthropic)로 직접 만듦 · 피아노는 VCSL Steinway B 녹음(CC0 1.0) · 새 영상의 골목 소리 = Meta AI(Muse)로 만든 골목 영상에 든 소리
+- 그림 · 장면: 실제 앱 화면 녹화 + Meta AI(Muse)로 만든 그림(AI 생성 · 실제 장소 · 실제 상호 · 실제 사람 아님) — 시장 골목 다섯 장(4단계는 옷 무늬를 지운 판) · 시장 등불 · 국밥집 간판(낮 · 해 질 녘 · 밤은 그림 한 장의 색과 빛만 저희가 바꾼 것) · 하늘에서 본 골목
+- AI 그림이 아닌 것: 하늘에서 본 서울의 밤 = 공개 데이터로 그린 빛(위 H-3b) · 올라가는 장면의 안개와 휴대폰 잠금 화면 바탕 = 코드로 만듦(예비 demo-v5 만: 잠금 화면 바탕 = Meta AI 그림 · 선으로 그린 서울 지도 = 위 H · I)
 
 ## 3-2. 그 밖에 쓴 서비스
 

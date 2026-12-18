@@ -86,7 +86,7 @@
     const say = (id, tx) => { $(id).textContent = tx; };
     const zone = area && ON_AREA[area] ? ' 이 골목에 온누리 구역이 있어요. 우리 가게가 구역 안인지는 구청이나 상인회에 확인해 주세요.' : '';
     if (!store) {
-      const why = P && P.shop ? '이름을 직접 적은 가게라 명단과 견주지 못했어요.' : '내 가게를 등록하면 가맹점 명단에 있는지 바로 알려 드려요.';
+      const why = P && P.shop ? '이름을 직접 적은 가게라 명단에서 찾아보지 못했어요.' : '내 가게를 등록하면 가맹점 명단에 있는지 바로 알려 드려요.';
       say('gOn', `${why} 대상이면 신청할 수 있어요.${zone}`); say('gDal', `${why} 대상이면 신청할 수 있어요.`); return;
     }
     let r = null; try { r = await NH.get('/api/owner/onnuri-check?store=' + encodeURIComponent(store)); } catch { r = null; }

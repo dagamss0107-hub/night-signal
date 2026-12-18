@@ -59,7 +59,7 @@ function drawGifts() {
   const onWho = [on.market, on.matched_name].filter(Boolean).join(' · ');
   giftRes($('onnuriRes'), S.onnuri_claim, isMatch('onnuri'),
     `공식 명단과 이름 · 주소가 맞아요(${[onWho, md(on.list_date) || '10/31판'].filter(Boolean).join(' · ')})`,
-    hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : hand ? '이름을 직접 적은 가게라 명단과 견주지 못했어요' : '등록한 가게가 없어 명단과 견주지 못했어요 · 사장님 표시로 보여요');
+    hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : hand ? '이름을 직접 적은 가게라 명단에서 찾아보지 못했어요' : '등록한 가게가 없어 명단에서 찾아보지 못했어요 · 사장님 표시로 보여요');
   const tg = $('dalbitTg');
   if (!dalbitArea) {
     tg.setAttribute('aria-disabled', 'true'); $('dalbit').disabled = true; $('dalbit').checked = false;
@@ -68,7 +68,7 @@ function drawGifts() {
   } else {
     giftRes($('dalbitRes'), S.dalbit_claim, isMatch('dalbit'),
       `서울사랑상품권 가맹점 명단과 이름 · 주소가 맞아요(${md(check && check.dalbit && check.dalbit.list_date) || '8/10판'}) · 17~24시에만 초승달`,
-      hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : hand ? '이름을 직접 적은 가게라 명단과 견주지 못했어요' : '등록한 가게가 없어 명단과 견주지 못했어요 · 사장님 표시로 보여요');
+      hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : hand ? '이름을 직접 적은 가게라 명단에서 찾아보지 못했어요' : '등록한 가게가 없어 명단에서 찾아보지 못했어요 · 사장님 표시로 보여요');
   }
 }
 function drawPreview() {

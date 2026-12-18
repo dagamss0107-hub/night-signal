@@ -212,16 +212,16 @@ test('글 틀(조종석 확정) — 색 넷 · 이름 거름 · 예시 · 0곳 �
   assert.deepEqual(green.split('\n'), [
     '[밤장사 신호등] 오늘 밤 신호 · 초록',
     "'시연 식당' 사장님, 오늘은 밤 11시까지 여세요.",
-    '한 시간 더 열면 약 +11.8만 원 남아요(어림 · 사당1동 먹자골목 한식 기준)',
+    '한 시간 더 열면 약 +11.8만 원 남아요(대략 · 사당1동 먹자골목 한식 기준)',
     `근거 보기 ${URL0}/owner`,
     '※ 해커톤 시연 문자예요.',
   ]);
   const yellow = signalSmsText({ ...base, shop: '', sig: { signal: 'yellow', headline: '평소대로 밤 10시에 닫으세요', profit: 8000 } });
   assert.equal(yellow.split('\n')[0], '[밤장사 신호등] 오늘 밤 신호 · 노랑');
   assert.equal(yellow.split('\n')[1], '사장님, 평소대로 밤 10시에 닫으세요.');
-  assert.equal(yellow.split('\n')[2], '한 시간 더 열어도 남는 돈 +0.8만 원 안팎이에요(어림 · 사당1동 먹자골목 한식 기준)');
+  assert.equal(yellow.split('\n')[2], '한 시간 더 열어도 남는 돈 +0.8만 원 안팎이에요(대략 · 사당1동 먹자골목 한식 기준)');
   const red = signalSmsText({ ...base, example: true, shop: 'A', sig: { signal: 'red', headline: '오늘은 연장하지 마세요', profit: -8000 } });
-  assert.equal(red.split('\n')[2], '한 시간 더 열면 약 0.8만 원 모자라요(어림 · 사당1동 한식 예시)');
+  assert.equal(red.split('\n')[2], '한 시간 더 열면 약 0.8만 원 모자라요(대략 · 사당1동 한식 예시)');
   const grey = signalSmsText({ ...base, shop: 'A', sig: { signal: 'grey', headline: '이 골목 · 업종 밤 매출 자료가 없어 계산 못 해요', profit: null } });
   assert.equal(grey.split('\n').length, 4);
   assert.equal(grey.split('\n')[0], '[밤장사 신호등] 오늘 밤 신호 · 회색');

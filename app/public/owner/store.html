@@ -59,7 +59,6 @@
   html[data-skin="v2"] .is-owner .card .h2 { margin: 0 0 var(--sp-4) !important; font-size: var(--fs-h3); }   /* !important = 줄의 inline margin-bottom */
   html[data-skin="v2"] .is-owner :is(.doc-grid, .stack-y, .stick-col) { gap: 0; }
   html[data-skin="v2"] .is-owner .btn.lampb { background: var(--ink); color: #fff; }
-  html[data-skin="v2"] .is-owner .chips { margin-left: calc(-1 * var(--sp-3)); }   /* 테두리 없는 고르는 글 — 글자를 제목 선에 맞춤 */
   html[data-skin="v2"] .is-owner .result { padding: 0 0 var(--sp-4); border: 0; background: none; }
   html[data-skin="v2"] .is-owner .result.ok::before { color: var(--text); }
   html[data-skin="v2"] .is-owner .foot a { display: inline !important; padding: var(--sp-4) 0; }   /* !important = 줄의 inline style(inline-flex) · 누르는 곳 44px 그대로 */
@@ -143,7 +142,7 @@
           <div class="field">
             <div class="lab">평소 닫는 시각</div>
             <div class="chips" id="cClose" role="group" aria-label="평소 닫는 시각"></div>
-            <div class="hint">오늘 밤 신호는 이 시각에서 한 시간 더 여는 것을 셈해요</div>
+            <div class="hint">오늘 밤 신호는 이 시각에서 한 시간 더 여는 것을 계산해요</div>
           </div>
         </div>
       </section>

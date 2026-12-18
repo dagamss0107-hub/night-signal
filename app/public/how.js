@@ -26,7 +26,7 @@ async function drawFormula() {
   const f = (d && d.formula) || [];
   const rule = f.filter((x) => !/^이번 계산/.test(x));
   const ex = f.filter((x) => /^이번 계산/.test(x)).map((x) => x.replace(/^이번 계산:\s*/, ''));
-  if (!rule.length) { $('eq').innerHTML = '<li><span>식을 불러오지 못했어요 · 잠시 뒤 새로고침해 주세요</span></li>'; $('exBox').classList.add('hidden'); return; }
+  if (!rule.length) { $('eq').innerHTML = '<li><span>계산식을 불러오지 못했어요 · 잠시 뒤 새로고침해 주세요</span></li>'; $('exBox').classList.add('hidden'); return; }
   $('eq').innerHTML = rule.map((x) => `<li>${eqLine(x)}</li>`).join('');
   if (!ex.length) { $('exBox').classList.add('hidden'); return; }
   $('ex').innerHTML = ex.map((x) => `<li>${esc(x)}</li>`).join('');
@@ -34,7 +34,8 @@ async function drawFormula() {
 }
 
 function drawLegend(lg) {
-  renderLegend($('legendBox'), rulesOf(lg) || DEFAULT_RULES, {});
+  if (V2) import('/lib/light-kinds.js').then((m) => m.renderKinds($('legendBox')));   // 새 판 손님 지도가 그리는 불 그대로
+  else renderLegend($('legendBox'), rulesOf(lg) || DEFAULT_RULES, {});
   const on = lg && lg.onnuri, dal = lg && lg.dalbit;
   if (on) {
     if (on.list_date) $('onDate').textContent = on.list_date;
@@ -59,7 +60,7 @@ function drawHelp(h) {
     const on = a.help && !off.has(key);
     const abc = ['A', 'B', 'C'].filter((k) => a[k]).join(' · ') || '해당 없음';
     return `<div class="al${on ? ' on' : ''}"><b>${esc(a.label)}</b>${on ? '<span class="pill help-t">응원 골목</span>' : off.has(key) && a.help ? '<span class="pill grey-t">상인회가 끔</span>' : ''}
-      <small>${esc(a.se || '')} · 밤 9~12시 매출 2023 → 2025 ${a.night_change_pct > 0 ? '+' : '−'}${Math.abs(a.night_change_pct)}% · 점포당 하루 밤 ${Math.round(a.night_per_store_day_won).toLocaleString('ko-KR')}원 · 맞은 조건 ${abc}</small></div>`;
+      <small>${esc(a.se || '')} · 밤 9~12시 매출 2023 → 2025 ${a.night_change_pct > 0 ? '+' : '−'}${Math.abs(a.night_change_pct)}% · 가게 한 곳이 하룻밤에 ${Math.round(a.night_per_store_day_won).toLocaleString('ko-KR')}원 · 맞은 조건 ${abc}</small></div>`;
   }).join('');
   $('helpSrc').textContent = m.source || '';
 }

@@ -132,11 +132,18 @@ html[data-skin="v2"] .tc-b .cta :is(.in, .pair) { display: contents; }
 html[data-skin="v2"] #openBtn { order: 0; flex: 0 0 100%; min-height: 60px; background: var(--ink); color: #fff; border: 0; }
 html[data-skin="v2"]:not(.lit) body:is(.wait, .stop) #openBtn { background: none; color: var(--text); border: var(--bw) solid var(--text); }   /* 문장이 "닫으세요"면 여는 단추는 테두리만 */
 html[data-skin="v2"] .swap-link { order: 1; min-height: var(--tap); padding: 0 var(--sp-2); font-size: var(--fs-body); font-weight: 600; color: var(--sub); text-decoration: none; }
+/* 글만 있던 단추 셋(다른 가게로 해 보기 · 골목 약속 보기 · 내 가게로 시작하기)에 사장님 화면과 같은 가는 테두리(12/19 · 설명과 구분) */
+html[data-skin="v2"] .tc-b .cta .swap-link:not(.hidden) { flex: 0 0 100%; margin-top: var(--sp-2); border: var(--bw) solid var(--line); border-radius: 12px; color: var(--text); }
+html[data-skin="v2"] .tc-b .cta .note:has(a) { flex: 0 0 100%; flex-wrap: nowrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+html[data-skin="v2"] .tc-b .cta .note:has(a) a { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 var(--sp-1); border: var(--bw) solid var(--line); border-radius: 12px; color: var(--text); white-space: nowrap; }
+@media (max-width: 959px) { html[data-skin="v2"].lit .tc-b .cta .note:has(a) a { border-color: rgba(246, 241, 231, .45); color: #F6F1E7; } }
 html[data-skin="v2"] .swap-link.hidden { display: none; }
 html[data-skin="v2"] .tc-b .cta .note { order: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-6); min-height: var(--tap); margin: 0; font-size: var(--fs-cap); text-align: center; }
 html[data-skin="v2"] .tc-b .cta .note:empty { display: none; }
 html[data-skin="v2"] .tc-b .cta .note a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-body); font-weight: 600; color: inherit; text-decoration: none; }
 html[data-skin="v2"] [data-demo-slot] { padding: 0 0 var(--sp-3); }
+/* 아주 낮은 휴대폰(아이폰 SE · 카카오톡 안) — 둘째 줄이 큰 단추에 가리지 않게 신호등을 길거리 신호등처럼 눕힘(사장님 화면과 같은 꼴 · 12/19) */
+@media (max-width: 959px) and (max-height: 620px) { html[data-skin="v2"]:not(.lit) #lamp { flex-direction: row; width: auto; padding: 8px 12px; gap: var(--sp-2); } html[data-skin="v2"]:not(.lit) #lamp i { width: 26px; height: 26px; } }
 /* ── 켠 뒤: 간판이 탁 켜짐 ── */
 html[data-skin="v2"] :is(.v2pic, .v2cap, .litsay) { display: none; }
 html[data-skin="v2"] .v2pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
@@ -238,13 +245,13 @@ html[data-skin="v2"] :is(.swap-link, summary, .note a):active { opacity: .6; }
   <section class="hero" id="hero" aria-label="오늘 밤 신호">
     <div class="lamp" id="lamp" role="img" aria-label="오늘 밤 신호"><i class="r"></i><i class="y"></i><i class="g"></i></div>
     <h1 class="headline" id="headline"><span class="skel" style="width:72%;margin:0 auto;height:34px"></span></h1>
-    <div class="bignum hidden" id="bignum"><b id="profit"></b><small>(어림)</small></div>
+    <div class="bignum hidden" id="bignum"><b id="profit"></b><small>(대략)</small></div>
     <p class="greyline hidden" id="greyline"></p>
     <div class="tags" id="tags"></div>
     <details class="why3 hidden" id="why">
-      <summary>근거 세 줄 보기</summary>
+      <summary>왜 그런지 세 줄로 보기</summary>
       <ol id="lines"></ol>
-      <p>숫자는 공개된 식으로 계산하고 문장은 정해 둔 틀로 만들어요 · '내 가게 매출 예측'이 아니라 '상권의 평소 밤 대비 오늘 밤' 어림이에요</p>
+      <p>계산 방법은 모두 보여 드려요. 내 가게 매출을 맞히는 게 아니라, 우리 동네의 보통 밤과 오늘 밤을 비교한 대략의 값이에요</p>
     </details>
   </section>
 

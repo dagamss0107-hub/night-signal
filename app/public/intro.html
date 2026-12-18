@@ -223,7 +223,7 @@ html[data-skin="v2"] .role.pressed { background: none; } html[data-skin="v2"] .r
 html[data-skin="v2"] .role.mini { order: -1; flex: 1 0 100%; justify-content: center; min-height: calc(56px * var(--s)); border-radius: calc(16px * var(--s)); background: var(--lamp); }
 html[data-skin="v2"] .role.mini b, html[data-skin="v2"] .role.mini.pressed b { font-size: max(18px, calc(18px * var(--s))); font-weight: 800; letter-spacing: -.02em; color: #1C1300; }
 html[data-skin="v2"] .final .guide-note.v2n { display: none; margin-top: 0; max-width: none; color: rgba(255, 255, 255, .62); }
-html[data-skin="v2"] .final.roles-on .guide-note.v2n { display: block; }
+html[data-skin="v2"] .final.roles-on .guide-note.v2n { display: block; margin-top: calc(10px * var(--s)); }
 html[data-skin="v2"] .again { margin-top: 0; align-self: center; font-size: max(14px, calc(14px * var(--s))); text-decoration: none; }
 html[data-skin="v2"] .dock { background: #070A0E; border-top: 0; }
 html[data-skin="v2"] .dock p { text-shadow: none; font-weight: 600; color: rgba(255, 255, 255, .8); }
@@ -242,18 +242,14 @@ html[data-skin="v2"] .bubble, html[data-skin="v2"] .bubble::after { border: 0; b
 html[data-skin="v2"] .mark { padding: 0; border: 0; background: none; box-shadow: none; color: var(--lamp); font-weight: 800; }
 html:not([data-skin="v2"]) .v2n { display: none !important; }   /* 옛 판에서는 새 글이 안 보임 */
 @media (min-width: 900px) { html[data-skin="v2"] .final { justify-content: center; padding: 0 0 0 64px; background: linear-gradient(to right, #070A0E 0, rgba(7, 10, 14, .9) 40%, rgba(7, 10, 14, .3) 100%); } html[data-skin="v2"] .final > * { width: calc(360px * var(--s)) !important; } html[data-skin="v2"] .final h2 { width: auto !important; } html[data-skin="v2"] .again { align-self: flex-start; text-align: center; } }   /* 넓은 화면 = 글은 왼쪽 선 하나 */
-/* 끝 화면 바탕 = 하늘에서 본 골목 사진(첫 화면과 같은 그림 · 꺼진 판 → 아래에서 위로 켜짐 · 숫자는 실제 값) — 아래 스크립트의 SKY 가 있을 때만 */
+/* 끝 화면 바탕 = 하늘에서 본 서울의 밤 + 지금 불 켠 가게 수(첫 화면 세 단의 맨 위 그림과 같은 것 · /lib/rise.js) — 아래 스크립트의 SKY 가 있을 때만 */
+/* 세 갈래 = 테두리 있는 단추 셋(첫 화면과 같은 결 · 설명 글과 구분) */
+html[data-skin="v2"] .final .roles { gap: calc(10px * var(--s)) calc(8px * var(--s)); }
+html[data-skin="v2"] .final .role:not(.mini, .stage-only) { flex: 1 1 0; justify-content: center; min-width: 0; min-height: calc(46px * var(--s)); padding: 0 2px; border: 1px solid rgba(255, 255, 255, .3); border-radius: calc(12px * var(--s)); }
 html[data-skin="v2"] .final.skyon { background: #070A0E; }
-html[data-skin="v2"] .final > .skyf { position: absolute; inset: 0; z-index: -1; width: 100% !important; overflow: hidden; background: #070A0E; }
-html[data-skin="v2"] .skyf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; display: block; }
-html[data-skin="v2"] .skyf img.on { -webkit-mask: linear-gradient(to top, #000 0, #000 50%, transparent 72%) 0 0 / 100% 340% no-repeat; mask: linear-gradient(to top, #000 0, #000 50%, transparent 72%) 0 0 / 100% 340% no-repeat; }
-html[data-skin="v2"] .final.on .skyf img.on { -webkit-mask-position: 0 100%; mask-position: 0 100%; transition: -webkit-mask-position 2.4s cubic-bezier(.45, 0, .35, 1) .3s, mask-position 2.4s cubic-bezier(.45, 0, .35, 1) .3s; }
-html[data-skin="v2"] .skyf .sh { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(7, 10, 14, .55) 0, rgba(7, 10, 14, 0) 90px, rgba(7, 10, 14, 0) 34%, rgba(7, 10, 14, .82) 62%, #070A0E 80%); }
-html[data-skin="v2"] .skyf .n { position: absolute; left: calc(24px * var(--s)); top: calc(76px * var(--s)); font-size: calc(100px * var(--s)); font-weight: 900; letter-spacing: -.06em; line-height: 1; color: var(--lamp); opacity: 0; transition: opacity .6s 1.7s; }
-html[data-skin="v2"] .final.on .skyf .n { opacity: 1; } html[data-skin="v2"] .skyf .n span { font-size: .5em; } html[data-skin="v2"] .skyf .n small { display: block; margin-top: calc(8px * var(--s)); font-size: calc(18px * var(--s)); font-weight: 700; letter-spacing: -.03em; color: #fff; }
-@media (min-width: 900px) { html[data-skin="v2"] .skyf img { object-position: 50% 50%; } html[data-skin="v2"] .skyf .sh { background: linear-gradient(to right, rgba(7, 10, 14, .94) 0, rgba(7, 10, 14, .74) 26%, rgba(7, 10, 14, 0) 50%); } html[data-skin="v2"] .skyf .n { left: auto; right: 64px; top: 96px; font-size: clamp(96px, 9.9vw, 190px); text-align: right; } }
-@media (max-height: 560px) { html[data-skin="v2"] .skyf .n { display: none; } }   /* 눕힌 휴대폰은 자리가 없음 */
-@media (prefers-reduced-motion: reduce) { html[data-skin="v2"] .final.on .skyf :is(img.on, .n) { transition: none; } }
+html[data-skin="v2"] .final > .skyf { position: absolute; inset: 0; z-index: -1; width: 100% !important; }
+html[data-skin="v2"] .final .srcn { display: none; margin-top: calc(4px * var(--s)); text-align: center; font-size: max(14px, calc(14px * var(--s))); color: rgba(255, 255, 255, .55); }
+html[data-skin="v2"] .final.skyon.roles-on .srcn { display: block; }
 </style>
 </head>
 <body>
@@ -303,7 +299,7 @@ html[data-skin="v2"] .final.on .skyf .n { opacity: 1; } html[data-skin="v2"] .sk
     <span class="lights" aria-hidden="true"><i id="lr"></i><i id="ly"></i><i id="lg"></i></span>
     <b>오늘은 밤 11시까지 여세요</b>
   </div>
-  <div class="ph-num"><span class="v">+8만 원</span><span class="u">(어림)</span><span class="ex">예시</span></div>
+  <div class="ph-num"><span class="v">+8만 원</span><span class="u">(대략)</span><span class="ex">예시</span></div>
 </div>
 
 <!-- 5) 번짐 · 상상 장면 -->
@@ -349,23 +345,31 @@ html[data-skin="v2"] .final.on .skyf .n { opacity: 1; } html[data-skin="v2"] .sk
     <a class="role stage-only" href="/stage"><i class="ri"></i><span><b>무대 화면</b><span>발표용 서울 밤 지도</span></span><em class="go">›</em></a>
   </nav>
   <p class="guide-note">로그인 · 설치 없음 · 보라 띠 = 시연 시계 · '시연' 딱지 = 시연용 자료</p>
-  <p class="guide-note v2n">로그인도 설치도 없어요. 보라 점은 시연 표시예요.</p>
+  <p class="guide-note v2n">로그인도 설치도 없어요. 보라 점이 있으면 예시예요.</p>
   <button class="again" id="again" type="button">이야기 다시 보기</button>
+  <p class="srcn">서울 열린데이터광장 © OpenStreetMap</p>
 </div>
 
 <noscript><p class="err">이 화면은 자바스크립트가 필요해요 · <a href="/" style="color:#ffd58a">처음으로</a></p></noscript>
 <script>
-// 끝 화면 바탕: '' = 서울 지도(지금까지) · 'sky4' = 하늘에서 본 골목 사진 — 기본으로 켜려면 맨 끝 '' 를 'sky4' 로(첫 화면 index-v2.html 의 SKY 와 같은 낱말)
+// 끝 화면 바탕: 'rise' = 하늘에서 본 서울의 밤 + 숫자(첫 화면과 같은 그림 · 12/19 다감님 "세 단 장면 기본으로 켜줘") · 옛 서울 지도는 ?look=map
 (function () {
-  var SKY = (location.search.match(/[?&]look=(sky\d)\b/) || [])[1] || ''; if (!SKY) return;
-  var fin = document.getElementById('final'), box = document.createElement('div'); box.className = 'skyf'; box.setAttribute('aria-hidden', 'true');
-  var pic = function (k) { return '<picture><source media="(min-width: 900px)" srcset="/media/' + SKY + '-w-' + k + '.webp"><img class="' + k + '" alt="" src="/media/' + SKY + '-m-' + k + '.webp"></picture>'; };
-  box.innerHTML = pic('off') + pic('on') + '<div class="sh"></div>';
-  Promise.all([].map.call(box.querySelectorAll('img'), function (im) { return im.decode(); })).then(function () { fin.classList.add('skyon'); fin.prepend(box); }).catch(function () { /* 못 받으면 서울 지도 그대로 */ });
-  fetch('/api/lights').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    var n = ((d && d.areas) || []).reduce(function (a, x) { return a + (Number(x.lights) || 0); }, 0); if (!n) return;
-    var el = document.createElement('p'); el.className = 'n'; el.innerHTML = '<b></b><span>곳</span><small>지금 불이 켜져 있어요</small>'; el.firstChild.textContent = n; box.append(el);
-  }).catch(function () { /* 숫자만 안 보임 */ });
+  var SKY = (location.search.match(/[?&]look=(rise|map)\b/) || [])[1] || 'rise'; if (SKY === 'map') return;
+  var fin = document.getElementById('final'), h2 = fin.querySelector('h2'), r = null;
+  var top = function () { return h2.getBoundingClientRect().top - fin.getBoundingClientRect().top; };
+  function go() {
+    var s = document.createElement('script'); s.src = '/lib/rise.js?v=2';
+    s.onload = function () {
+      var box = document.createElement('div'); box.className = 'skyf'; box.setAttribute('aria-hidden', 'true'); fin.prepend(box); r = window.NHRise(box, { top: top });
+      r.load().then(function (ok) {
+        if (!ok) { box.remove(); return; }   // 못 받으면 서울 지도 그대로
+        var put = function () { box.style.setProperty('--txt', Math.round(fin.clientHeight - top()) + 'px'); r.still(); };
+        fin.classList.add('skyon'); put(); new MutationObserver(put).observe(fin, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', put);
+      });
+    };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 })();
 </script>
 <script type="module" src="intro.js"></script>

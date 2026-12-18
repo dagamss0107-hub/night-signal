@@ -44,3 +44,9 @@ test('응답 머리줄 — 늘 셋 · 틀 막기는 공개 주소에서만(같�
   assert.equal(securityHeaders(undefined)['X-Frame-Options'], 'SAMEORIGIN');
   assert.equal(securityHeaders('localhost.evil.example')['X-Frame-Options'], 'SAMEORIGIN');
 });
+
+test('이 PC 안 연결만 — 127.x · ::1 은 받고 와이파이 · 테일넷 · 빈 값은 안 받음(12/19)', async () => {
+  const { isLoopback } = await import('./http-safe.mjs');
+  for (const a of ['127.0.0.1', '127.0.1.5', '::1', '::ffff:127.0.0.1']) assert.equal(isLoopback(a), true, a);
+  for (const a of ['192.168.0.23', '::ffff:192.168.0.23', '10.0.0.7', '100.64.0.1', 'fe80::1', '127.0.0.1.evil', '', null, undefined]) assert.equal(isLoopback(a), false, String(a));
+});

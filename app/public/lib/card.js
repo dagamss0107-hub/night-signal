@@ -1,7 +1,7 @@
 // 밤장사 신호등 · 불빛 카드(손님 반쪽 시트 안) — 의존성 = ./light.js · ./svgmap.js(거리 셈)
 // renderLightCard(el, {store, light, band, nowDate, ...}) → 카드 그림(0.3초 안 · 390×844 에서 스크롤 없이)
 // 줄 순서(불 켠 가게): 상호 · 칩(술집 · 온누리 · 달빛 · 응원 골목 · 시연/체험 · 손님 제보) · 거리
-//   / 큰 글 '지금부터 밤 11시까지 · 1시간 30분 남았어요' + 누른 시각 · 라스트오더(식)
+//   / 큰 글 '지금부터 밤 11시까지 · 1시간 30분 남았어요' + 누른 시각 · 마지막 주문(식)
 //   / 대표 메뉴(사장님 값 → 없으면 지도 · 플랫폼 공개 정보 앞 2~3개 · 둘 다 없으면 줄 숨김) / 막차 줄 / 상품권 줄 / 술집 주의
 //   / [길 안내 시작](opts.onWalk 를 준 화면만 · 걷기 안내 lib/walk.js) / [카카오맵에서 보기] [지금 열려 있어요 확인] / 작은 링크 가 보니 닫혀 있었어요 · 정보가 달라요 · 출처
 // 불 안 켠 가게: '아직 사장님이 불을 안 켰어요' + 사장님이 지도 · 플랫폼에 설정해 둔 공개 영업시간(있으면) + [불 켜졌어요 제보](휴대폰이 300m 안인지 화면이 셈 · 위치는 안 보냄)
@@ -141,7 +141,7 @@ export function bandFor(table, store, nowDate) {
 }
 function dayTypeOf(d) { const k = kst(d || new Date()); return k.dow === 6 ? 'sat' : k.dow === 0 ? 'holiday' : 'weekday'; }
 
-/** 라스트오더 = min(마감 − 30분, 막차 − 30분) · 5분 단위 내림 → 'H:MM' | null */
+/** 마지막 주문 = min(마감 − 30분, 막차 − 30분) · 5분 단위 내림 → 'H:MM' | null */
 export function lastOrder(until, trainT) {
   const u = dayMin(until);
   if (u == null) return null;
@@ -214,7 +214,7 @@ function tidyV2(el, hasLo) {
   const doc = el.ownerDocument; const src = [];
   for (const t of el.querySelectorAll('.src-tag')) {
     const x = t.textContent.trim().replace(/ · /g, ' ');
-    if (/^어림/.test(x)) src.push('라스트오더는 마감과 막차의 30분 전 가운데 이른 쪽으로 어림했어요');
+    if (/^대략/.test(x)) src.push('마지막 주문은 마감과 막차의 30분 전 가운데 이른 쪽으로 계산했어요');
     else if (x !== '사장님' && !src.includes(x)) src.push(x);
     if (x === '사장님') t.replaceWith('(사장님이 적은 메뉴)'); else t.remove();
   }
@@ -232,7 +232,7 @@ function tidyV2(el, hasLo) {
     links.append(t);
   }
   if (links.children.length) el.append(links, more);
-  if (src.length) { const p = doc.createElement('p'); p.className = 'lc-src'; const lo = src.filter((x) => /^라스트오더/.test(x)), r = src.filter((x) => !/^라스트오더/.test(x)); p.textContent = [r.length ? `자료는 ${r.join(', ')}이에요` : '', lo[0] || ''].filter(Boolean).join('. ') + '.'; el.append(p); }
+  if (src.length) { const p = doc.createElement('p'); p.className = 'lc-src'; const lo = src.filter((x) => /^마지막 주문/.test(x)), r = src.filter((x) => !/^마지막 주문/.test(x)); p.textContent = [r.length ? `자료는 ${r.join(', ')}이에요` : '', lo[0] || ''].filter(Boolean).join('. ') + '.'; el.append(p); }
 }
 
 /**
@@ -316,7 +316,7 @@ export function renderLightCard(el, opts = {}) {
     else if (left <= 30) big = `<div class="time soon">곧 닫혀요 · ${esc(timeWords(light.until))}까지 ${durWords(left)} 남았어요`;
     else big = `<div class="time">지금부터 ${esc(timeWords(light.until))}까지 · ${durWords(left)} 남았어요`;
     big += `<small>${esc(who)}<span class="ok-n">${okN ? ` · 손님이 열려 있음 확인 ${okN}명` : ''}</span>${f.reported ? ' · 손님이 닫혀 있었다고 알려 줬어요' : ''}</small>`;
-    if (lo && left > 0) big += lo.v <= nowMin(nowDate) ? `<small>라스트오더 시각(약 ${lo.t})이 지났을 수 있어요 · 가게에 확인</small>` : `<small>라스트오더 약 ${lo.t} <span class="src-tag" title="라스트오더 = 마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림">어림 · 마감 · 막차 30분 전 중 이른 쪽</span></small>`;
+    if (lo && left > 0) big += lo.v <= nowMin(nowDate) ? `<small>마지막 주문 시각(약 ${lo.t})이 지났을 수 있어요 · 가게에 확인</small>` : `<small>마지막 주문 약 ${lo.t} <span class="src-tag" title="마지막 주문 = 마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림">대략 · 마감 · 막차 30분 전 중 이른 쪽</span></small>`;
     h += big + '</div>';
     lines.push('time');
   } else if (isTip) {
@@ -329,7 +329,7 @@ export function renderLightCard(el, opts = {}) {
     lines.push('unlit');
     const hr = nv && nv.hours && nv.hours[serviceDow(nowDate)];
     if (hr && hr.start && hr.end) {
-      h += row('clock', `사장님이 설정해 둔 영업시간: 오늘 <b>${esc(hr.start)}~${esc(hr.end)}</b>${hr.lastOrder ? ` · 라스트오더 ${esc(hr.lastOrder)}` : ''} <span class="src-tag naver">${NAVER_TAG}</span>`);
+      h += row('clock', `사장님이 설정해 둔 영업시간: 오늘 <b>${esc(hr.start)}~${esc(hr.end)}</b>${hr.lastOrder ? ` · 마지막 주문 ${esc(hr.lastOrder)}` : ''} <span class="src-tag naver">${NAVER_TAG}</span>`);
       lines.push('naverHours');
     }
   }
@@ -423,7 +423,7 @@ export function renderLightCard(el, opts = {}) {
       if (msg) done(b, msg);
       return;
     }
-    if (act === 'lit' && !near) { const n = el.querySelector('.rep-note'); if (n) n.textContent = '가게 가까이(300m 안)에서 제보할 수 있어요 · 위치는 휴대폰 안에서만 셈해요'; return; }
+    if (act === 'lit' && !near) { const n = el.querySelector('.rep-note'); if (n) n.textContent = '가게 가까이(300m 안)에서 제보할 수 있어요 · 위치는 휴대폰 안에서만 계산해요'; return; }
     const k = sentKey(store.id, act, day);
     try { if (localStorage.getItem(k)) { done(b, '이미 알려 주셨어요 · 고마워요'); return; } } catch { /* 사생활 모드 */ }
     b.setAttribute('aria-busy', 'true');

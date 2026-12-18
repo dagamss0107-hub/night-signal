@@ -246,7 +246,7 @@ test('시연 문자(12/18 J21 · 인증 먼저) — 한 요청 등록 · 잠근 
   assert.deepEqual(q.map((x) => x.kind), ['code', 'confirm', 'near']);
   assert.equal(JSON.stringify(q).match(raw11), null);
   assert.match(q[1].text, /^\[밤장사 신호등\] 오늘 밤 신호 · (초록|노랑|빨강)\n'시연 식당b' 사장님, /);
-  assert.match(q[1].text, /(어림 · 사당1동 한식 예시)/);
+  assert.match(q[1].text, /(대략 · 사당1동 한식 예시)/);
   assert.match(q[1].text, /근거 보기 https:\/\/example\.ts\.net\/owner\n※ 해커톤 시연 문자예요\.$/);
   assert.ok(q[2].due_at > q[1].created_at);                                // ② 는 보낼 시각이 1분 뒤
   assert.deepEqual([(await call(R, 'GET', `/api/owner?device=${A}`)).body.owner.phone_verified, (await verify({ device: A, code: CODE })).body.already], [true, true]);
@@ -259,7 +259,7 @@ test('시연 문자(12/18 J21 · 인증 먼저) — 한 요청 등록 · 잠근 
   r = await post({ device: B, phone: P(2), agree: true });
   assert.deepEqual([r.body.registered_now, r.body.shop, r.body.sms.why], [false, '건대한식', 'open']);
   assert.equal((await verify({ device: B, code: CODE })).status, 200);
-  assert.match(ctx.db.prepare("SELECT text FROM sms_queue WHERE device = ? AND kind = 'confirm'").get(B).text, /어림 · 건대 맛의거리 한식 기준/);
+  assert.match(ctx.db.prepare("SELECT text FROM sms_queue WHERE device = ? AND kind = 'confirm'").get(B).text, /대략 · 건대 맛의거리 한식 기준/);
   // 시간 지남 410 · 5번 틀림 429 · 다시 받기는 하루 2번(3번째 per_code)
   await call(R, 'POST', '/api/owner/profile', { body: body(C, 'K2') });
   r = await post({ device: C, phone: P(3), agree: true });

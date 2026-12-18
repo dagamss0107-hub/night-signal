@@ -8,6 +8,8 @@
 //   ⑤ 지도 = 길은 흰색 5~9% · 불은 납작한 한 점 + 옅은 고리 한 겹 · 이름은 글자만 · 붙어 있으면 'n곳' · 원래 불(.lt)은 보이지 않게만 두고 누름은 그대로
 // 색: 불빛 하나 · 연보라 = 시연 · 체험 · 테스트 매장의 작은 점에만 · 손님 제보 = 흰 점
 import { openSheet, closeSheet, isOpen } from '/lib/sheet.js';
+import { createNight, FX } from '/lib/night-canvas.js';
+import { renderKinds } from '/lib/light-kinds.js';   // 불빛 읽는 법 글 · 그림은 그 파일 한곳
 
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
@@ -38,7 +40,7 @@ const LOOK = {
   desc: '일일이 확인하지 않아도, 불 켜진 가게와 상품권 쓸 수 있는 가게가 한눈에 보여요.',
   // 시장 골목 바탕(디자인 창 값 · 12/18 밤) — 꺼진 판 위에 켜진 판을 겹쳐 두고 [지금 갈게요] 뒤에 켜진 판을 드러냄
   //   기본 켬 · 주소 ?hero=snow · ?hero=steps 면 사진 없이(첫 화면과 같은 낱말) · 새 그림은 같은 이름으로 덮고 ?v= 를 첫 화면과 같이 올림(같은 주소라 한 번만 받음) · 그림이 없거나 못 받으면 사진 없는 지금 화면 그대로
-  photo: { on: true, off: '/media/market-1.webp?v=4', lit: '/media/market-5.webp?v=4', big: '불 밝히러 가기', litTitle: '골목이 밝아졌어요.', cap: 'Meta AI로 만든 그림' },
+  photo: { on: true, off: '/media/market-1.webp?v=4', lit: '/media/market-5.webp?v=4', big: '불 밝히러 가기', litTitle: '골목이 밝아졌어요.' },   // 그림 위 'AI로 만든 그림' 글은 안 넣음(12/19 다감님 "불 필요한 AI로 생성된 이런게 들어가있어서 안깔끔하다" · "추천대로 가자") — 밝히는 글은 첫 화면 맨 아래 · /how · README 에 있음
   xs: [.08, .5, .13, .46, .2, .54, .05, .42],   // 가로 자리(왼쪽 · 오른쪽 번갈아 · 통과본 배치)
   step: [62, 92], signH: 52,                    // 간판 사이 세로 간격(가장 좁게 · 가장 넓게) · 간판 한 칸 높이
   // 배경 길: 세로 한 줄 + 가로 길 두 굵기 + 비스듬한 길(통과본 값 · 흰색 3~4.5%)
@@ -55,12 +57,17 @@ const LOOK = {
     for (const [fx, y] of [[.78, 26], [.3, 92], [.88, 150], [.06, 214], [.7, 262], [.34, 316], [.9, 372], [.16, 428], [.62, 486]]) if (y < h - 12 && (free(y) || fx > .74)) s += `<b style="left:${Math.round(w * fx)}px;top:${y}px"></b>`;
     return s;
   },
+  // 상품권은 한 낱말만(폭이 늘 같아 마감 시각 줄이 가지런함 · 무슨 상품권인지는 카드에서 '결제 전 가게에 확인'과 같이 · 12/19 디자인 창)
   // 간판 속 글: r = {name, tag(시연 · 체험 · 테스트 매장), till, walk, gift(상품권)}
-  sign: (r, hasMe) => `<span class="sign-on"><i aria-hidden="true"></i><span>${esc(shortName(r.name))}</span>${r.tag ? `<em>${esc(r.tag)}</em>` : ''}</span><span class="sign-sub">${esc(r.till)}${hasMe && r.walk ? ` · ${r.walk}분` : ''}${r.gift ? `<span class="v3gift">${esc(r.gift)}</span>` : ''}</span>`,
+  sign: (r, hasMe) => `<span class="sign-on"><i aria-hidden="true"></i><span>${esc(shortName(r.name))}</span>${r.tag ? `<em>${esc(r.tag)}</em>` : ''}</span><span class="sign-sub">${esc(r.till)}${hasMe && r.walk ? ` · ${r.walk}분` : ''}${r.gift ? `<span class="v3gift">${esc(/확인 전/.test(r.gift) && !/,/.test(r.gift) ? '상품권(확인 전)' : '상품권')}</span>` : ''}</span>`,
 };
 
 export function initSkin(api = {}) {
   document.documentElement.classList.add('v2-near');
+  // 밤 지도(12/19 누나분 "상단에 지도 고정, 하단에 리스트" → 디자인 창 시안 '가' · 다감님 "밤 지도 느낌 좋음") — 기본 · 옛 꼴(시장 사진 바탕 + 목록)은 ?near=photo
+  const NIGHT = !/[?&]near=photo\b/.test(location.search);
+  if (NIGHT) document.documentElement.classList.add('v4-night');
+  const wide = () => matchMedia('(min-width: 960px), (orientation: landscape) and (max-height: 520px) and (min-width: 640px)').matches;   // near.html 왼쪽 칸 판과 같은 조건
 
   // ── ① 머리줄(원래 #tband · #row1 · #row2 는 숨기고 대리 단추로) ──
   const proxy = (orig, label, cls, after) => {
@@ -109,9 +116,16 @@ export function initSkin(api = {}) {
   const band = $('demoBand'); if (band) { slot.append(band); band.classList.add('at-end'); }
   foot.append(hook, big, under, slot);
   cards.after(foot);
+  if (NIGHT) {   // 위 = 지도가 비치는 빈 칸 · 종은 오른쪽 위 · 예시 표시
+    top.after(mk('div', 'v4gap'));
+    const nb = mk('button', 'v4bell hidden'); nb.type = 'button'; nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V10.5a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>';
+    nb.addEventListener('click', () => bell.click()); head.append(nb);
+    on(bell, () => { nb.classList.toggle('hidden', bell.classList.contains('hidden')); nb.setAttribute('aria-pressed', bell.getAttribute('aria-pressed') || 'false'); nb.setAttribute('aria-label', bell.textContent); });
+    sub.append(mk('span', 'v4mark hidden', '예시'));
+  }
 
   // 골목길 ↔ 지도(휴대폰 · 넓은 화면은 둘 다 보임)
-  const setView = (m) => { document.documentElement.classList.toggle('v3-map', m); view.textContent = m ? '골목길로 보기' : '지도로 보기'; };
+  const setView = (m) => { if (NIGHT) return; document.documentElement.classList.toggle('v3-map', m); view.textContent = m ? '골목길로 보기' : '지도로 보기'; };
   view.addEventListener('click', () => setView(!document.documentElement.classList.contains('v3-map')));
 
   // 손님 고리 종(lib/guest-loop.js 가 나중에 넣음 · 서버 길이 없으면 안 생김 → 이 글도 안 보임)
@@ -171,7 +185,8 @@ export function initSkin(api = {}) {
     count.title = label || '';
     hook.innerHTML = loading || bad ? '' : n ? '가까운 가게는 아직 <b>열려</b> 있어요' : others ? '다른 골목은 아직 <b>켜져</b> 있어요' : '';
     // 사진 바탕에 켜진 가게가 있을 때만 시안 글(후킹 없음 · '불 밝히러 가기') · 0곳 · 못 받음 · 사진 없음은 지금 글 그대로
-    const photoLit = lit && document.documentElement.classList.contains('v3-photo');
+    const photoLit = lit && (NIGHT || document.documentElement.classList.contains('v3-photo'));
+    if (NIGHT) { const m = sub.querySelector('.v4mark'); m.classList.toggle('hidden', !rows.some((r) => r.tag)); if (n && !loading && !bad) count.innerHTML = `<b>${n}곳이 켜져 있어요</b>`; }
     if (photoLit) hook.innerHTML = '';
     big.textContent = photoLit ? LOOK.photo.big : '가장 가까운 골목으로 가기';
     // 간판
@@ -185,7 +200,7 @@ export function initSkin(api = {}) {
         + (loading || bad ? '' : `<div class="v3none">${trialArea ? '<a href="/try">체험으로 불 켜 보기</a>' : ''}<a href="/owner/start">사장님이세요? 1분 등록</a></div>`);
       return;
     }
-    if (root.classList.contains('v3-photo')) {   // 사진 바탕: 길 그림 대신 사진이 보이니 가게는 아래쪽에 한 줄씩(이름 · 상품권 · 마감)
+    if (NIGHT || root.classList.contains('v3-photo')) {   // 밤 지도 · 사진 바탕: 길 그림 대신 사진이 보이니 가게는 아래쪽에 한 줄씩(이름 · 상품권 · 마감)
       cards.innerHTML = rows.map((r) => `<button class="ncard v3sign${r.tip ? ' tip' : ''}${r.dim ? ' dim' : ''}${openId && openId === r.store ? ' on' : ''}" type="button" data-id="${esc(r.id)}" data-store="${esc(r.store)}">${LOOK.sign(r, hasMe)}</button>`).join('');
       return;
     }
@@ -241,7 +256,7 @@ export function initSkin(api = {}) {
     Promise.all([a, b].map((i) => new Promise((ok, no) => { i.onload = ok; i.onerror = no; }))).then(() => {   // 두 장 다 받은 뒤에만 사진 판으로(반쪽만 바뀌지 않게)
       document.querySelector('.side').prepend(ph);
       litPanel = mk('div', 'v3litp'); foot.before(litPanel);
-      slot.classList.add('v3cap'); slot.append(mk('span', null, P.cap));
+      slot.classList.add('v3cap');
       root.classList.add('v3-photo'); lastKey = ''; if (lastState) board(lastState);
     }).catch(() => null);
   }
@@ -250,8 +265,9 @@ export function initSkin(api = {}) {
 
   // ── ⑤ 지도 위 불 층 ──
   let map = null, layer = null, last = [], pickId = null;
+  let night = null, ways, waysAt = 0, lastKey4 = '', geoKey = '';   // 밤 지도: 길 자료(undefined = 아직 · null = 없음)
   const attach = (m) => {
-    map = m;
+    map = m; night = null; ways = undefined; waysAt = performance.now(); lastKey4 = geoKey = ''; stopLit();
     if (!map || !map.svg) return;
     layer = sv('g', { class: 'v2lamps', 'aria-hidden': 'true' });
     map.svg.append(layer);
@@ -279,6 +295,7 @@ export function initSkin(api = {}) {
     if (items) last = items;
     if (!map || !layer) return;
     if (!layer.isConnected) map.svg.append(layer);   // 지도를 다시 그려도 맨 위에
+    if (NIGHT) { drawNight(); return; }
     layer.textContent = '';
     const { W, H } = map.size();
     const pts = last.map((it) => { const [x, y] = map.project(it.lat, it.lng); return { ...it, x, y }; }).filter((p) => p.x > -20 && p.y > -20 && p.x < W + 20 && p.y < H + 20);
@@ -336,19 +353,88 @@ export function initSkin(api = {}) {
       lit(t, c.g);
     }
   }
+  // ── 밤 지도 그리기: 불 자리 · 밝기를 정해 lib/night-canvas.js 에 넘김 · 글자는 고른 가게(없으면 맨 앞 가게) 이름 하나 ──
+  let playId = null, playT = [];
+  const near4 = () => last.find((i) => i.id === (playId || pickId)) || last.find((i) => i.id === ((lastRows || [])[0] || {}).store) || null;
+  function drawNight() {
+    if (playId) return;   // 불 밝히는 순간 · 켜진 장면 동안에는 다시 그리지 않음
+    if (ways === undefined && performance.now() - waysAt < 900) return;   // 길 자료를 잠깐 기다림(불이 길 없이 한 번, 길과 함께 또 켜지지 않게)
+    const { W, H } = map.size(); const o0 = map.project(37.5, 127), o1 = map.project(37.501, 127); const ppm = Math.abs(o1[1] - o0[1]) / 110.95;
+    const lights = last.map((it) => { const [x, y] = map.project(it.lat, it.lng); return { id: it.id, x, y, lv: it.dim ? 'soon' : it.late ? 'late' : 'open', plus: !!it.bright, pick: !!pickId && it.id === pickId }; }).filter((p) => p.x > -60 && p.y > -60 && p.x < W + 60 && p.y < H + 60);
+    const g1 = JSON.stringify([W, H, o0, ppm, ways ? ways.length : 0, lights.map((l) => [l.id, l.lv]), (api.dust ? api.dust() : []).length]);
+    const key = g1 + pickId; if (key === lastKey4 && night) { label4(W); return; }
+    if (!night) night = createNight(map.el);
+    night.draw({ W, H, ppm, project: map.project, ways: ways || [], dust: api.dust ? api.dust() : [], lights, fade: !wide(), keep: g1 === geoKey });
+    geoKey = g1; lastKey4 = key; label4(W);
+  }
+  function label4(W) {
+    layer.textContent = ''; const it = near4(); if (!it || (it.mine && map.el.querySelector('.mytrial'))) return;
+    const [x, y] = map.project(it.lat, it.lng); const t = sv('text', { class: 'v4nm' }, shortName(it.name).replace(/^(.{11}).{2,}$/, '$1…')); layer.append(t);
+    const w = t.getComputedTextLength(); const right = x + 16 + w < W - 12; const ty = y - 18 < (wide() ? 20 : 72) ? y + 34 : y - 18;
+    t.setAttribute('x', (right ? x + 14 : Math.max(12, x - 14 - w)).toFixed(1)); t.setAttribute('y', ty.toFixed(1)); clash();
+  }
+  // 카드를 열어 지도가 위로 밀린 동안 이름표가 맨 위 골목 이름 줄에 걸리면 숨김(카드에 같은 이름이 크게 있음 · 작은 휴대폰 12/19) — 내려오면 다시 보임
+  function clash() {
+    if (!NIGHT || !map) return; const m = /translateY\((-?[\d.]+)px\)/.exec(map.el.style.transform || ''), dy = m ? Number(m[1]) : 0;
+    for (const e of map.el.querySelectorAll('.v4nm, .mytrial')) { const b = e.classList.contains('v4nm') ? Number(e.getAttribute('y')) - 16 : parseFloat(e.style.top) - 36; e.style.visibility = !wide() && dy < 0 && b + dy < top.offsetHeight + 2 ? 'hidden' : ''; }
+  }
+  const streets = (st) => { const key = new Set(); ways = st && st.ways ? st.ways.filter((w) => { const a = w.p[0], b = w.p[w.p.length - 1], k = `${a}|${b}|${w.p.length}`; if (key.has(k)) return false; key.add(k); return true; }) : null; draw(); };
   addEventListener('resize', () => requestAnimationFrame(() => draw()));
   const pick = (id) => { const v = id ? String(id) : null; if (v === pickId) return; pickId = v; if (!v) lift(0); for (const b of cards.querySelectorAll('.v3sign')) b.classList.toggle('on', !!v && b.dataset.store === v); draw(); };
   // 카드를 연 동안 골목길 판을 위로 올려 누른 가게 간판이 카드 위에 남게(휴대폰 · 지도 보기에서는 near.js liftMap 이 맡음)
   const side = document.querySelector('.side');
   function lift(sheetH) {
     const b = sheetH && !document.documentElement.classList.contains('v3-map') && cards.querySelector('.v3sign.on');
-    if (!b || root.classList.contains('v3-photo')) { side.style.transform = ''; return; }   // 사진 바탕에서는 판을 안 올림(사진이 같이 밀려서)
+    if (!b || NIGHT || root.classList.contains('v3-photo')) { side.style.transform = ''; return; }   // 사진 바탕에서는 판을 안 올림(사진이 같이 밀려서)
     const now0 = new DOMMatrixReadOnly(getComputedStyle(side).transform).m42 || 0;
     const r = b.getBoundingClientRect(); const y = (r.top + r.bottom) / 2 - now0;
     side.style.transform = `translateY(${Math.round(Math.min(0, Math.max(40 - sheetH, (innerHeight - sheetH) / 2 - y)))}px)`;
   }
   // [지금 갈게요]가 받아들여진 순간 그 가게 불빛이 한 번 따뜻하게 번짐(0.6초 · 길이는 near.html 의 --on-dur) — 인원을 누른 뒤 손님 고리(guest-loop.js)가 '가는 중' 단추를 그리면 그때 · 이미 가는 중인 카드를 열 때는 안 번짐
   const sheet = $('sheet'); let armed = 0;
+
+  // ── 불 밝히는 순간(본보기 lit.html 흐름 · 시각은 누른 뒤 ms): 카드가 내려감 → 지도가 잠깐 가라앉음 → 고른 불 '탁' + 소리 · 진동 → 고리가 퍼지며 이웃 불이 차례로 반짝 → 문장 · 손님 수 · 전구 줄 → 2.4초에 시장 골목 장면 ──
+  //   [지금 갈게요]를 서버가 받아들인 뒤에만 시작(실패하면 소리도 연출도 없음) · 손님 수 = 손님 고리의 실제 값(data-n) · 없으면 그 줄과 전구를 안 보임 · 움직임 줄이기 = 끝 모습만
+  const SND = '/media/lamp-on.mp3'; let actx = null, abuf = null, araw = null;
+  const wake = () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !NIGHT || /[?&]nofx\b/.test(location.search)) return; if (!actx) actx = new AC(); if (actx.state !== 'running') actx.resume().catch(() => null); if (!araw) araw = fetch(SND).then((r) => r.arrayBuffer()).then((a) => actx.decodeAudioData(a)).then((b) => { abuf = b; }).catch(() => null); } catch { /* 소리 없이 */ } };   // 아이폰은 손짓 안에서만 소리가 열림 → 카드에서 누르는 순간 준비
+  sheet.addEventListener('pointerdown', wake, { passive: true }); sheet.addEventListener('click', wake, true);
+  const ring = () => { try { if (!actx || !abuf || actx.state !== 'running') return; const s = actx.createBufferSource(); s.buffer = abuf; s.connect(actx.destination); s.start(); } catch { /* 소리 없이 */ } };
+  const PLAY = ['v4-play', 'v4-go1', 'v4-go2', 'v4-up', 'v4-go3'];
+  function stopLit() { playT.forEach(clearTimeout); playT = []; playId = null; root.classList.remove(...PLAY); if (night) night.stop(); }
+  function endLit() { stopLit(); lastKey4 = ''; draw(); }
+  const count4 = () => { const g = sheet.querySelector('.gl-slot .gl-on'); const n = Number(g && g.dataset.n); return n >= 1 ? n : 0; };
+  let num4 = 0;
+  function paintNum(first) {   // 손님 수 줄 + 전구 열 개(10팀이 넘으면 다 켜짐) · 12초마다 바뀐 값이 오면 숫자만 따라감
+    const p = litPanel.querySelector('.v4n'), b = litPanel.querySelector('.v4str'); const n = count4(); if (!p || (n === num4 && !first)) return; num4 = n;
+    p.classList.toggle('hidden', !n); b.classList.toggle('hidden', !n); if (!n) return;
+    p.innerHTML = `오늘 밤 이 골목을 밝힌 손님 <b>${first && n > 1 ? `<i>${n - 1}팀</i>` : ''}<i>${n}팀</i></b>`; p.classList.toggle('roll', first && n > 1);
+    b.innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.min(10, n) - 1 ? 'on' : i === Math.min(10, n) - 1 ? 'on new' : ''}"></i>`).join('');
+  }
+  on(sheet, () => { if (playId && litPanel) paintNum(false); }, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-n'] });
+  function playLit() {
+    const r = (lastRows || []).find((x) => x.store === pickId); if (!r) return;
+    if (wide()) { const id = r.store; if (night) { playId = id; night.light(id); setTimeout(ring, 120); playT.push(setTimeout(() => { playId = null; lastKey4 = ''; }, 2600)); } litShow(); return; }   // 넓은 화면 · 가로: 오른쪽 지도에서 같은 연출 + 왼쪽 칸은 지금 장면
+    if (!litPanel) { litPanel = mk('div', 'v3litp'); foot.before(litPanel); }
+    const ka = sheet.querySelector('a[href*="map.kakao.com"]'), wk = sheet.querySelector('[data-act="walk"]');
+    litPanel.innerHTML = `<p class="v3title">${esc(P.litTitle)}</p><p class="v4n hidden"></p><div class="v4str hidden" aria-hidden="true"></div><div class="v3sign">${LOOK.sign(r, false)}</div>`
+      + `<p class="under">${wk ? '<button type="button" data-l="walk">걷기 안내</button>' : ''}<button type="button" data-l="cancel">못 가게 됐어요</button>${ka ? '<button type="button" data-l="back">다른 가게 보기</button>' : ''}</p>`   // 지도 링크가 없는 가게(직접 적은 곳)는 큰 단추가 [다른 가게 보기]라 여기서는 뺌
+      + (ka ? `<a class="big" href="${esc(ka.href)}" target="_blank" rel="noopener">카카오맵에서 보기</a>` : '<button class="big" type="button" data-l="back">다른 가게 보기</button>');
+    litPanel.onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; const a = b.dataset.l; if (a === 'walk') { wk.click(); return; } if (a === 'cancel') { const x = sheet.querySelector('.gl-slot [data-gl="cancel"]'); if (x) x.click(); } endLit(); };
+    // 카드를 먼저 닫음 — 주소로 열린 카드(체험 · 사장님 화면 · 받은 링크)는 닫히며 지도를 새로 그려서(near.js onClose → mountMap → attach → stopLit) 뒤에 닫으면 방금 붙인 표시가 지워짐(12/19 04:17)
+    //   그 길에서는 새 지도의 길 자료가 올 때까지(보통 0.1초 · 길어도 1.2초) 기다렸다가 시작해야 빛 고리가 나옴
+    closeSheet(sheet); const id = r.store; let tries = 0;
+    (function ready() { if (!night && tries++ < 24) { setTimeout(ready, 50); return; } play(id); })();
+    function play(sid) {
+    stopLit(); num4 = -1; paintNum(true); playId = sid; root.classList.add('v4-play');
+    const it = last.find((i) => i.id === playId); if (night && !night.has(playId) && it) { /* 지도 밖 가게 = 지도 연출 없이 글만 */ }
+    label4(map ? map.size().W : innerWidth);
+    const at = (f, ms) => playT.push(setTimeout(f, ms));
+    if (reduced()) { if (night) night.lit(playId); root.classList.add(...PLAY); ring(); return; }
+    const D = 240;   // 카드가 내려가는 시간
+    at(() => { if (night) night.light(playId); }, D); at(ring, D + 120); at(() => { try { if (navigator.vibrate) navigator.vibrate(24); } catch { /* 진동 없음 */ } }, D + FX.tak);
+    at(() => root.classList.add('v4-go1'), D + 480); at(() => root.classList.add('v4-go2'), D + 620); at(() => root.classList.add('v4-up'), D + 880); at(() => root.classList.add('v4-go3'), D + 2400);
+    }
+  }
   function glow() {
     const b = cards.querySelector('.v3sign.on');
     if (b) { b.classList.remove('v3glow'); void b.offsetWidth; b.classList.add('v3glow'); setTimeout(() => b.classList.remove('v3glow'), 800); }
@@ -361,10 +447,15 @@ export function initSkin(api = {}) {
   sheet.addEventListener('click', (e) => { if (e.target.closest('.gl-party [data-p]')) armed = Date.now(); }, true);
   on(sheet, () => {   // 카드의 첫 단추 = [지금 갈게요](손님 고리가 뒤에 붙이는 칸을 맨 앞으로 · 읽는 차례도 같게)
     const s = sheet.querySelector('.btnrow.one.gl-two > .gl-slot'); if (s && s.previousElementSibling) s.parentNode.prepend(s);
-    if (armed && Date.now() - armed < 8000 && sheet.querySelector('.gl-slot .gl-on')) { armed = 0; glow(); setTimeout(litShow, 350); } }, { childList: true, subtree: true });
+    if (armed && Date.now() - armed < 8000 && sheet.querySelector('.gl-slot .gl-on')) { armed = 0; if (NIGHT) playLit(); else { glow(); setTimeout(litShow, 350); } } }, { childList: true, subtree: true });
 
   // ── 불빛 읽는 법(새 판) — 지도에 그리는 꼴 그대로 ──
   function legend(el, rules) {
+    if (NIGHT) {
+      el.textContent = '';
+      const p = sv('svg', { viewBox: '-28 -28 56 56', 'aria-hidden': 'true' }); p.append(sv('circle', { r: 5, fill: '#7CC4FF' }));
+      renderKinds(el, [[p, '파란 점', '내 위치예요. 위치는 휴대폰 안에서만 써요']]); return { count: 6 };
+    }
     const st = ((rules && rules.states) || []).find((s) => s.id === 'closingSoon');
     const soonMin = (st && st.params && st.params.minutes) || 30;
     const rows = [
@@ -391,5 +482,5 @@ export function initSkin(api = {}) {
     return { count: rows.length };
   }
 
-  return { attach, render: draw, redraw: () => draw(), pick, lift, legend, board, setView, isMap: () => document.documentElement.classList.contains('v3-map') };
+  return { attach, streets, clash, render: draw, redraw: () => draw(), pick, endLit: () => { if (playId) endLit(); }, lift, legend, board, setView, isMap: () => document.documentElement.classList.contains('v3-map') };
 }

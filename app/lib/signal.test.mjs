@@ -25,7 +25,7 @@ test('성수역 호프 · 골목 평균 · I 1.00 · 기본 비용(재료비 40.
   assert.equal(r.headline, '오늘은 밤 11시까지 여세요');
   assert.equal(r.lines.length, 3);
   assert.equal(r.lines[0], '성수역 호프 평소 금요일 밤 한 시간 21.8만 원(골목 평균 · 2025)');
-  assert.equal(r.lines[2], '21.8만 원 × (1 − 재료비 40.7%) − 연장 비용 6만 원 = +6.9만 원');
+  assert.equal(r.lines[2], '21.8만 원 × (1 − 재료비 40.7%) − 더 여는 데 드는 돈 6만 원 = +6.9만 원');
   assert.equal(r.diff_line, '평소 금요일 기준');
   assert.ok(r.formula.length >= 6);
 });
