@@ -1,7 +1,7 @@
 // 밤장사 신호등 · 불 기록 v3(A05 · 12/15) — 옛 /api/lights(state.json)를 덮음 · 기록은 lights 표
 //   GET  /api/lights?area|target=키[&device=기기열쇠]
 //        → {now, date, demo, counts:{all, seed, real, trial, just, try_people, qr_visits}, lights:[{id, store, nm, area, target, shop, lat, lng,
-//           kind, until, lit_at, shared_n, flags:{justLit, firstN, weekStar, help, onnuri, dalbit, bar, closingSoon, reported, promiseDay, mine}}],
+//           kind, until, lit_at, shared_n, flags:{justLit, firstN, weekStar, help, onnuri, dalbit, bar, closingSoon, reported, promiseDay, mine, by_me}}],
 //           ticker:[{t, area_label, nm, until, kind}], areas:[옛 칸], promises_today:[옛 칸], ready, sources}
 //        · 2초 메모리 캐시(무대 2초 폴링) — 불을 켜거나 끄면 바로 지움 · 시간 상태는 시연 시계 · 마감 지난 불 · 끈 불 · 빼기 가게 없음
 //        · areas[].congest 는 뒤에서 60초마다 채움(응답을 기다리게 하지 않음 · 처음엔 null)
@@ -9,22 +9,33 @@
 //               불 줄마다 open_ok_n(손님이 열려 있음 확인 수) · flags.reported(닫혀 있었다는 신고) · flags.weekStar
 //   POST /api/lights {device, store, until:'23:00', kind:'real|trial'} (옛 {target, shop, until[, lat, lng]}도 받음 → kind real · store null)
 //        → {ok, light, firstN, shared, mission:{firstN, weekNights, star}, updated, today_count}
+//        · 이미 지난 until 이면 real 은 400 {why:'until_passed', until_next} · until 을 안 보냈거나 trial 이면 다음 시각(한 시간 뒤 정각 올림)으로 켬(12/18 밤)
 //        · 빼기(ex) 가게 403 · trial 은 /api/try 로 받은 가게만(아니면 409)
 //        · 같은 가게 · 같은 운행일 두 번째 = until 고치고 lit_at 을 시연 지금으로 다시 찍음(다른 기기의 체험이면 shared_n +1 · shared:true)
 //        · real 이고 기기가 있으면 nights 에 open(+ 신호 색) · 체험 불을 처음 켠 기기마다 counters.try_people +1
-//   POST /api/lights/cancel {device, store} → {ok, canceled} — 켠 기기 · 그 가게 사장님만 · real 이면 오늘 open 기록도 지움
+//        · J21(12/18): .env NH_OWNER_NEEDS_PHONE=1 이고 문이 닫혀 있으면(lib/sms.mjs phoneGate) real 은 번호 확인된 사장님 기기만 — 아니면 403 {why:'phone_required', try:'/try'} · trial(1분 체험)은 상관없음
+//   POST /api/lights/cancel {device, store} → {ok, canceled} — 켠 기기 · 그 가게의 확인된 사장님만 · real 이면 오늘 open 기록도 지움
+//   12/18 보안 7 · 8번(LIGHT_LIMIT): 새 진짜 불은 한 휴대폰 하룻밤 3곳 · 직접 적은 가게 불(기기 없는 불 포함) 하룻밤 100개 · 진짜 불 전체 하룻밤 1,000개
+//        · 같은 IP 에서 10분에 새 진짜 불 150번(행사장 와이파이 = 모두 같은 IP 라 넉넉히) → 넘으면 429 {why} · 내가 켠 불을 다시 누르는 것 · 체험 불은 상관없음
+//        · 직접 적은 가게 이름은 욕설 · 광고 · 주소 · 전화번호 꼴 · 그림 글자를 안 받음(400 · 손님 지도 · 무대 띠에 그대로 뜨는 글 · lib/text-guard.mjs)
+//        · 남의 불 끄기: 가게 이름으로 끄는 것은 그 가게의 확인된(verified) 사장님만 — 둘째로 등록한 확인 전 사장님은 못 끔
 import crypto from 'node:crypto';
-import { buildStoreIndex, lightsView, bustLights, normUntil, mission, storeName, bump } from '../lib/lights.mjs';
+import { buildStoreIndex, lightsView, litCount, untilPassed, nextUntil, untilWords, bustLights, normUntil, mission, storeName, bump } from '../lib/lights.mjs';
 import { signalColor, targetOfStore, SRC } from '../lib/signal-run.mjs';
 
 import { promiseView as promView, openPromises } from '../lib/promises.mjs';
+import { phoneGate } from '../lib/sms.mjs';
+import { limited } from '../lib/limit.mjs';
+import { nameProblem, NAME_NOTE } from '../lib/text-guard.mjs';
+
+export const LIGHT_LIMIT = { devStores: 3, typedNight: 100, realNight: 1000, ipNew: 150 };
 const DEVICE_RE = /^[A-Za-z0-9]{22}$/;
 const CACHE_MS = 2000;
 const CONGEST_MS = 60 * 1000;
 const CONGEST_RANK = { 여유: 1, 보통: 2, '약간 붐빔': 3, 붐빔: 4 };
 
 export default (ctx) => {
-  const noDb = (res) => ctx.sendJson(res, 503, { error: '앱 DB 를 못 열어 불 기록을 쓸 수 없어요' });
+  const noDb = (res) => ctx.sendJson(res, 503, { error: '지금 서버 기록을 열지 못했어요 · 잠시 뒤 다시 해 주세요' });
   const bad = (res, msg, status = 400) => ctx.sendJson(res, status, { error: msg });
   const newId = () => `l${Date.now().toString(36)}${crypto.randomBytes(3).toString('hex')}`;
   const promiseView = (p, biz) => promView(p, biz); // 기기 열쇠는 안 내보냄(lib/promises.mjs)
@@ -86,15 +97,15 @@ export default (ctx) => {
       try { ownStore = ctx.db.prepare('SELECT store FROM owners WHERE device = ?').get(device)?.store ?? null; } catch { ownStore = null; }
     }
     const mineOf = (r) => !!device && (r._device === device || (ownStore != null && r.store === ownStore));
-    const lights = c.data.lights.map(({ _device, ...r }) => ({ ...r, flags: { ...r.flags, mine: mineOf({ ...r, _device }) } }));
+    const lights = c.data.lights.map(({ _device, ...r }) => ({ ...r, flags: { ...r.flags, mine: mineOf({ ...r, _device }), by_me: !!device && _device === device } }));   // by_me = 이 휴대폰이 직접 켠 불(mine 은 같은 가게를 등록한 기기도 참)
     ctx.sendJson(res, 200, { ...c.data, lights });
   }
 
-  const publicRow = (id) => {
+  const publicRow = (id, device) => {
     const r = lightsView(ctx, {}).rows.find((x) => x.id === id);
     if (!r) return null;
     const { _device, ...rest } = r;
-    return { ...rest, flags: { ...rest.flags, mine: true } };
+    return { ...rest, flags: { ...rest.flags, mine: true, by_me: !!device && _device === device } };
   };
 
   async function create(req, res) {
@@ -105,8 +116,23 @@ export default (ctx) => {
     if (device && !DEVICE_RE.test(device)) return bad(res, '기기 열쇠(device · 22자) 꼴이 아니에요');
     const kind = b.kind === 'trial' ? 'trial' : b.kind == null || b.kind === 'real' ? 'real' : null;
     if (!kind) return bad(res, "kind 는 'real' 또는 'trial'");
-    const until = b.until == null || b.until === '' ? '23:00' : normUntil(b.until);
+    // [엽니다] 문(J21) — 문이 닫혀 있으면 내 가게 불은 번호 확인된 테스트 매장만(문자 길이 막히면 저절로 열림)
+    if (kind === 'real' && phoneGate(ctx).closed) {
+      let verifiedAt = null;
+      try { verifiedAt = device ? db.prepare('SELECT phone_verified_at FROM owners WHERE device = ?').get(device)?.phone_verified_at ?? null : null; } catch { verifiedAt = null; }
+      // try = 인증을 못 했을 때 갈 길(12/18 18:03 다감님 "인증 못하셨을 때 1분 체험 먼저 해보기") — 화면이 이 주소로 바로 안내
+      if (!verifiedAt) return ctx.sendJson(res, 403, { error: '휴대폰 번호를 확인하면 내 가게 불을 켤 수 있어요', why: 'phone_required', try: '/try' });
+    }
+    const noUntil = b.until == null || b.until === '';
+    let until = noUntil ? '23:00' : normUntil(b.until);
     if (!until) return bad(res, "until 은 '23:00' 꼴이어야 해요");
+    const clk = ctx.clock ? ctx.clock.now() : new Date();
+    if (untilPassed(until, clk)) {
+      const next = nextUntil(clk);
+      // 사장님이 정한 시각이 이미 지남 → 켜졌다고 하지 않고 돌려보냄 · 시각을 안 보낸 것과 1분 체험은 다음 시각으로 켬(답 light.until 에 그 시각)
+      if (kind === 'real' && !noUntil) return ctx.sendJson(res, 400, { error: `그 시각은 이미 지났어요 · ${untilWords(next)}까지로 다시 켜 주세요`, why: 'until_passed', until_next: next });
+      until = next;
+    }
     const biz = ctx.bizNow();
     const now = ctx.nowIso();
     const idx = buildStoreIndex(ctx);
@@ -131,6 +157,7 @@ export default (ctx) => {
       if (!t) return;
       shop = ctx.clean(b.shop, 40);
       if (!shop) return bad(res, '가게(store) 또는 가게 이름(shop)이 필요해요');
+      if (nameProblem(shop)) return bad(res, NAME_NOTE);
       area = t.key;
       const la = ctx.num(b.lat); const lo = ctx.num(b.lng);
       lat = la > 33 && la < 39 ? la : null;
@@ -144,9 +171,20 @@ export default (ctx) => {
       joined = hold.shared === 2;
     }
 
-    const had = line
-      ? db.prepare('SELECT * FROM lights WHERE biz_date = ? AND store = ? AND canceled_at IS NULL').get(biz, line.id)
-      : db.prepare('SELECT * FROM lights WHERE biz_date = ? AND store IS NULL AND area = ? AND shop = ? AND canceled_at IS NULL').get(biz, area, shop);
+    const same = line
+      ? db.prepare('SELECT * FROM lights WHERE biz_date = ? AND store = ? AND canceled_at IS NULL').all(biz, line.id)
+      : db.prepare('SELECT * FROM lights WHERE biz_date = ? AND store IS NULL AND area = ? AND shop = ? AND (device IS ? OR device IS NULL) AND canceled_at IS NULL').all(biz, area, shop, device);   // 직접 적은 가게는 이름이 같아도 켠 기기가 다르면 다른 불(12/18 J54 — 같은 이름을 적은 두 사람이 서로의 불을 가져가지 않게)
+    // 아직 켜져 있는 불에 얹음 · 마감이 지난 남의 불에는 얹지 않고 새로 켬(지난 불에 얹으면 지도에 안 뜸) · 내 지난 불은 새 시각으로 다시 켬
+    const had = same.find((r) => !untilPassed(r.until_hm || '23:00', clk)) || same.find((r) => device && r.device === device && !(kind === 'trial' && r.kind === 'real'));
+    // 새 진짜 불 한도(내가 켠 불을 다시 누르는 것 = 마감 고치기는 그대로)
+    if (kind === 'real' && !(had && device && had.device === device)) {
+      const count = (where, ...a) => db.prepare(`SELECT COUNT(*) AS n FROM lights WHERE biz_date = ? AND canceled_at IS NULL AND ${where}`).get(biz, ...a).n;
+      const full = (msg, why) => ctx.sendJson(res, 429, { error: msg, why });
+      if (device && count("kind = 'real' AND device = ?", device) >= LIGHT_LIMIT.devStores) return full(`오늘 밤 한 휴대폰에서 켤 수 있는 가게는 ${LIGHT_LIMIT.devStores}곳까지예요`, 'device_full');
+      if ((!line || !device) && !had && count("kind = 'real' AND (store IS NULL OR device IS NULL)") >= LIGHT_LIMIT.typedNight) return full('오늘 밤 직접 적은 가게 불이 가득 찼어요 · 목록에서 내 가게를 골라 주세요', 'typed_full');
+      if (!had && count("kind = 'real'") >= LIGHT_LIMIT.realNight) return full('오늘 밤 불이 아주 많이 켜졌어요 · 잠시 뒤 다시 해 주세요', 'night_full');
+      if (limited(ctx, res, req, 'light-new', LIGHT_LIMIT.ipNew)) return;
+    }
     let id;
     let shared = false;
     let firstTime = true; // 이 기기가 이 불을 처음 켬(체험한 사람 수)
@@ -186,9 +224,9 @@ export default (ctx) => {
         ON CONFLICT(device, biz_date) DO UPDATE SET decision = 'open', signal = excluded.signal, at = excluded.at`).run(device, biz, color, now);
     }
     bustLights(ctx);
-    const light = publicRow(id);
+    const light = publicRow(id, device);
     const m = mission(ctx, device, line?.id ?? null);
-    const todayCount = db.prepare('SELECT COUNT(*) AS n FROM lights WHERE biz_date = ? AND area = ? AND canceled_at IS NULL').get(biz, area).n;
+    const todayCount = litCount(ctx, area);   // 지도와 같은 셈(12/18 밤 — 전에는 마감 지난 불까지 세어 23시 뒤 어긋남)
     ctx.log(`불 ${had ? '다시' : '켬'} ${area} · ${kind}${shared ? ' · 함께' : ''} · ${until}까지${device ? ` · ${device.slice(0, 6)}` : ''}`);
     ctx.sendJson(res, had ? 200 : 201, {
       ok: true, light, firstN: light?.flags.firstN ?? 0, shared, mission: m, updated: !!had, today_count: todayCount,
@@ -209,7 +247,8 @@ export default (ctx) => {
       : db.prepare('SELECT * FROM lights WHERE biz_date = ? AND device = ? AND store IS NULL AND canceled_at IS NULL').all(biz, device);
     if (!rows.length) return ctx.sendJson(res, 200, { ok: true, canceled: 0 });
     const own = db.prepare('SELECT store, verified FROM owners WHERE device = ?').get(device);
-    const mine = rows.filter((r) => r.device === device || (own?.store && own.store === r.store));
+    // 가게 이름으로 끄는 것은 확인된 사장님만(12/18 보안 8번 — 그 가게를 둘째로 등록만 한 기기가 남의 불을 끄지 못하게)
+    const mine = rows.filter((r) => r.device === device || (own?.store && own.verified && own.store === r.store));
     if (!mine.length) return bad(res, '이 불을 켠 기기 · 그 가게 사장님만 끌 수 있어요', 403);
     const now = ctx.nowIso();
     for (const r of mine) db.prepare('UPDATE lights SET canceled_at = ? WHERE id = ?').run(now, r.id);

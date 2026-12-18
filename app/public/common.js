@@ -3,17 +3,19 @@
   const DOWS = ['월', '화', '수', '목', '금', '토', '일'];
 
   async function get(url) {
-    const r = await fetch(url, { cache: 'no-store' });
+    let r;
+    try { r = await fetch(url, { cache: 'no-store' }); } catch { throw Object.assign(new Error('서버에 닿지 않아요'), { offline: true }); }   // 끊겼을 때 영어 오류 글(Failed to fetch)이 화면에 나오지 않게
     let j = null;
     try { j = await r.json(); } catch { /* JSON 아님 */ }
-    if (!r.ok) throw Object.assign(new Error((j && j.error) || `HTTP ${r.status}`), { status: r.status, body: j });
+    if (!r.ok) throw Object.assign(new Error((j && j.error) || `서버가 잠시 답하지 않아요(${r.status})`), { status: r.status, body: j });
     return j;
   }
   async function post(url, body) {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let r;
+    try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); } catch { throw Object.assign(new Error('서버에 닿지 않아요'), { offline: true }); }
     let j = null;
     try { j = await r.json(); } catch { /* JSON 아님 */ }
-    if (!r.ok) throw Object.assign(new Error((j && j.error) || `HTTP ${r.status}`), { status: r.status, body: j });
+    if (!r.ok) throw Object.assign(new Error((j && j.error) || `서버가 잠시 답하지 않아요(${r.status})`), { status: r.status, body: j });
     return j;
   }
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -120,7 +122,7 @@
   }
   // 데이터가 아직 없을 때 화면이 비지 않게
   function notReady(el, msg) {
-    el.innerHTML = `<div class="banner">${esc(msg || '데이터 준비 중이에요. 잠시 뒤 새로고침해 주세요.')}</div>`;
+    el.innerHTML = `<div class="banner">${esc(msg || '자료를 준비하고 있어요 · 잠시 뒤 새로고침해 주세요')}</div>`;
   }
   function markNav() {
     const p = location.pathname.replace(/\.html$/, '').replace(/^\//, '') || 'index';

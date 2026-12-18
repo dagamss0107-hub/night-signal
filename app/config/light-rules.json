@@ -45,7 +45,7 @@
       "id": "base",
       "name": "기본 켜짐",
       "channel": "body",
-      "trigger": "오늘 [엽니다] 기록이 있고 마감 전",
+      "trigger": "오늘 밤 불을 켰고 마감 전",
       "look": "꽉 찬 호박 #FFB547 지름 12px + 번짐 지름 22px(불투명 0.45) + 넓은 빛가루 번짐(겹치면 더해져 밝아짐)",
       "motion": "2.4초 숨쉬기(깜빡임 아님 · 점마다 시작 시점을 흩뜨림)",
       "layer": "몸통 + 밝기 기본 + 움직임",
@@ -87,7 +87,7 @@
       "id": "justLit",
       "name": "방금 켬(10분)",
       "channel": "motion",
-      "trigger": "시연 시계(demo_now) 기준 [엽니다]를 누른 뒤 10분 안",
+      "trigger": "불을 켠 지 10분 안",
       "look": "호박 고리가 지름 12px → 40px 로 한 번 퍼짐",
       "motion": "1회 1.2초(움직임 1순위 · 무대에서는 흐르는 줄 한 줄과 같이)",
       "layer": "움직임(가장 우선)",
@@ -108,13 +108,14 @@
       "params": { "glowMul": 1.35, "maxNth": 3 },
       "a11y": "사장님 화면 글 '처음 켠 불 1/3'(손님 카드에는 안 붙음)",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "손님 [불빛 읽는 법] 시트 · 사장님 미션 규칙 카드 · /how"
     },
     {
       "id": "weekStar",
       "name": "주 5밤 반짝",
       "channel": "motion",
-      "trigger": "이번 주 신호 보고 정한 밤 5번 이상([오늘은 쉬어요] 포함) + 금 · 토 밤 + 오늘 켬",
+      "trigger": "이번 주 신호 보고 정한 밤 5번 이상(평소대로 닫은 밤 포함) + 금 · 토 밤 + 오늘 켬",
       "look": "오른쪽 위 4갈래 별 6px #FFF3D6",
       "motion": "2.5초마다 0.15초 반짝(1초 0.4번)",
       "layer": "움직임",
@@ -134,6 +135,7 @@
       "params": { "glowMul": 1.15, "glowOpacityAdd": 0.08 },
       "a11y": "카드 '서울시 데이터로 고른 응원 골목 · 기준 보기'",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "/how 점수표(경계 값 포함) · 손님 범례 시트 · 상인회 화면"
     },
     {
@@ -161,6 +163,7 @@
       "params": { "dash": [2.4, 2] },
       "a11y": "칩 '온누리 · 사장님 표시 · 확인 전(결제 전 가게에 확인)'",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "손님 카드 · 범례 시트 · /how"
     },
     {
@@ -230,6 +233,7 @@
       "params": { "bodyOpacity": 0.5, "glowMul": 0.8 },
       "a11y": "카드 글",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "/how · 카드"
     },
     {
@@ -243,6 +247,7 @@
       "params": { "fadeSec": 0.6 },
       "a11y": "목록에서 빠짐",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "/how"
     },
     {
@@ -256,7 +261,22 @@
       "params": { "width": 2, "fillOpacity": 0.05 },
       "a11y": "'상인회와 함께 · 14/38곳'",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "손님 범례 시트 · 상인회 화면"
+    },
+    {
+      "id": "areaGlow",
+      "name": "골목 빛",
+      "channel": "area",
+      "trigger": "그 골목에 같이 켠 가게(지도에 보이는 불 · 손님 제보 빼고 · 시연 시계면 시연 불 포함)와 오늘 약속 참여 수 중 큰 쪽이 3 · 5 · 10곳 이상",
+      "look": "골목 전체를 덮는 큰 호박빛 번짐 · 단계마다 크기 0.9 · 1.05 · 1.2배 · 진하기 0.2 · 0.32 · 0.45(색은 불과 같은 등불색 · 밝기 · 크기로만)",
+      "motion": "단계가 오를 때만 1.2초 한 번 부풂(깜빡임 아님) · 움직임 줄이기면 없음",
+      "layer": "골목 면 아래(불 · 가게 점 · 글자보다 아래)",
+      "params": { "steps": [3, 5, 10] },
+      "a11y": "손님 지도 글 '골목 빛 2단계 · 3곳 더 켜지면 더 밝아져요' · 골목 목록 딱지",
+      "legend_stage": true,
+      "legend_label": "골목 빛 = 같이 켠 수",
+      "disclosed_where": "손님 [불빛 읽는 법] 시트 · 손님 지도 · 무대 · /how"
     },
     {
       "id": "mine",
@@ -264,11 +284,12 @@
       "channel": "body",
       "trigger": "사장님 화면 미리 보기 · 내 가게 점",
       "look": "흰 1.5px 테두리 + '내 가게' 글",
-      "motion": "[엽니다] 때 0.8초 퍼짐 한 번",
+      "motion": "불을 켤 때 0.8초 퍼짐 한 번",
       "layer": "몸통",
       "params": { "popSec": 0.8 },
       "a11y": "'내 가게'",
       "legend_stage": false,
+      "sheet_short": false,
       "disclosed_where": "사장님 화면 · 가게 설정 미리 보기"
     },
     {
@@ -309,5 +330,7 @@
     "prefers-reduced-motion 이면 모두 정지 그림(방금 켬 = 정지 고리 · 별 = 정지 별)",
     "시간에 따른 상태(방금 · 곧 닫힘 · 달빛 17~24시 · 제보 06:00 끝)는 모두 시연 시계(demo_now)로 계산해요"
   ],
-  "limits": { "maxFlashPerSec": 2, "maxBreathing": 60, "noRed": true, "maxStack": 3 }
+  "limits": { "maxFlashPerSec": 2, "maxBreathing": 60, "noRed": true, "maxStack": 3 },
+  "areaGlow": { "on": true, "steps": [3, 5, 10], "radius": [0.9, 1.05, 1.2], "opacity": [0.2, 0.32, 0.45], "pulseSec": 1.2 },
+  "game": { "on": false }
 }

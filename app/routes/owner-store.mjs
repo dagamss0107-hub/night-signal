@@ -15,7 +15,7 @@ const DEVICE_RE = /^[A-Za-z0-9]{22}$/;
 
 export default (ctx) => {
   const bad = (res, msg, status = 400) => ctx.sendJson(res, status, { error: msg });
-  const noDb = (res) => ctx.sendJson(res, 503, { error: '앱 DB 를 못 열어 가게 카드를 쓸 수 없어요' });
+  const noDb = (res) => ctx.sendJson(res, 503, { error: '지금 서버 기록을 열지 못했어요 · 잠시 뒤 다시 해 주세요' });
   const profileOf = (store) => {
     try { return ctx.db.prepare('SELECT * FROM store_profile WHERE store = ?').get(String(store)) || null; } catch { return null; }
   };

@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "source": "서울시 발표 2026-12-15(서울 달빛야장 시범운영 결과)",
+  "note": "매출은 시범 기간 중 가장 높았던 날을 직전 같은 요일과 견준 값(최대) · 1기 6곳 · 내년 상반기 본격 운영 계획",
+  "checked": "2026-12-18"
+ },
+ "areas": {
+  "kondae": {
+   "run": "10/29~11/6",
+   "best": 32
+  },
+  "sinsa": {
+   "run": "11/19~20",
+   "best": 5
+  },
+  "sadang_ogak": {
+   "run": "12/4~5",
+   "best": 20
+  },
+  "sangbong": {
+   "run": null
+  },
+  "changdong": {
+   "run": null
+  },
+  "sadang1": {
+   "run": null
+  }
+ }
+}

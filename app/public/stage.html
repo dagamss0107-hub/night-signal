@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>무대 · 불켜는골목 · 밤장사 신호등</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -55,6 +56,12 @@ html, body { height: 100%; background: #000; overflow: hidden; }
 
 /* 가운데: 서울 밤 별 + 확대 창 */
 .link { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* 골목 빛(J9): 같이 켠 가게 3 · 5 · 10곳마다 골목 표시 뒤 번짐이 커짐 · 단계가 오를 때만 한 번 부풂(깜빡임 아님) */
+.link .sg-glow { transform-box: fill-box; transform-origin: center; }
+.link .sg-glow.up { animation: sgGlowUp 1.2s cubic-bezier(.2, .8, .2, 1) 1; }
+@keyframes sgGlowUp { 0% { transform: scale(.7); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.reduced .link .sg-glow.up { animation: none; }
+@media (prefers-reduced-motion: reduce) { .link .sg-glow.up { animation: none; } }
 .link text { font-size: max(19px, var(--min)); font-family: 'Pretendard', sans-serif; font-weight: 750; paint-order: stroke; stroke: #02030a; stroke-width: 4px; }
 .zoom { position: absolute; left: 736px; top: 494px; width: 736px; height: 404px; z-index: 3; border-radius: 26px; overflow: hidden;
   border: 1px solid rgba(255,255,255,.16); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 6px rgba(255,181,71,.05); background: #05070d; }
@@ -159,6 +166,7 @@ body.is-portrait .portrait { display: block; padding: 0 0 2.5em; font-size: clam
   .portrait .psrc { grid-column: 1 / -1; }
 }
 </style>
+<link rel="stylesheet" href="/theme.css?v=1">
 </head>
 <body>
 <div class="fit" id="fit">
@@ -183,14 +191,14 @@ body.is-portrait .portrait { display: block; padding: 0 0 2.5em; font-size: clam
   <div class="zoom" id="zoomWin">
     <div id="zm" aria-label="성수역 ~ 건대입구역 확대 지도"></div>
     <div class="zt">성수역 ~ 건대입구역 · 2호선 한 정거장(약 1.2km)</div>
-    <div class="zero hidden" id="zero"><b>아직 켠 불이 없어요</b><span>QR을 찍고 [엽니다]를 누르면 여기에 첫 불이 켜져요</span></div>
+    <div class="zero hidden" id="zero"><b>아직 켠 불이 없어요</b><span>QR을 찍고 [오늘 밤 열게요]를 누르면 여기에 첫 불이 켜져요</span></div>
   </div>
   <div class="feat off" id="feat" aria-hidden="true"><h3>기능 지도 · 지금 이 앱에서 되는 것<small>● 돌아감 · ◌ 시안 · ○ 시범 제안</small></h3><div class="fl" id="featList"></div></div>
 
   <div class="dim" aria-hidden="true"></div>
   <div class="phone-col" id="phoneCol">
     <div class="phone-f"><div class="scr"><iframe id="phone" title="손님 화면(시연 · 자동으로 넘어감)" tabindex="-1"></iframe></div></div>
-    <div class="qr"><img src="/qr-try.png" alt="체험 QR — 휴대폰 카메라로 찍기"><div class="tx">휴대폰으로 찍고 [엽니다]를 눌러 보세요 — 무대에 불이 켜져요</div><div class="qs">설치 없이 · 위치는 저장하지 않아요</div></div>
+    <div class="qr"><img src="/qr-try.png" alt="체험 QR — 휴대폰 카메라로 찍기"><div class="tx">휴대폰으로 찍고 [오늘 밤 열게요]를 눌러 보세요 — 무대에 불이 켜져요</div><div class="qs">설치 없이 · 위치는 저장하지 않아요</div></div>
   </div>
 
   <div class="botl">
@@ -214,7 +222,7 @@ body.is-portrait .portrait { display: block; padding: 0 0 2.5em; font-size: clam
     <div class="pl">시연 <b id="pSeed">0</b> · 방금 켠 가게 <b id="pNew">0</b> · 체험한 사람 <b id="pTry">0</b>명 · QR 들어온 사람 <b id="pQr">0</b>명</div>
     </div>
     <div class="pbars"><div class="bars" id="pBars"></div></div>
-    <div class="pqr"><img src="/qr-try.png" alt="체험 QR — 휴대폰 카메라로 찍기"><div><b>휴대폰으로 찍고 [엽니다]를 눌러 보세요 — 무대에 불이 켜져요</b><small>설치 없이 · 위치는 저장하지 않아요</small><a href="/try">이 기기에서 바로 체험 ›</a></div></div>
+    <div class="pqr"><img src="/qr-try.png" alt="체험 QR — 휴대폰 카메라로 찍기"><div><b>휴대폰으로 찍고 [오늘 밤 열게요]를 눌러 보세요 — 무대에 불이 켜져요</b><small>설치 없이 · 위치는 저장하지 않아요</small><a href="/try">이 기기에서 바로 체험 ›</a></div></div>
    </div>
    <div class="pc">
     <div class="pmap" id="pMap"></div>

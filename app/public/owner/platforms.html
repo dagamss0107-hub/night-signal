@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="ko" data-theme="night">
+<html lang="ko" data-theme="night" data-page="paper" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#f6f1e7" data-old="#06080f">
 <title>지도 앱 정보 고치러 가기 · 밤장사 신호등</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
+<script src="/guide.js" defer></script>   <!-- 방문 수 세기 · 사용 방법(12/18 J30 · 이 화면은 판이 저절로 안 뜸) -->
 <style>
   /* 플랫폼 바로가기 — 정적 화면 · 공식 관리 화면을 새 탭으로 열기만 함(비밀번호 칸 0) */
   .until { display: grid; gap: 12px; }
@@ -29,6 +31,12 @@
     .prow { grid-template-columns: 44px minmax(0, 1fr) auto; }
     .prow .btn { grid-column: auto; width: auto; min-width: 96px; }
   }
+  .gift { padding: 12px 0 8px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+  .gift:first-of-type { border-top: 0; padding-top: 0; }
+  .gift b { font-size: 18px; font-weight: 800; }
+  .gift p { font-size: 16px; line-height: 1.5; word-break: keep-all; }
+  .gsub { font-size: 14px !important; color: var(--sub); line-height: 1.55; word-break: keep-all; }
+  .gift a { display: inline-flex; align-items: center; min-height: var(--tap); width: max-content; max-width: 100%; font-weight: 750; color: var(--lamp-ink); text-decoration: underline; text-underline-offset: 3px; }
   details.more summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: var(--tap); font-size: 17px; font-weight: 800; }
   details.more summary::-webkit-details-marker { display: none; }
   details.more summary::after { content: '열기'; font-size: 14px; font-weight: 600; color: var(--sub); }
@@ -36,7 +44,47 @@
   details.more .plist { margin-top: 10px; }
   @media (min-width: 960px) { .stick-col { position: sticky; top: 84px; display: grid; gap: 20px; } }
   @media (max-width: 959px) { .stick-col { display: grid; gap: 14px; } }
+  /* ════ V3 플랫폼 바로 가기 · 상품권 — 통과본 문법(종이 · 줄로만 나눔 · 먹 단추 하나 · 12/18 밤) · 전부 ?skin=v2 뒤 ════ */
+  html[data-skin="v2"] body.is-owner { color-scheme: light; }
+  html[data-skin="v2"] body.is-owner, html[data-skin="v2"] .is-owner :is(.paper, [data-paper]) { --lamp-ink: var(--ink); }   /* 종이 위 강조 글 = 먹색 */
+  html[data-skin="v2"] .is-owner .doc { max-width: 1040px; gap: 0; padding: var(--sp-4) var(--pad) var(--sp-8); }
+  html[data-skin="v2"] .is-owner .doc-head { margin-bottom: var(--sp-6); }
+  html[data-skin="v2"] .is-owner .doc-head h1 { font-size: var(--fs-h1c); word-break: keep-all; }
+  html[data-skin="v2"] .is-owner .doc-head p { margin-top: var(--sp-3); font-size: var(--fs-body); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .card { padding: var(--sp-6) 0 var(--sp-7); }
+  html[data-skin="v2"] .is-owner .card .h2 { margin: 0 0 var(--sp-4) !important; font-size: var(--fs-h3); }   /* !important = 줄의 inline margin-bottom */
+  html[data-skin="v2"] .is-owner :is(.doc-grid, .stack-y, .stick-col) { gap: 0; }
+  html[data-skin="v2"] .is-owner .btn.lampb { background: var(--ink); color: #fff; }
+  html[data-skin="v2"] .is-owner .chips { margin-left: calc(-1 * var(--sp-3)); }   /* 테두리 없는 고르는 글 — 글자를 제목 선에 맞춤 */
+  html[data-skin="v2"] .is-owner .result { padding: 0 0 var(--sp-4); border: 0; background: none; }
+  html[data-skin="v2"] .is-owner .result.ok::before { color: var(--text); }
+  html[data-skin="v2"] .is-owner .foot a { display: inline !important; padding: var(--sp-4) 0; }   /* !important = 줄의 inline style(inline-flex) · 누르는 곳 44px 그대로 */
+  html[data-skin="v2"] .is-owner .foot { max-width: 1040px; }
+  html[data-skin="v2"] .is-owner :focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: var(--sp-1); }
+  @media (min-width: 960px) { html[data-skin="v2"] .is-owner .doc-grid.two { column-gap: var(--sp-9); } html[data-skin="v2"] .is-owner .doc { padding-top: var(--sp-7); } }
+  html[data-skin="v2"] .is-owner .doc div.keep { display: block; margin: 0 0 var(--sp-5); padding: 0; border: 0; background: none; font-size: var(--fs-cap); font-weight: 500; color: var(--sub); } html[data-skin="v2"] .is-owner .doc div.keep::before { display: none; }
+  html[data-skin="v2"] .is-owner .until { gap: var(--sp-3); }
+  html[data-skin="v2"] .is-owner .until .h2 { margin: 0 !important; }
+  html[data-skin="v2"] .is-owner section.until div.big { display: block; min-height: 0; padding: 0; background: none; text-align: left; font-size: var(--fs-num-l); font-weight: 800; line-height: 1.2; letter-spacing: -.05em; color: var(--text); }
+  html[data-skin="v2"] .is-owner section.until div.big small { display: block; letter-spacing: var(--ls-body); line-height: var(--lh-body); margin-top: var(--sp-1); font-size: var(--fs-cap); font-weight: 500; color: var(--sub); }
+  html[data-skin="v2"] .is-owner .until #copyBtn { width: 100%; min-height: 60px; border-radius: var(--r-btn); font-size: var(--fs-lead); }
+  html[data-skin="v2"] .is-owner .copied { font-size: var(--fs-body); font-weight: 600; min-height: 0; }
+  html[data-skin="v2"] .is-owner .naver-now { padding: 0; border: 0; background: none; font-size: var(--fs-body); } html[data-skin="v2"] .is-owner .naver-now .src-tag { border: 0; padding: 0; background: none; font-size: var(--fs-cap); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .plist { gap: 0; }
+  html[data-skin="v2"] .is-owner .prow { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-4); padding: var(--sp-4) 0; border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; }
+  html[data-skin="v2"] .is-owner .prow .logo { display: none; }   /* 색은 불빛 하나 — 이름 글로 충분 */
+  html[data-skin="v2"] .is-owner .prow .tx b { font-size: var(--fs-body); font-weight: 700; }
+  html[data-skin="v2"] .is-owner .prow .btn { grid-column: auto; width: auto; min-width: 0; min-height: var(--tap); padding: 0 var(--sp-1); border: 0; background: none; font-size: var(--fs-body); font-weight: 700; } html[data-skin="v2"] .is-owner .prow .btn::after { content: '›'; }
+  html[data-skin="v2"] .is-owner details.more summary { font-size: var(--fs-h3); }
+  html[data-skin="v2"] .is-owner details.more summary::after { font-size: var(--fs-cap); }
+  html[data-skin="v2"] .is-owner .gift { gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner .gift b { font-size: var(--fs-body); font-weight: 700; } html[data-skin="v2"] .is-owner .gift a { font-size: var(--fs-body); text-decoration-thickness: var(--bw); text-underline-offset: var(--sp-1); }
+  html[data-skin="v2"] .is-owner #giftCard > .gsub { padding-top: var(--sp-4); border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner .doc ul.dots li { padding-left: 0; } html[data-skin="v2"] .is-owner .doc ul.dots li::before { display: none; }
+  html[data-skin="v2"] .is-owner :is(.prow .btn, .gift a, details.more summary):active { opacity: .6; }
+  @media (min-width: 960px) { html[data-skin="v2"] .is-owner .stick-col .card { border-top: 0; padding-top: 0; } }
 </style>
+<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
 </head>
 <body class="is-owner">
 <div class="sky"></div>
@@ -53,7 +101,7 @@
 
   <div class="doc-grid two">
     <div class="stick-col">
-      <div class="keep">우리 앱은 비밀번호를 받지 않아요 · 아래 단추는 각 서비스의 공식 관리 화면을 새 탭으로 열기만 해요</div>
+      <div class="keep">우리 앱은 비밀번호를 받지 않아요. 아래 단추는 각 서비스의 공식 관리 화면을 새 탭으로 열기만 해요</div>
 
       <section class="card until" aria-label="오늘 닫는 시각">
         <div class="h2">오늘 닫는 시각</div>
@@ -75,25 +123,42 @@
         <div class="plist">
           <div class="prow">
             <span class="logo" style="background:#03c75a" aria-hidden="true">N</span>
-            <span class="tx"><b>네이버 스마트플레이스</b><small>네이버 지도 · 플레이스에 보이는 영업시간 · 로그인 뒤 내 업체를 고르세요</small></span>
+            <span class="tx"><b>네이버 스마트플레이스</b><small>로그인한 뒤 내 업체를 고르세요</small></span>
             <a class="btn ghost sm" href="https://new.smartplace.naver.com/bizes" target="_blank" rel="noopener noreferrer">열기</a>
           </div>
           <div class="prow">
             <span class="logo" style="background:#fee500;color:#191919" aria-hidden="true">K</span>
-            <span class="tx"><b>카카오맵 매장관리</b><small>카카오비즈니스 파트너센터로 합쳐졌어요 · 로그인 뒤 내 매장을 고르세요 · 고치면 심사를 거쳐요</small></span>
+            <span class="tx"><b>카카오맵 매장관리</b><small>로그인한 뒤 내 매장을 고르세요. 고치면 심사를 거쳐요</small></span>
             <a class="btn ghost sm" href="https://business.kakao.com/" target="_blank" rel="noopener noreferrer">열기</a>
           </div>
           <div class="prow">
             <span class="logo" style="background:#4285f4" aria-hidden="true">G</span>
-            <span class="tx"><b>구글 비즈니스 프로필</b><small>구글 지도 · 검색에 보이는 영업시간 · 로그인 뒤 내 가게를 고르세요</small></span>
+            <span class="tx"><b>구글 비즈니스 프로필</b><small>로그인한 뒤 내 가게를 고르세요</small></span>
             <a class="btn ghost sm" href="https://business.google.com/locations" target="_blank" rel="noopener noreferrer">열기</a>
           </div>
           <div class="prow">
             <span class="logo" style="background:#ff6f0f" aria-hidden="true">당</span>
-            <span class="tx"><b>당근 비즈프로필</b><small>당근 동네 지도 · 휴대폰은 당근 앱 › 나의 당근 › 나의 비즈니스 › 비즈프로필 관리</small></span>
+            <span class="tx"><b>당근 비즈프로필</b><small>휴대폰은 당근 앱 › 나의 당근 › 나의 비즈니스 › 비즈프로필 관리</small></span>
             <a class="btn ghost sm" href="https://business.daangn.com/profiles" target="_blank" rel="noopener noreferrer">열기</a>
           </div>
         </div>
+      </section>
+
+      <section class="card" id="giftCard" aria-label="상품권 받기">
+        <div class="h2">상품권 받기</div>
+        <div class="gift">
+          <b>온누리상품권</b>
+          <p id="gOn" role="status">가맹점 명단에 있는지 보고 있어요</p>
+          <p class="gsub">전통시장, 상점가, 골목형상점가 안에 있는 가게가 대상이에요. 등록신청서와 가게 안팎 사진을 지방중소벤처기업청에 내면 7일 안에 알려 주고, 등록하면 3년 동안이에요.</p>
+          <a href="https://www.semas.or.kr" target="_blank" rel="noopener noreferrer">온누리상품권 공식 안내 ›</a>
+        </div>
+        <div class="gift">
+          <b>달빛상품권</b>
+          <p id="gDal" role="status">가맹점 명단에 있는지 보고 있어요</p>
+          <p class="gsub">달빛야장 6곳과 그 동네의 서울사랑상품권 가맹점에서 오후 5시부터 밤 12시까지 쓰는 상품권이에요. 사업자등록증이 있는 서울 가게면 서울페이+ 앱의 [가맹점 서비스 신청]이나 신청 홈페이지에서 신청해요. 안내 전화 1600-6120</p>
+          <a href="https://seoulpay.appplay.co.kr" target="_blank" rel="noopener noreferrer">서울사랑상품권 가맹점 신청 ›</a>
+        </div>
+        <p class="gsub">가맹 여부는 기관이 정해요. 업종이나 매출에 따라 안 될 수 있고, 달빛상품권은 다 팔리면 끝나요. 손님 카드에는 늘 '결제 전 가게에 확인'이 같이 적혀요. 2026-12-18에 공식 안내를 보고 적었어요.</p>
       </section>
 
       <section class="card" aria-label="배달 앱 3곳">
@@ -125,14 +190,14 @@
           <li>닫는 시각을 복사해 두고 지도 앱마다 붙여 넣으세요</li>
           <li>카카오는 고친 뒤 심사를 거쳐서 바로 안 바뀔 수 있어요<small>자주 늦게 여신다면 평소 영업시간을 바꿔 두는 편이 편해요</small></li>
           <li>오늘만 늦게 여셨다면 내일 원래 시각으로 되돌리세요</li>
-          <li>우리 손님 지도에는 [엽니다]를 누른 시각까지 불이 켜져요<small>지도 앱 정보는 우리 앱이 대신 고치지 않아요</small></li>
+          <li>우리 손님 지도에는 오늘 밤 열기로 누른 시각까지 불이 켜져요<small>지도 앱 정보는 우리 앱이 대신 고치지 않아요</small></li>
         </ul>
       </section>
     </div>
   </div>
 </main>
 
-<p class="foot" style="padding-bottom:40px">각 서비스 이름과 관리 화면 주소는 2026-12-15 에 열리는 것을 확인했어요 · 주소가 바뀌었으면 그 서비스 앱에서 '사장님 · 비즈니스' 메뉴를 찾아 주세요 · <a href="/privacy" style="text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center">개인정보</a></p>
+<p class="foot" style="padding-bottom:40px">각 서비스 이름과 관리 화면 주소는 2026-12-15에 열리는 것을 확인했어요 · 주소가 바뀌었으면 그 서비스 앱에서 '사장님 · 비즈니스' 메뉴를 찾아 주세요 · <a href="/privacy" style="text-decoration:underline;text-underline-offset:3px;display:inline-flex;min-height:44px;align-items:center">개인정보</a></p>
 
 <script src="/common.js"></script>
 <script src="/owner/platforms.js"></script>

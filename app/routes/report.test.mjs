@@ -145,3 +145,32 @@ test('사장님 가게 카드 — 저장은 확인 전 · 확인 뒤 stores-all 
   assert.equal((await call(R, 'GET', '/api/alley/seongsu_stn')).body.help.on, false);
   assert.equal((await call(R, 'GET', '/api/alley/nowhere')).status, 404);
 });
+
+test('제보 한도(12/18 보안 6번) — 같은 IP(행사장 와이파이)에서 100명이 제보해도 안 막힘 · 10분 150건을 넘기면 429 · 다시 누르기 · 다른 IP 는 그대로 · 하룻밤 전체 5,000건', async () => {
+  const { REPORT_LIMIT } = await import('./report.mjs');
+  let t = Date.parse('2026-12-18T21:00:00+09:00');
+  const ctx = makeCtx({ realNow: () => t });
+  ctx.realNow = () => t;
+  const R = all(ctx);
+  const H = { 'x-forwarded-for': '203.0.113.9' };
+  const send = (device, store, type = 'lit', headers = H) => call(R, 'POST', '/api/report', { body: { device, store, type }, headers });
+  // 100명이 한 가게씩(가게는 3곳을 돌아가며) — 전부 200
+  for (let i = 0; i < 100; i++) assert.equal((await send(dev(`rp${i}`), ['K1', 'K2', 'K3'][i % 3])).status, 200, `${i}번째`);
+  assert.equal((await lights(R, '?area=kondae')).lights.filter((l) => l.kind === 'tip').length, 3);
+  for (let i = 100; i < REPORT_LIMIT.ipNew; i++) assert.equal((await send(dev(`rp${i}`), 'K1')).status, 200);
+  const over = await send(dev('rpX'), 'K1');
+  assert.equal(over.status, 429);
+  assert.equal(over.body.why, 'too_many');
+  assert.equal((await send(dev('rp0'), 'K1')).body.dup, true);                                     // 이미 알린 것을 다시 누름 = 200
+  assert.equal((await send(dev('rpY'), 'K1', 'lit', { 'x-forwarded-for': '198.51.100.7' })).status, 200);   // 다른 IP
+  t += 10 * 60000 + 1000;
+  assert.equal((await send(dev('rpX'), 'K1')).status, 200);                                        // 10분 뒤 풀림
+  // 하룻밤 전체 한도: 줄을 채우면 새 제보는 429(IP 를 바꿔도)
+  const biz = ctx.bizNow();
+  const ins = ctx.db.prepare('INSERT OR IGNORE INTO reports (store, biz_date, type, device, at) VALUES (?, ?, ?, ?, ?)');
+  const n0 = ctx.db.prepare('SELECT COUNT(*) AS n FROM reports WHERE biz_date = ?').get(biz).n;
+  for (let i = n0; i < REPORT_LIMIT.nightAll; i++) ins.run('K2', biz, 'lit', dev(`fill${i}`), 'x');
+  const full = await send(dev('rpZ'), 'K3', 'lit', { 'x-forwarded-for': '192.0.2.1' });
+  assert.equal(full.status, 429);
+  assert.equal(full.body.why, 'night_full');
+});

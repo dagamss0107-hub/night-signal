@@ -59,7 +59,7 @@ function drawHelp(h) {
     const on = a.help && !off.has(key);
     const abc = ['A', 'B', 'C'].filter((k) => a[k]).join(' · ') || '해당 없음';
     return `<div class="al${on ? ' on' : ''}"><b>${esc(a.label)}</b>${on ? '<span class="pill help-t">응원 골목</span>' : off.has(key) && a.help ? '<span class="pill grey-t">상인회가 끔</span>' : ''}
-      <small>${esc(a.se || '')} · 밤 21~24시 매출 2023 → 2025 ${a.night_change_pct > 0 ? '+' : '−'}${Math.abs(a.night_change_pct)}% · 점포당 하루 밤 ${Math.round(a.night_per_store_day_won).toLocaleString('ko-KR')}원 · 맞은 조건 ${abc}</small></div>`;
+      <small>${esc(a.se || '')} · 밤 9~12시 매출 2023 → 2025 ${a.night_change_pct > 0 ? '+' : '−'}${Math.abs(a.night_change_pct)}% · 점포당 하루 밤 ${Math.round(a.night_per_store_day_won).toLocaleString('ko-KR')}원 · 맞은 조건 ${abc}</small></div>`;
   }).join('');
   $('helpSrc').textContent = m.source || '';
 }
@@ -75,7 +75,25 @@ function drawFeatures(list) {
   $('features').classList.remove('hidden');
 }
 
+// 새 판(?skin=v2): 신호 식만 펼쳐 두고 나머지 구역은 제목 줄로 접음 — 넓은 화면과 #help 처럼 짚어 들어온 구역은 펼친 채 · 글 · 숫자 · 출처는 그대로
+const V2 = document.documentElement.getAttribute('data-skin') === 'v2';
+const openHash = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (!t) return; const d = t.querySelector('details.v2-sec'); if (d) d.open = true; t.scrollIntoView(); };
+function v2Fold() {
+  const wide = matchMedia('(min-width: 900px)').matches;
+  document.querySelectorAll('main .card[id]').forEach((sec) => {
+    const h = sec.querySelector(':scope > .h2');
+    if (!h || sec.id === 'formula') return;
+    const d = document.createElement('details'); d.className = 'v2-sec'; d.open = wide;
+    const sm = document.createElement('summary'); d.append(sm);
+    [...sec.childNodes].forEach((n) => { if (n !== h) d.append(n); });
+    sm.append(h); sec.append(d);
+    if (sec.id === 'sources') { const q = document.createElement('p'); q.className = 'v2-sub'; q.textContent = [...sec.querySelectorAll('.srcg:not(.v2-only) > b')].map((b) => b.firstChild.textContent.trim()).join(', '); sec.append(q); const sync = () => q.classList.toggle('hidden', d.open); d.addEventListener('toggle', sync); sync(); }   // 접혀 있어도 출처 이름은 보이게
+  });
+  addEventListener('hashchange', openHash);
+}
+
 async function start() {
+  if (V2) v2Fold();
   const [lg, help, feats, train] = await Promise.all([get('/api/legend'), get('/api/help-alleys'), get('/api/features'), get('/api/lasttrain/table?area=kondae')]);
   drawLegend(lg);
   drawHelp(help);
@@ -101,7 +119,8 @@ async function start() {
       $('srcNaver').textContent = `${all.naver.stores ? `가게 ${all.naver.stores.toLocaleString('ko-KR')}곳 · ` : ''}카드에 딱지를 붙여 보여요 · 사장님이 넣은 값이 먼저예요`;
     }
   }
-  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+  if (V2) openHash();
+  else if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   window.__howReady = true;
 }
 start();

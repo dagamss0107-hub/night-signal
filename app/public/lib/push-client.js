@@ -45,7 +45,7 @@
       }
       if (!window.isSecureContext) return { ok: false, reason: 'insecure', message: 'https 주소에서만 알림을 켤 수 있어요' };
       if (isIos() && !standalone()) {
-        return { ok: false, reason: 'ios_home', message: '아래 공유 단추 → 홈 화면에 추가 → 홈 화면 아이콘으로 열면 알림을 켤 수 있어요' };
+        return { ok: false, reason: 'ios_home', message: '아래 공유 단추 › 홈 화면에 추가 › 홈 화면 아이콘으로 열면 알림을 켤 수 있어요' };
       }
       if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
         return { ok: false, reason: 'unsupported', message: '이 브라우저는 알림을 받지 못해요 · 크롬으로 열어 주세요' };
@@ -60,7 +60,7 @@
         return { ok: false, reason: 'dismissed', message: '알림 허락 창이 닫혔어요 · 한 번 더 눌러 [허용]을 골라 주세요' };
       }
       if (perm !== 'granted') {
-        return { ok: false, reason: 'denied', message: '알림이 막혀 있어요 · 주소창 왼쪽 자물쇠 → 알림 허용 뒤 다시 눌러 주세요' };
+        return { ok: false, reason: 'denied', message: '알림이 막혀 있어요 · 주소창 왼쪽 자물쇠 › 알림 허용 뒤 다시 눌러 주세요' };
       }
 
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });

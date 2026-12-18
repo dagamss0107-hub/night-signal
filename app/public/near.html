@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="ko" data-theme="night">
+<html lang="ko" data-theme="night" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
+<style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#0d0f13" data-old="#05070d">
 <title>불 켜진 골목 · 가까운 불 켜진 가게 · 밤장사 신호등</title>
+<!-- 링크 미리보기(카톡 · 문자 · SNS) — 그림 바꾸면 ?v= 숫자를 올림(카카오가 옛 그림을 기억함) · 12/18 -->
+<meta name="description" content="손님 불 켜진 골목 지도 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤장사 신호등">
+<meta property="og:title" content="밤장사 신호등 · 불켜는골목">
+<meta property="og:description" content="손님 불 켜진 골목 지도 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:url" content="https://desktop-ns2ti4d.taile869cc.ts.net/near">
+<meta property="og:image" content="https://desktop-ns2ti4d.taile869cc.ts.net/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="서울 밤 지도 위 불빛과 밤장사 신호등 이름">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/ui.css">
 <style>
@@ -24,7 +39,11 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
 .rowx + .rowx { padding-top: 8px; }
 .mchip.on .cnt { color: inherit; }
 .mchip.pick::after { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: .7; }
+.mchip.home svg { width: 20px; height: 20px; flex: none; }
+@media (max-width: 639px) { .mchip.home span { display: none; } .mchip.home { padding: 0 12px; } }   /* 휴대폰은 집 그림만(이름은 읽어 주기용으로 aria-label) · 넓으면 글도 */
 .mchip .moon { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset -3px 1px 0 0 var(--dalbit); transform: rotate(-20deg); flex: none; }
+/* 미니게임 칩(J16 · light-rules.json game.on 일 때만 보임) */
+.mchip .gdot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--lamp2); box-shadow: 0 0 8px rgba(255,181,71,.6); flex: none; }
 .mchip .me-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--me); border: 2px solid #fff; flex: none; }
 .say { margin: 8px 12px 0; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text); background: rgba(12, 16, 28, .86); border: 1px solid rgba(255,255,255,.12); width: fit-content; max-width: calc(100% - 24px); word-break: keep-all; }
 
@@ -35,6 +54,18 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
 .strip h2 { font-size: 16px; font-weight: 800; letter-spacing: -.02em; padding: 0 14px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .strip h2 b { color: var(--lamp); }
 .strip h2 small { font-size: 14px; font-weight: 600; color: var(--sub); }
+/* 초대(J31 · 12/18): 목록 머리 [친구에게 보내기] · 내가 보낸 링크로 들어온 분 수(0 이면 숨김) */
+.strip h2 { flex-wrap: nowrap; }
+.strip h2 > span { flex: none; }
+.strip h2 small { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip h2 .sharebtn { margin-left: auto; min-height: var(--tap); padding: 0 4px; font-size: 14px; font-weight: 750; color: var(--lamp2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--lamp2) 45%, transparent); white-space: nowrap; }
+.invn { padding: 4px 14px 0; font-size: 14px; font-weight: 650; color: var(--sub); }
+/* 골목 빛 한 줄(같이 켠 가게 3 · 5 · 10곳마다 골목 전체가 한 단계씩 밝아짐 · 색으로만 말하지 않게 글로도) */
+.glowtx { padding: 2px 14px 0; font-size: 14px; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 6px; word-break: keep-all; }
+.glowtx::before { content: ''; width: 12px; height: 12px; border-radius: 50%; flex: none; background: radial-gradient(circle, rgba(255,201,121,.55), rgba(255,138,31,0) 70%); }
+.glowtx.on { color: var(--lamp2); }
+.glowtx.on::before { background: radial-gradient(circle, #FFC979, rgba(255,138,31,.35) 55%, rgba(255,138,31,0) 75%); box-shadow: 0 0 10px rgba(255,181,71,.6); }
+.arealist .pill.glow-t { color: var(--lamp2); background: rgba(255,181,71,.1); border: 1px solid rgba(255,181,71,.35); }
 .strip .dal { padding: 2px 14px 0; font-size: 14px; color: var(--sub); display: flex; align-items: center; gap: 6px; }
 .strip .dal i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset -3px 1px 0 0 var(--dalbit); transform: rotate(-20deg); flex: none; }
 /* 덜 붐비는 골목부터(누르면 골목 고르기 판) */
@@ -53,6 +84,7 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
 .ncard .n { font-size: 16px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; }
 .ncard .n::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 8px var(--lamp); flex: none; }
 .ncard.tip .n::before { background: #fff; box-shadow: 0 0 0 2px #0e1322, 0 0 0 3px rgba(255,255,255,.6); }
+.ncard .k .kt { font-style: normal; color: var(--trial); font-weight: 750; }   /* 체험 · 테스트 매장 딱지(J44) */
 .ncard .k { font-size: 14px; color: var(--sub); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ncard .t { font-size: 14px; font-weight: 750; color: var(--lamp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ncard.on { border-color: var(--lamp); }
@@ -76,18 +108,32 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
 .sheet .x { position: absolute; right: 10px; top: 12px; }
 .sheet .tiny { margin-top: 10px; }
 
+/* 내 체험 불 · 내 가게 불(near.js markMine · 12/18 사용성): 보라 = 시연 · 체험 약속 · 고리는 한 번만 퍼지고 머묾 · 번짐 없음 */
+.mytrial { position: absolute; z-index: 2; width: 0; height: 0; }
+.mytrial i { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid var(--trial); }
+.mytrial b { position: absolute; left: var(--shift, 0px); bottom: 24px; transform: translateX(-50%); padding: 4px 10px; border-radius: 8px; background: var(--trial); color: #1B1340; font-size: 14px; font-weight: 800; line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; }
+.mytrial.sure i { border-color: var(--lamp); }
+.mytrial.sure b { background: var(--lamp); color: #1b1203; }
+@media (prefers-reduced-motion: no-preference) { .mytrial.once i { animation: mytrial 1.6s cubic-bezier(.2, .8, .2, 1) .5s 1 both; } }
+@keyframes mytrial { 0% { transform: scale(.3); opacity: 0; } 45% { transform: scale(1.7); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+/* 체험에서 막 넘어온 때는 카드를 낮게 열어 지도 속 내 불이 보이게(아래 줄은 카드 안에서 내려 봄) */
+@media (max-width: 639px) { body.arrive #sheet { max-height: 56vh; } }
+
 /* 좁은 휴대폰(420px 아래): 칩 두 줄이 옆으로 안 잘리게 조금 촘촘하게 · 골목 이름이 길면 그 칩만 말줄임 */
 @media (max-width: 420px) {
   .rowx { gap: 6px; padding-left: 10px; padding-right: 10px; }
   .rowx .mchip { padding: 0 10px; font-size: 14px; gap: 5px; }
-  #areaBtn { flex: 0 1 auto; min-width: 96px; }
+  #areaBtn { flex: none; }   /* 칩 줄은 옆으로 밀기 · 골목 이름은 줄이지 않음(12/18 사용 방법 칩이 늘어 원래도 넘침) */
+  #row1.has-play #areaBtn { flex: none; }   /* 게임 칩이 있으면 줄을 옆으로 밀고 골목 이름은 줄이지 않음 */
+  #row1.has-play #areaName { overflow: visible; }
   #areaName { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ── 반응형: 휴대폰 · 태블릿 세로 = 지도 한 판 + 위 띠 + 아래 가로 띠 / 넓은 화면(960px~) = 왼쪽 목록 칸 + 오른쪽 큰 지도 ──
    한 판이 폭에 맞춰 바뀜(PC판 · 모바일판 따로 없음) · 지도는 svgmap 이 크기 바뀜을 보고 다시 그림 */
 .side { display: contents; }
-@media (min-width: 960px) {
+/* 휴대폰 가로(높이 520px 아래 · 폭 640~959px)도 넓은 화면처럼 왼쪽 칸 + 오른쪽 지도 — 위 띠 · 아래 띠가 지도를 가늘게 누르지 않게(J9 · 12/18) */
+@media (min-width: 960px), (orientation: landscape) and (max-height: 520px) and (min-width: 640px) {
   :root { --side: clamp(380px, 30vw, 480px); --cardw: 420px; }
   #map { left: var(--side); transition: none; }
   .side { position: absolute; left: 0; top: 0; bottom: 0; width: var(--side); z-index: 5; display: flex; flex-direction: column; background: #070a13; border-right: 1px solid rgba(255,255,255,.1); }
@@ -102,13 +148,265 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
   #sheet.show { transform: none; }
   #sheet .grab { visibility: hidden; height: 0; margin: 0 0 8px; }
 }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 959px) {
+  :root { --side: 360px; }
+  /* 높이가 낮으니 왼쪽 칸 전체를 한 번에 밀어 보기(목록만 따로 밀지 않음) */
+  .side { overflow-y: auto; overscroll-behavior: contain; }
+  .strip { flex: none; }
+  .cards { flex: none; overflow-y: visible; }
+  .side { scrollbar-width: thin; }
+  /* 칩 줄은 줄바꿈 없이 옆으로 밀기(높이 아끼기) */
+  .rowx { padding-top: 8px; flex-wrap: nowrap; overflow-x: auto; }
+  /* 불빛 카드 = 왼쪽 칸을 위아래로 다 덮음 */
+  #sheet { top: 0; max-height: none; border-radius: 0; }
+  .sheet { max-height: 92vh; }
+}
 @media (min-width: 1280px) {
   /* 목록 옆에 카드 칸이 하나 더 서고 지도는 그만큼 비켜남(누른 불이 카드에 안 가림) */
   #sheet { left: var(--side); top: 0; bottom: 0; width: var(--cardw); max-height: none; border-radius: 0; border-width: 0 1px 0 0; padding-top: 18px; box-shadow: 20px 0 60px rgba(0,0,0,.45); transform: translateX(-28px); opacity: 0; transition: transform .3s, opacity .3s, visibility 0s linear .3s; }
   #sheet.show { transform: none; opacity: 1; transition: transform .3s, opacity .3s; }
   body.card-open #map { left: calc(var(--side) + var(--cardw)); }
 }
+/* ═══ 새 판(통과본 04 · 12/18 다감님 검수 · inbox/muse/design-review/04-near.html) — html[data-skin="v2"] 일 때만 · 없으면 위 규칙 그대로 ═══
+   값은 theme.css 변수만(공통 부품 .big .hook .under .sign-on .sign-sub) · 그리는 일은 lib/near-skin.js · 표 밖 값은 옆에 까닭 */
+html[data-skin="v2"] body { background: var(--bg); }
+/* 안 쓰는 옛 줄(자리는 남김 · 대리 단추가 누름) */
+html[data-skin="v2"] :is(#tband, #row1, #row2, #glowTx, #prom, #dal, #invN), html[data-skin="v2"] .strip > h2, html[data-skin="v2"] .strip .gl-bell { display: none !important; }
+/* 휴대폰: 한 화면 = 머리줄 · 한 문장 · 골목길 · 후킹 · 큰 단추 하나 · 작은 글 */
+html[data-skin="v2"] .side { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--bg); }
+html[data-skin="v2"] .top { position: static; flex: none; padding: 0 var(--pad); background: var(--bg); }
+html[data-skin="v2"] .v3head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 52px; }   /* 52px = 네 화면 공통 머리줄 높이(theme.css .bar) */
+html[data-skin="v2"] .v3place { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; min-height: var(--tap); font-size: var(--fs-body); font-weight: var(--fw-heavy); letter-spacing: -.03em; color: var(--text); white-space: nowrap; }
+html[data-skin="v2"] .v3place::after { content: ''; flex: none; width: 7px; height: 7px; border-right: var(--stroke) solid currentColor; border-bottom: var(--stroke) solid currentColor; transform: rotate(45deg) translateY(-3px); }   /* 7px = 꺾쇠 그림 */
+html[data-skin="v2"] .v3right { display: flex; gap: var(--sp-4); flex: none; }
+html[data-skin="v2"] .v3quiet { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-cap); font-weight: 600; color: var(--sub); text-decoration: none; }
+html[data-skin="v2"] .say { width: auto; max-width: none; margin: 0 0 var(--sp-2); padding: 0; border: 0; border-radius: 0; background: none; font-size: var(--fs-cap); font-weight: 600; line-height: var(--lh-body); color: var(--text); }
+html[data-skin="v2"] .strip { position: static; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 var(--pad) max(var(--sp-2), env(safe-area-inset-bottom)); background: none; }
+html[data-skin="v2"] .strip.away { opacity: 1; transform: none; pointer-events: auto; }
+html[data-skin="v2"] .v3title { margin: var(--sp-2) 0 0; max-width: 8.4em; flex: none; }   /* 8.4em = 통과본처럼 '아직 켜진 골목이 / 있어요.' 두 줄 */
+html[data-skin="v2"] .v3desc { flex: none; max-width: 30em; margin-top: var(--sp-2); font-size: var(--fs-cap); line-height: var(--lh-body); color: var(--sub); text-wrap: pretty; }
+html[data-skin="v2"] .v3desc.hidden { display: none; }
+html[data-skin="v2"] .v3sub { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap); flex: none; font-size: var(--fs-cap); font-weight: var(--fw-strong); color: var(--mute); }
+html[data-skin="v2"] .v3count { min-width: 0; }
+html[data-skin="v2"] .v3count b { margin-right: var(--sp-1); font-weight: inherit; color: var(--lamp); }
+html[data-skin="v2"] .strip .calm { flex: none; width: auto; min-height: var(--tap); margin: 0; padding: 0; gap: var(--sp-2); border: 0; border-radius: 0; background: none; flex-wrap: nowrap; font-size: var(--fs-cap); font-weight: var(--fw-strong); color: var(--sub); white-space: nowrap; }
+html[data-skin="v2"] .strip .calm .now { display: none; }
+html[data-skin="v2"] .strip .calm .go { color: var(--sub); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: var(--sp-1); }
+/* 골목길 판 */
+html[data-skin="v2"] #cards.v3board { position: relative; display: block; flex: 1; min-height: 0; margin: 0 calc(var(--pad) * -1); padding: 0; overflow: hidden auto; scroll-snap-type: none; scrollbar-width: none; overscroll-behavior: contain; border-top: var(--bw) solid rgba(255, 255, 255, .08); border-bottom: var(--bw) solid rgba(255, 255, 255, .08); }   /* 흰색 8% = 통과본의 길 판 위아래 선 */
+html[data-skin="v2"] .v3road { position: relative; overflow: hidden; pointer-events: none; }
+html[data-skin="v2"] .v3road i { position: absolute; background: #fff; }   /* 투명도 3~4.5% 는 near-skin.js street() · 통과본 값 */
+html[data-skin="v2"] .v3road b { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #3A3F47; }   /* 꺼진 가게 점 = 통과본 값(9px · #3a3f47) */
+html[data-skin="v2"] .ncard.v3sign { position: absolute; width: auto; max-width: 100%; min-height: 0; display: block; padding: 0 var(--sp-2) var(--sp-1); border: 0; border-radius: var(--r); background: none; text-align: left; }
+html[data-skin="v2"] .v3sign .sign-on { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; line-height: var(--lh-snug); white-space: nowrap; }
+html[data-skin="v2"] .v3sign .sign-on span { overflow: hidden; text-overflow: ellipsis; }
+html[data-skin="v2"] .v3sign .sign-on i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 5px rgba(255, 178, 36, .16); }   /* 통과본 불 점: 10px + 옅은 고리 5px */
+html[data-skin="v2"] .v3sign .sign-on em { flex: none; font-style: normal; font-size: var(--fs-cap); font-weight: 600; letter-spacing: 0; color: var(--mute); }
+html[data-skin="v2"] .v3sign .sign-sub { display: block; margin-left: 18px; line-height: var(--lh-snug); color: var(--sub); }   /* 18px = 점 10 + 틈 8 · 이름과 왼쪽 선 맞춤 */
+html[data-skin="v2"] .v3gift { margin-left: var(--sp-2); color: var(--lamp-hot); }   /* 상품권 되는 가게 = 마감 시각 옆 밝은 글자(딱지 없음) */
+html[data-skin="v2"] .v3sign:nth-of-type(3n+1) .sign-on { font-size: 22px; }   /* 간판마다 조금 다른 크기(통과본 18~22px) */
+html[data-skin="v2"] .v3sign:nth-of-type(3n) .sign-on { font-size: 18px; }
+html[data-skin="v2"] .v3sign.dim { opacity: .62; }
+html[data-skin="v2"] .v3sign.tip .sign-on i { background: #fff; box-shadow: none; width: 6px; height: 6px; margin: 0 2px; }   /* 손님 제보 = 작은 흰 점 */
+html[data-skin="v2"] .v3sign.on .sign-on { color: var(--lamp); }
+html[data-skin="v2"] .v3none { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--sp-5); display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); }
+html[data-skin="v2"] .v3none a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--text); text-underline-offset: var(--sp-1); }
+/* 후킹 · 큰 단추 · 작은 글 */
+html[data-skin="v2"] .v3foot { flex: none; padding-top: var(--sp-4); }
+html[data-skin="v2"] .v3foot .hook:empty { display: none; }
+html[data-skin="v2"] .v3foot .big[aria-busy="true"] { opacity: .7; }   /* 위치를 받는 동안 눌린 것이 보이게 */
+html[data-skin="v2"] .v3foot .under { margin-top: var(--sp-1); }
+html[data-skin="v2"] .v3foot .under .hidden { display: none; }
+/* 지도로 보기(휴대폰): 머리줄과 아래 단추만 남고 실제 지도가 보임 */
+@media (max-width: 959px) {
+  html[data-skin="v2"].v3-map .v3photo, html[data-skin="v2"].v3-map .v3cap > span { display: none; }   /* 지도 보기에는 사진도 사진 표기도 없음 */
+  html[data-skin="v2"].v3-map .side, html[data-skin="v2"].v3-photo.v3-map .side { background: none; pointer-events: none; }
+  html[data-skin="v2"].v3-map .side > * { pointer-events: auto; }
+  html[data-skin="v2"].v3-photo.v3-map :is(.top, .strip) { background: var(--bg); }
+  html[data-skin="v2"].v3-map .strip { flex: none; margin-top: auto; background: var(--bg); padding-top: var(--sp-3); }
+  html[data-skin="v2"].v3-map :is(.v3title, .v3desc, #cards, .hook) { display: none !important; }
+  html[data-skin="v2"].v3-map .v3sub { min-height: 0; margin-bottom: var(--sp-1); }
+  html[data-skin="v2"].v3-map .v3foot { padding-top: var(--sp-1); }
+  html[data-skin="v2"]:not(.v3-map) #map { visibility: hidden; }
+}
+/* ── 시장 골목 바탕(?hero=market · LOOK.photo.on · 디자인 창 값) — 그림 두 장을 겹쳐 두고 켜진 판만 드러냄 ── */
+html[data-skin="v2"].v3-photo { --cw: 100vw; --txt: 292px; }   /* --cw = 사진 폭 · --txt = 켜진 판 글 묶음 높이 + 12 */
+html[data-skin="v2"].v3-photo .side { background: #070A0E; isolation: isolate; overflow: hidden; }   /* #070A0E = 통과본 사진 밤색(어둠막 색) */
+html[data-skin="v2"].v3-photo :is(.top, .strip) { background: none; }
+.v3photo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.v3photo .roll { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--cw) * 16 / 9); transition: transform .6s cubic-bezier(.45, 0, .25, 1); }   /* 9:16 사진 제 높이 · 화면 높이에 맞춰 늘리지 않음(얼굴이 안 잘리게) */
+.v3photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.v3photo :is(img.lit, .sh.lit) { opacity: 0; transition: opacity .4s; }
+.v3photo .sh { position: absolute; inset: 0; transition: opacity .4s; }
+.v3photo .sh.off { background: linear-gradient(180deg, rgba(7, 10, 14, .35) 0, rgba(7, 10, 14, 0) 10%, rgba(7, 10, 14, .1) 18%, rgba(7, 10, 14, .72) 28%, rgba(7, 10, 14, .6) 40%, rgba(7, 10, 14, .35) 52%, rgba(7, 10, 14, .9) 70%, #070A0E 84%); }
+.v3photo .sh.lit { background: linear-gradient(180deg, rgba(7, 10, 14, .72) 0, rgba(7, 10, 14, .5) 36px, rgba(7, 10, 14, 0) 72px, rgba(7, 10, 14, 0) calc(100% - var(--txt) - 52px), rgba(7, 10, 14, .82) calc(100% - var(--txt) + 40px), rgba(7, 10, 14, .97) calc(100% - 170px), #070A0E calc(100% - 118px)); }   /* 디자인 창 값(844 높이 기준 60 · 71 · 80 · 86%)을 글 자리에서 재서 낮은 화면에서도 얼굴에 안 걸리게 */
+@media (max-width: 959px) and (max-height: 700px) { .v3photo .sh.lit { background: linear-gradient(180deg, rgba(7, 10, 14, .9) 0, rgba(7, 10, 14, .78) 44px, rgba(7, 10, 14, 0) 112px, rgba(7, 10, 14, 0) calc(100% - var(--txt) - 52px), rgba(7, 10, 14, .82) calc(100% - var(--txt) + 40px), rgba(7, 10, 14, .97) calc(100% - 170px), #070A0E calc(100% - 118px)); } }   /* 낮은 휴대폰은 사진을 올려 등불이 화면 밖 · 윗줄 뒤에 흰 간판이 오므로 윗부분만 더 어둡게 */
+html.v3-lit .v3photo .roll { transform: translateY(min(0px, calc(100svh - var(--txt) - var(--cw) * 1.342))); }   /* 1.342 = 사진 속 얼굴 아래 끝(높이의 75.5%) */
+html.v3-lit .v3photo img.lit { opacity: 1; transition: none; animation: nh-on var(--on-dur, .6s) both; }
+html.v3-lit .v3photo .sh.lit { opacity: 1; } html.v3-lit .v3photo .sh.off { opacity: 0; }
+html[data-skin="v2"].v3-photo .v3title { margin-top: clamp(0px, calc(100svh - 706px), 130px); }   /* 문장 = 등불 아래(844 에서 위 190px) · 낮은 화면에서는 사이를 줄임 */
+html[data-skin="v2"].v3-photo .v3desc { font-size: var(--fs-body); color: rgba(255, 255, 255, .86); }   /* 사진 위 설명 = 흰색 86%(시안 값) */
+html[data-skin="v2"].v3-photo .v3sub { color: var(--sub); }
+html[data-skin="v2"].v3-photo #cards.v3board { display: flex; flex-direction: column; border: 0; padding: 0 var(--pad); }
+html[data-skin="v2"].v3-photo #cards .v3sign:first-child { margin-top: auto; }   /* 가게가 적으면 아래로 붙여 사진이 보이게 */
+html[data-skin="v2"].v3-photo .ncard.v3sign, html[data-skin="v2"].v3-photo .v3litp .v3sign { position: static; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: 0; left: auto; }
+html[data-skin="v2"].v3-photo .v3sign .sign-on { font-size: var(--fs-h3); min-width: 0; }
+html[data-skin="v2"].v3-photo .v3sign .sign-sub { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--sp-2); flex: none; margin: 0; font-size: var(--fs-cap); color: #fff; }
+html[data-skin="v2"].v3-photo .v3sign .v3gift { margin: 0; color: var(--lamp-hot); }
+html[data-skin="v2"].v3-photo .v3sign em { color: var(--sub); }
+html[data-skin="v2"].v3-photo .v3none { position: static; margin-top: auto; } html[data-skin="v2"].v3-photo .v3road { display: none; }
+html[data-skin="v2"].v3-photo .v3foot { padding-top: var(--sp-2); }
+html[data-skin="v2"].v3-photo .v3cap { flex-wrap: wrap; gap: 0 var(--sp-4); } html[data-skin="v2"].v3-photo .v3cap > * { white-space: nowrap; }
+html[data-skin="v2"].v3-photo .v3head :is(a, button) { color: #fff; text-shadow: 0 0 6px rgba(7, 10, 14, .9), 0 0 2px rgba(7, 10, 14, .9); }   /* 켜진 등불 위에서도 읽히게(사진 밤색 그림자) */
+html[data-skin="v2"].v3-photo .v3litp { display: none; }
+html.v3-lit.v3-photo .strip > :not(.v3litp, .v3foot), html.v3-lit.v3-photo .v3foot > :not(.v3cap) { display: none !important; }
+html.v3-lit.v3-photo .v3litp { display: block; margin-top: auto; animation: v2late var(--on-dur, .6s) both; }
+html.v3-lit.v3-photo .v3foot { padding-top: 0; }
+html[data-skin="v2"].v3-photo .v3litp .v3title { margin: 0; max-width: none; } html[data-skin="v2"].v3-photo .v3litp .v3desc { margin-top: var(--sp-1); } html[data-skin="v2"].v3-photo .v3litp .v3desc b { color: var(--lamp); font-weight: var(--fw-heavy); }
+html[data-skin="v2"].v3-photo .v3litp .v3sign { margin: var(--sp-2) 0; } html[data-skin="v2"].v3-photo .v3litp .under { margin-top: var(--sp-1); }
+@media (min-width: 960px) { html[data-skin="v2"].v3-photo { --cw: var(--side); } }
+@media (prefers-reduced-motion: reduce) { .v3photo *, html.v3-lit .v3photo img.lit, html.v3-lit.v3-photo .v3litp { transition: none; animation: none; } }
+/* 아주 낮은 휴대폰(주소창까지 보이는 664 · 640): 문장 한 단계 작게 */
+@media (max-width: 959px) and (max-height: 700px) { html[data-skin="v2"] .v3title { max-width: none; font-size: 28px; margin-top: 0; } html[data-skin="v2"] .v3title br { display: none; } html[data-skin="v2"] .v3desc { margin-top: var(--sp-1); } html[data-skin="v2"] .v3foot { padding-top: var(--sp-3); } html[data-skin="v2"] .hook { margin-bottom: var(--sp-2); } }
+/* 지도: 길은 흰색 5 · 9% · 불은 납작한 한 점 + 옅은 고리 한 겹 · 이름은 글자만 */
+html[data-skin="v2"] #map.nightmap { background: var(--bg); }
+html[data-skin="v2"] #map canvas.nm-dust, html[data-skin="v2"] #map .st-s, html[data-skin="v2"] #map .nm-glow { display: none; }
+html[data-skin="v2"] #map .st-m { stroke: #fff; stroke-width: 2px; stroke-opacity: .05; }
+html[data-skin="v2"] #map .st-M { stroke: #fff; stroke-width: 7px; stroke-opacity: .09; }
+html[data-skin="v2"] #map .st-n { font-size: var(--fs-cap); font-weight: 600; fill: var(--mute); stroke: var(--bg); stroke-width: 4px; }
+html[data-skin="v2"] #map .nm-shop { fill: #3A3F47; fill-opacity: 1; r: 1px; }
+html[data-skin="v2"] #map .road.main, html[data-skin="v2"] #map .together { fill: rgba(255, 255, 255, .02); stroke: var(--mute); stroke-width: 1; stroke-dasharray: 1 6; stroke-linecap: round; stroke-opacity: .8; }
+html[data-skin="v2"] #map .nm-lights .lt:not(.lt-tip) { opacity: 0; }
+html[data-skin="v2"] #map .nm-lights .lt:not(.lt-tip) * { fill: transparent; stroke: transparent; animation: none; }   /* 누르는 자리로만 씀(그림은 .v2lamps) */
+html[data-skin="v2"] #map .nm-stn-dot { fill: var(--bg); stroke: var(--sub); stroke-width: 2; stroke-opacity: 1; }
+html[data-skin="v2"] #map .nm-stn { font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--sub); text-shadow: 0 0 3px var(--bg), 0 0 5px var(--bg); }
+html[data-skin="v2"] #map .nm-poi { font-size: var(--fs-cap); font-weight: 600; color: var(--mute); text-shadow: 0 0 3px var(--bg), 0 0 5px var(--bg); }
+html[data-skin="v2"] #map .nm-poi::before { width: 5px; height: 5px; border-radius: 50%; background: var(--unlit); }
+html[data-skin="v2"] #map :is(.nm-poi.park, .nm-poi.hos) { display: none; }
+html[data-skin="v2"] #map .nm-attr { font-weight: var(--fw-body); color: var(--mute); text-shadow: none; }
+html[data-skin="v2"] #map .me-acc { fill: var(--me); fill-opacity: .2; }
+html[data-skin="v2"] #map .me { fill: var(--me); stroke: var(--bg); stroke-width: 2; }
+html[data-skin="v2"] #map .v2lamps { pointer-events: none; }
+html[data-skin="v2"] :is(#map, .v2lg) .v2halo { fill: var(--lamp); fill-opacity: .16; }
+html[data-skin="v2"] :is(#map, .v2lg) .v2dot { fill: var(--lamp); }
+html[data-skin="v2"] :is(#map, .v2lg) .v2shade { fill: #3A3F47; opacity: 0; }
+html[data-skin="v2"] :is(#map, .v2lg) .v2dim { opacity: .5; }
+html[data-skin="v2"] :is(#map, .v2lg) .v2trial { fill: var(--trial); stroke: var(--bg); stroke-width: 1.5; }
+html[data-skin="v2"] #map .v2pick .v2halo { fill-opacity: .4; }
+html[data-skin="v2"] #map .v2nm { font-size: var(--fs-body); font-weight: var(--fw-heavy); letter-spacing: -.035em; fill: var(--lamp-hot); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+html[data-skin="v2"] #map .v2tm { font-size: var(--fs-cap); font-weight: 600; fill: var(--sub); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+html[data-skin="v2"] .mytrial b { padding: 0; border-radius: 0; background: none; color: var(--trial); font-size: var(--fs-body); text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 2px var(--bg); }   /* 알약 없이 글자만 */
+html[data-skin="v2"] .mytrial.sure b { color: var(--lamp); }
+/* 켜진다: 꺼진 점 → 탁 한 번 → 고리가 퍼짐 → 머묾(1.2초 · 처음 보이는 것만 차례로) · 움직임 줄이기면 바로 켜진 꼴 */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="v2"] #map .v2new .v2shade { animation: v2flick 1.2s linear both; animation-delay: var(--d, 0s); }
+  html[data-skin="v2"] #map .v2new .v2halo { transform-box: fill-box; transform-origin: center; animation: v2spread 1.2s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+  html[data-skin="v2"] #map .v2name.v2new { animation: v2late 1.2s linear both; animation-delay: var(--d, 0s); }
+  html[data-skin="v2"] .v3sign.v2new .sign-on { animation: v3on 1.2s linear both; animation-delay: var(--d, 0s); }
+  html[data-skin="v2"] .v3sign.v2new .sign-on i { animation: v3lamp 1.2s linear both; animation-delay: var(--d, 0s); }
+  html[data-skin="v2"] .v3sign.v2new .sign-sub { animation: v2late 1.2s linear both; animation-delay: var(--d, 0s); }
+}
+/* [지금 갈게요] → 그 가게 불빛이 한 번 번짐(공통 길이 --on-dur 0.6초 · 한 번만) */
+html[data-skin="v2"] .side { transition: transform .35s cubic-bezier(.2, .9, .2, 1); }
+html[data-skin="v2"] .v3sign::before { content: ''; position: absolute; left: 13px; top: 14px; width: 0; height: 0; z-index: -1; pointer-events: none; }
+html[data-skin="v2"] .v3sign.v3glow::before { width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 178, 36, .5), rgba(255, 178, 36, .16) 45%, transparent 70%); animation: v3bloom var(--on-dur, .6s) ease-out both; }   /* 불빛색 한 가지가 퍼졌다 사라짐 */
+html[data-skin="v2"] .v3sign.v3glow { z-index: 0; }
+html[data-skin="v2"] .v3sign.v3glow .sign-on { animation: v3warm var(--on-dur, .6s) ease-out both; }   /* 공통 nh-on-text 는 꺼진 색에서 시작해 이미 켜진 가게가 꺼지는 것처럼 보여, 밝아졌다 돌아오는 꼴로 */
+@keyframes v3warm { 0%, 100% { color: var(--lamp-hot); } 25% { color: #FFF6E0; } }   /* #FFF6E0 = 공통 켜지는 빛의 가장 밝은 값 */
+html[data-skin="v2"] #map .v3bloom { transform-box: fill-box; transform-origin: center; animation: v3bloom var(--on-dur, .6s) ease-out both; }
+@keyframes v3bloom { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { html[data-skin="v2"] .side { transition: none; } html[data-skin="v2"] .v3sign.v3glow::before { animation: none; opacity: .5; transform: scale(.6); } html[data-skin="v2"] .v3sign.v3glow .sign-on { animation: none; } html[data-skin="v2"] #map .v3bloom { animation: none; opacity: .5; } }
+@keyframes v2flick { 0% { opacity: 1; } 12% { opacity: 0; } 20% { opacity: .85; } 28%, 100% { opacity: 0; } }
+@keyframes v2spread { 0%, 28% { opacity: 0; transform: scale(.3); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes v2late { 0%, 35% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes v3on { 0% { color: var(--unlit); } 12% { color: var(--lamp-hot); } 20% { color: var(--unlit); } 28%, 100% { color: var(--lamp-hot); } }
+@keyframes v3lamp { 0% { background: #3A3F47; box-shadow: 0 0 0 0 transparent; } 12% { background: var(--lamp); } 20% { background: #3A3F47; } 28% { background: var(--lamp); box-shadow: 0 0 0 0 rgba(255, 178, 36, .16); } 100% { background: var(--lamp); box-shadow: 0 0 0 5px rgba(255, 178, 36, .16); } }
+
+/* 손님 고리 띠(lib/guest-loop.js .gl-band) = 종이 알림 한 장 */
+html[data-skin="v2"] .gl-band { border: 0; border-radius: var(--r-btn); background: var(--hanji); color: var(--ink); box-shadow: none; padding: var(--sp-4) var(--sp-5) var(--sp-2); }
+html[data-skin="v2"] .gl-band :is(span, small) { color: var(--sub-ink); }
+html[data-skin="v2"] .gl-band .gl-acts :is(a, button) { color: var(--ink); text-decoration-color: var(--line); }
+html[data-skin="v2"] .say :is(a, button) { display: inline-flex; align-items: center; min-height: var(--tap); margin-left: var(--sp-2); padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: var(--sp-1); }
+html[data-skin="v2"] .lcard .gl-go:not(:empty) { margin: 0 0 var(--sp-5); gap: var(--sp-2); }
+html[data-skin="v2"] .lcard .btnrow.one.gl-two { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: var(--sp-2); }   /* 첫 단추 = [지금 갈게요] 하나만 크게 · 걷기 안내는 아래 작은 글 */
+html[data-skin="v2"] .lcard .gl-slot .btn { min-height: var(--btn); border: 0; background: var(--ink); color: #fff; font-size: var(--fs-lead); }
+html[data-skin="v2"] .lcard .gl-slot .btn.gl-on { background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--bw) var(--ink); }
+html[data-skin="v2"] .lcard .btnrow.gl-two > .btn.big { min-height: var(--tap); padding: 0; background: none; color: var(--ink); font-size: var(--fs-cap); font-weight: var(--fw-strong); }
+html[data-skin="v2"] .lcard .btnrow.gl-two > .btn.big small { display: none; }
+html[data-skin="v2"] .lcard .btnrow.gl-two:has(+ .gl-go:not(:empty)) > .btn.big { display: none; }   /* 인원을 고르는 동안은 그 줄만 */
+html[data-skin="v2"] .lcard .gl-party .btn { border-radius: var(--r); }
+/* ── 종이 판(가게 카드 · 더 보기 · 골목 고르기 · 막차 · 불빛 읽는 법) ── */
+@media (max-width: 639px) and (max-height: 700px) { html[data-skin="v2"]:not(.v3-map) body:not(.arrive) #sheet { max-height: calc(100vh - 60px); } html[data-skin="v2"] .lcard .lrow { padding: var(--sp-2) 0; } html[data-skin="v2"] .lcard .time { margin: var(--sp-3) 0; } html[data-skin="v2"] .grab { margin-bottom: var(--sp-2); } }   /* 낮은 휴대폰에서는 카드가 한 화면에 들어오게 머리줄만 남기고 올림 */
+@media (max-width: 639px) { html[data-skin="v2"] .sheet { max-height: 72vh; } html[data-skin="v2"] body.arrive #sheet { max-height: 56vh; } }   /* 카드를 열어도 위에 골목(지도)이 남게 */
+html[data-skin="v2"] .sheet .x { right: var(--sp-3); top: var(--sp-3); }
+html[data-skin="v2"] :is(.sheet.pickers, #legend, #trainSheet, #moreSheet) h3 { margin: 0 var(--tap) var(--sp-3) 0; font-size: var(--fs-h2s); }
+html[data-skin="v2"] .sheet .tiny { margin-top: var(--sp-4); line-height: var(--lh-body); color: var(--sub-ink); }
+html[data-skin="v2"] #areaSrc { margin: 0 0 var(--sp-2) !important; }   /* 글틀에 붙은 안쪽 style 을 덮음 */
+/* 더 보기 */
+html[data-skin="v2"] .v3kinds { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); margin-bottom: var(--sp-2); }
+html[data-skin="v2"] .v3kind { min-height: var(--tap); font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--sub-ink); }
+html[data-skin="v2"] .v3kind.on { color: var(--ink); text-decoration: underline; text-decoration-thickness: var(--stroke); text-underline-offset: var(--sp-2); }
+html[data-skin="v2"] .v3line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); width: 100%; min-height: var(--btn); border-top: var(--bw) solid var(--line); text-align: left; color: var(--ink); }
+html[data-skin="v2"] .v3line.hidden { display: none; }
+html[data-skin="v2"] .v3line b { font-size: var(--fs-lead); font-weight: var(--fw-heavy); letter-spacing: var(--ls-h3); }
+html[data-skin="v2"] .v3line span { font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--sub-ink); }
+html[data-skin="v2"] .v3notes { border-top: var(--bw) solid var(--line); padding-top: var(--sp-4); display: grid; gap: var(--sp-2); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); }
+html[data-skin="v2"] .v3notes:empty { display: none; }
+html[data-skin="v2"] .v3more .tiny a { color: inherit; text-underline-offset: var(--sp-1); }
+/* 골목 고르기 = 줄 목록 */
+html[data-skin="v2"] .arealist { display: block; }
+html[data-skin="v2"] .arealist button { width: 100%; min-height: calc(var(--btn) + var(--sp-2)); padding: var(--sp-3) 0; gap: var(--sp-3); border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; font-size: var(--fs-lead); font-weight: var(--fw-heavy); letter-spacing: var(--ls-h3); color: var(--ink); }
+html[data-skin="v2"] .arealist button.on { background: none; }
+html[data-skin="v2"] .arealist button > span:first-child { display: grid; gap: 0; justify-items: start; }
+html[data-skin="v2"] .arealist b { font-weight: inherit; }
+html[data-skin="v2"] .arealist button.on b { text-decoration: underline; text-decoration-thickness: var(--stroke); text-underline-offset: var(--sp-1); }
+html[data-skin="v2"] .arealist .pill { display: none; }   /* 딱지 대신 아래 작은 글 한 줄(near.js) */
+html[data-skin="v2"] .arealist em { font-style: normal; font-size: var(--fs-cap); font-weight: var(--fw-body); letter-spacing: 0; color: var(--sub-ink); text-decoration: none; }
+html[data-skin="v2"] .arealist small { font-size: var(--fs-cap); font-weight: var(--fw-strong); color: var(--sub-ink); text-align: right; }
+html[data-skin="v2"] .lv { font-weight: inherit; color: inherit; }
+html[data-skin="v2"] .lv::before { display: none; }
+/* 불빛 읽는 법 */
+html[data-skin="v2"] .v2lg-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-4); align-items: center; padding: var(--sp-3) 0; border-top: var(--bw) solid var(--line); }
+html[data-skin="v2"] .v2lg-row svg { width: 48px; height: 48px; display: block; }
+html[data-skin="v2"] .v2lg-bg { fill: var(--night2); }
+html[data-skin="v2"] .v2lg-row b { display: block; font-size: var(--fs-body); font-weight: var(--fw-heavy); color: var(--ink); }
+html[data-skin="v2"] .v2lg-row span { display: block; font-size: var(--fs-cap); line-height: var(--lh-body); color: var(--sub-ink); }
+html[data-skin="v2"] .v2lg-tip { fill: #fff; }
+html[data-skin="v2"] .v2lg-area { fill: none; stroke: var(--mute); stroke-width: 1.2; stroke-dasharray: 1 4; stroke-linecap: round; }
+html[data-skin="v2"] .v2lg-me { fill: var(--me); }
+/* 막차 */
+html[data-skin="v2"] #trainBody :is(.lrow, small, .tiny) { line-height: var(--lh-body); }
+html[data-skin="v2"] #trainBody :is(b, .lt-st span) { font-weight: var(--fw-strong); }
+html[data-skin="v2"] #trainBody small { font-weight: var(--fw-body); }
+html[data-skin="v2"] #trainBody .lt-ln { font-size: var(--fs-lead); font-weight: var(--fw-heavy); }   /* 노선 번호는 노선색 위 흰 글이라 크게 */
+/* 넓은 화면(960~ · 휴대폰 가로): 왼쪽 = 통과본 한 화면 · 오른쪽 = 실제 지도 */
+@media (min-width: 960px), (orientation: landscape) and (max-height: 520px) and (min-width: 640px) {
+  html[data-skin="v2"] :is(.side, .sheet) { --pad: 32px; --fs-h1c: 36px; }
+  html[data-skin="v2"] .side { right: auto; width: var(--side); border-right: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .under .v3view { display: none; }
+  html[data-skin="v2"] .top { padding-bottom: 0; }
+  html[data-skin="v2"] .strip { border-top: 0; }
+  html[data-skin="v2"] #sheet { border-radius: 0; }
+}
+@media (min-width: 1280px) { html[data-skin="v2"] #sheet { box-shadow: none; border-right: var(--bw) solid var(--line); padding-top: var(--sp-6); } }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 959px) {
+  html[data-skin="v2"] .side { overflow-y: auto; } html[data-skin="v2"] .strip { flex: none; } html[data-skin="v2"] #cards.v3board { flex: none; height: 320px; }   /* 낮은 가로 화면: 왼쪽 칸을 통째로 밀어 봄 */
+}
 </style>
+<!-- 부품을 차례로 기다리지 않고 한꺼번에 받기(공개 주소는 한 번 오가는 데 0.25초) -->
+<script src="/guide.js" defer></script>
+<link rel="modulepreload" href="/lib/svgmap.js">
+<link rel="modulepreload" href="/lib/card.js">
+<link rel="modulepreload" href="/lib/legend.js">
+<link rel="modulepreload" href="/lib/light.js">
+<link rel="modulepreload" href="/lib/sheet.js">
+<link rel="modulepreload" href="/lib/lasttrain-band.js">
+<link rel="modulepreload" href="/lib/walk.js">
+<link rel="modulepreload" href="/lib/shared/area-order.mjs">
+<link rel="modulepreload" href="/lib/shared/lasttrain.mjs">
+<link rel="modulepreload" href="/lib/shared/walk-judge.mjs">
+<link rel="modulepreload" href="/lib/shared/kakao-link.mjs">
+<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
 </head>
 <body>
 <div id="map" aria-label="불 켜진 골목 지도"></div>
@@ -121,12 +419,15 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
     <span class="tx"><b id="tb1"></b><small id="tb2"></small></span>
   </button>
   <div class="rowx" id="row1">
+    <a class="mchip home" id="homeBtn" href="/?nointro=1" aria-label="처음으로" title="처음으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5"/></svg><span>처음으로</span></a>
+    <button class="mchip" type="button" data-guide="here" aria-haspopup="dialog">사용 방법</button>
     <button class="mchip pick" id="areaBtn" type="button" aria-haspopup="dialog"><span id="areaName">건대 맛의거리</span></button>
     <button class="mchip" id="meBtn" type="button"><span class="me-dot" aria-hidden="true"></span>내 근처</button>
     <button class="mchip" id="legendBtn" type="button">불빛 읽는 법</button>
+    <a class="mchip hidden" id="playBtn" href="/play"><span class="gdot" aria-hidden="true"></span>불 켜기 게임</a>
   </div>
   <div class="rowx" id="row2" role="group" aria-label="가게 종류 고르기">
-    <button class="mchip on" data-f="all" type="button" aria-pressed="true">불 켜진 가게 <span class="cnt" id="cnt">0</span></button>
+    <button class="mchip on" data-f="all" type="button" aria-pressed="true">불 켜진 가게 <span class="cnt" id="cnt">…</span></button>
     <button class="mchip" data-f="food" type="button" aria-pressed="false">식사</button>
     <button class="mchip" data-f="bar" type="button" aria-pressed="false">술집</button>
     <button class="mchip" data-f="onnuri" type="button" aria-pressed="false">온누리 되는 곳</button>
@@ -135,11 +436,13 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
 </div>
 
 <section class="strip" id="strip" aria-label="불 켜진 가게 가까운 순">
-  <h2><span>불 켜진 가게 <b id="cnt2">0</b>곳</span><small id="sortBy"></small></h2>
+  <h2><span id="litTx">불 켜진 가게를 불러오는 중</span><small id="sortBy"></small><button class="sharebtn hidden" id="shareArea" type="button" aria-label="이 골목을 친구에게 보내기">친구에게 보내기 ›</button></h2>
+  <p class="glowtx hidden" id="glowTx" aria-live="polite"></p>
   <button class="calm hidden" id="calmBtn" type="button" aria-haspopup="dialog"></button>
   <div class="dal hidden" id="prom"><em aria-hidden="true"></em><span id="promTx"></span></div>
   <div class="dal hidden" id="dal"><i aria-hidden="true"></i><span id="dalTx"></span></div>
   <div class="cards" id="cards"></div>
+  <p class="invn hidden" id="invN"></p>
 </section>
 </div>
 
@@ -152,7 +455,7 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
   <h3>어느 골목을 볼까요</h3>
   <p class="tiny" id="areaSrc" style="margin:-4px 0 10px"></p>
   <div class="arealist" id="areaList"></div>
-  <p class="tiny">달빛야장 골목 6곳과 성수(현장 체험) · 가게 자리 = 공공데이터포털 상가(상권)정보</p>
+  <p class="tiny">달빛야장 골목 6곳과 성수역 · 카페거리(현장 체험) · 가게 자리 = 공공데이터포털 상가(상권)정보</p>
 </div>
 <div class="sheet" id="legend" role="dialog" aria-label="불빛 읽는 법" aria-hidden="true">
   <div class="grab" aria-hidden="true"></div>
@@ -172,5 +475,6 @@ html, body { height: 100%; overflow: hidden; background: #05070d; }
 <noscript><p style="padding:2rem">이 화면은 자바스크립트가 필요해요 · <a href="/">처음으로</a></p></noscript>
 <script src="/common.js"></script>
 <script type="module" src="/near.js"></script>
+<script src="/lib/guest-loop.js" defer></script>   <!-- J51 손님 고리: 골목 불 알림 · [지금 갈게요] -->
 </body>
 </html>

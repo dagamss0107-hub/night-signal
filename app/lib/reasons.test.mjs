@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  man, manShort, hourText, hmText, clockText, lasttrainLine, lastOrderHm, eventLine, signalPush, restLine, diffLine,
+  man, manShort, hourText, hmText, clockText, tsText, lasttrainLine, lastOrderHm, eventLine, signalPush, restLine, diffLine,
 } from './reasons.mjs';
 import { computeSignalV2 } from './signal.mjs';
 import fx from './fixtures/signal-cases.json' with { type: 'json' };
@@ -36,13 +36,24 @@ test('막차 줄 — 24:22 → 라스트오더 23:50', () => {
 
 test('막차 줄 — 0시 뒤 매출 40% 넘음 · 토요일', () => {
   const line = lasttrainLine({ lasttrain: { station: '건대입구역', hub: '신도림', t: '23:40', sat: true }, night06share: 0.4966, dow: '토' });
-  assert.equal(line, '건대입구역 신도림까지 막차 23:40 · 라스트오더 23:10 추천(가정) · 토요일은 막차가 약 1시간 빨라요 · 막차 뒤에도 손님이 있는 골목이에요(0시 뒤 매출이 21~24시의 50% · 2025)');
+  assert.equal(line, '건대입구역 신도림까지 막차 23:40 · 라스트오더 23:10 추천(가정) · 토요일은 막차가 약 1시간 빨라요 · 막차 뒤에도 손님이 있는 골목이에요(밤 12시 뒤 매출이 밤 9~12시의 50% · 2025)');
   assert.equal(lasttrainLine({ lasttrain: null, night06share: 0.1 }), null);
 });
 
 test('행사 줄 — 2km 밖 · 저녁 7시 전 끝나면 빼요', () => {
   assert.equal(eventLine([{ title: '낮 행사', end_hm: '18:00', dist_km: 0.5 }, { title: '먼 행사', end_hm: '22:00', dist_km: 3 }]), null);
-  assert.equal(eventLine([{ title: '성수 밤 장터', end_hm: '22:30', dist_km: 0.4 }]), '성수 밤 장터 밤 10시 30분 끝 · 2km 안(400m) · 곱하지 않아요');
+  assert.equal(eventLine([{ title: '성수 밤 장터', end_hm: '22:30', dist_km: 0.4 }]), '성수 밤 장터 밤 10시 30분 끝 · 400m 거리 · 계산에는 안 넣어요');
+  // 1km 넘으면 km · 여러 건이면 가장 가까운 것 + 외 N건
+  assert.equal(eventLine([{ title: '먼 공연', end_hm: '22:00', dist_km: 1.24 }, { title: '가까운 행사', end_hm: '21:00', dist_km: 0.094 }]), '가까운 행사 밤 9시 끝 외 1건 · 94m 거리 · 계산에는 안 넣어요');
+  assert.equal(eventLine([{ title: '먼 공연', end_hm: '22:00', dist_km: 1.24 }]), '먼 공연 밤 10시 끝 · 1.2km 거리 · 계산에는 안 넣어요');
+});
+
+test('수집 시각 글 — 12/18 오후 4시 · 30분 · 새벽', () => {
+  assert.equal(tsText('2026-12-18T16:00:02.337+09:00'), '12/18 오후 4시');
+  assert.equal(tsText('2026-12-18T16:30:02.346+09:00'), '12/18 오후 4시 30분');
+  assert.equal(tsText('2026-12-18T18:00:01+09:00'), '12/18 저녁 6시');
+  assert.equal(tsText('2026-12-19T00:30:00+09:00'), '12/19 새벽 0시 30분');
+  assert.equal(tsText(null), '');
 });
 
 test('알림 글 — 초록', () => {
@@ -52,9 +63,9 @@ test('알림 글 — 초록', () => {
   });
   const p = signalPush(r);
   assert.equal(p.title, '오늘 밤 신호 · 초록 · 밤 11시까지 여세요');
-  assert.equal(p.body, '+8만 원(어림) · 평소 금요일과 비슷');
+  assert.equal(p.body, '+7만 원(어림) · 평소 금요일과 비슷');
   const p2 = signalPush(r, { lit: 7, area: '성수역' });
-  assert.equal(p2.body, '+8만 원(어림) · 평소 금요일과 비슷 · 성수역 골목 오늘 7곳 열 예정');
+  assert.equal(p2.body, '+7만 원(어림) · 평소 금요일과 비슷 · 성수역 골목 오늘 7곳 열 예정');
 });
 
 test('알림 글 — 빨강 · 비 · 회색', () => {

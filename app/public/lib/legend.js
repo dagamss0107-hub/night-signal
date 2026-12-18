@@ -1,8 +1,9 @@
-// 밤장사 신호등 · 불빛 범례 — 의존성 = ./light.js · 규칙 = /api/legend 응답 또는 light-rules.json(고정판 v1 · 상태 19)
+// 밤장사 신호등 · 불빛 범례 — 의존성 = ./light.js · 규칙 = /api/legend 응답 또는 light-rules.json(고정판 v1 · 상태 20 · 12/18 골목 빛 더함)
 // renderLegend(el, rules, {stage:true})  → 무대 범례 한 줄(legend_stage 4가지 + '점선 = 시연' · '보라 점 = 체험')
 // renderLegend(el, rules, {stage:false}) → 손님 [불빛 읽는 법] 시트 · /how 표(상태마다 그림 + 이름 + 모양 + 언제)
-// renderLegend(el, rules, {board:true})  → 19가지 상태 한 판(평소 · 움직임 줄이기 나란히 · 무대 ?legend=1)
-import { lightLayers, drawLight, isReduced, rulesOf } from './light.js';
+//   {short:true} = 손님 지도 시트 짧은 판(J9 · 12/18) — sheet_short:false 상태는 빼고 비슷한 줄은 한 줄로 합친 글(EASY_SHORT) · 지도 그림은 그대로
+// renderLegend(el, rules, {board:true})  → 20가지 상태 한 판(평소 · 움직임 줄이기 나란히 · 무대 ?legend=1)
+import { lightLayers, drawLight, isReduced, rulesOf, ensureDefs } from './light.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -28,13 +29,14 @@ export const SAMPLE = {
 
 // 손님이 읽는 한 줄(손님 [불빛 읽는 법] 시트 · /how 표) — 규칙 파일의 look · trigger 는 만드는 쪽 설명(색 번호 · px)이라 그대로 보이지 않음
 // 숫자(10분 · 30분 · 3번 · 5밤)는 규칙 params 에서 읽음 · 여기 없는 상태는 색 번호 · px 를 뗀 글로
+const openName = () => (typeof document !== 'undefined' && document.documentElement.dataset.skin === 'v2' ? '오늘 밤 열게요' : '엽니다');   // 사장님 화면 큰 단추 이름(새 판 · 옛 판)
 const EASY = {
-  base: () => ['켜진 불', '사장님이 오늘 [엽니다]를 누른 가게 — 마감 시각까지 은은하게 숨 쉬어요'],
-  trial: () => ['체험 불', '체험 화면에서 켜 본 불 — 작은 보라 점이 붙어요'],
+  base: () => ['켜진 불', `사장님이 오늘 [${openName()}]를 누른 가게 — 마감 시각까지 은은하게 숨 쉬어요`],
+  trial: () => ['체험 · 테스트 매장 불', '체험으로 켜 본 불이나 휴대폰 번호만 확인한 테스트 매장 불 — 작은 보라 점 · 실제로 여는지는 가게에 확인'],
   seed: () => ['시연 불', '시연용으로 미리 심은 불 — 점선으로 그려요'],
   justLit: (p) => ['방금 켠 불', `${p.windowMin || 10}분 동안 고리가 퍼져요`],
   firstN: (p) => ['새로 켠 가게', `처음 ${p.maxNth || 3}번 켜는 밤은 조금 더 밝아요`],
-  weekStar: (p) => [`주 ${p.nights || 5}밤 반짝`, `이번 주 ${p.nights || 5}밤 넘게 신호를 보고 정한 가게 — 금 · 토 밤에 작은 별이 반짝여요`],
+  weekStar: (p) => [`주 ${p.nights || 5}밤 반짝`, `이번 주 ${p.nights || 5}밤 이상 신호를 보고 정한 가게([오늘은 쉬어요]도 세요) — 금 · 토 밤에 작은 별이 반짝여요`],
   help: () => ['응원 골목', '도움이 필요한 골목의 불은 조금 더 밝아요 — 기준은 응원 골목 표에'],
   onnuri: () => ['온누리상품권', '공식 명단과 이름 · 주소가 맞은 가게 — 크림색 고리'],
   onnuriOwner: () => ['온누리(사장님 표시)', '명단에는 없지만 사장님이 받는다고 표시한 가게 — 점선 고리 · 확인 전'],
@@ -42,14 +44,22 @@ const EASY = {
   dalbit: () => ['달빛상품권', '달빛야장 골목의 가맹점 — 17~24시에만 초승달이 붙어요'],
   bar: () => ['술집', '불 안에 작은 잔 — 청소년에게는 술을 팔지 않아요'],
   closingSoon: (p) => ['곧 닫는 불', `마감 ${p.minutes || 30}분 전부터 흐려져요`],
-  reported: () => ['닫혀 있었다는 신고', '손님이 가 보니 닫혀 있었다고 알려 준 불 — 흐리게 보여요'],
+  reported: () => ['닫혀 있었다는 제보', '손님이 가 보니 닫혀 있었다고 알려 준 불 — 흐리게 보여요'],
   gone: () => ['마감 지난 불', '마감 시각이 지나면 지도에서 사라져요'],
   together: () => ['같이 여는 날 골목', '상인회가 같이 열기로 약속한 골목 — 밝은 테두리'],
+  areaGlow: () => ['골목 빛', '같이 켠 가게가 3 · 5 · 10곳이 되면 골목 전체가 한 단계씩 밝아져요 — 오늘 같이 열기로 약속한 가게 수도 쳐요'],
   mine: () => ['내 가게', '사장님 화면에서 내 가게는 흰 테두리로 보여요'],
 };
+// 짧은 판(손님 지도 시트)에서 합친 줄 — 뺀 상태(새로 켬 · 온누리 사장님 표시 · 닫혔다는 신고 · 같이 여는 날 테두리)의 뜻을 여기 담음
+const EASY_SHORT = {
+  weekStar: (p) => ['꾸준히 켜는 불', `처음 켜는 3밤은 조금 더 밝고, 이번 주 ${p.nights || 5}밤 이상 신호를 보고 정한 가게는 금 · 토 밤에 작은 별이 반짝여요`],
+  onnuri: () => ['온누리상품권', '크림색 고리 = 공식 명단과 맞은 가게 · 점선 고리 = 사장님이 받는다고 표시(확인 전)'],
+  closingSoon: (p) => ['흐린 불', `곧 닫는 불(마감 ${p.minutes || 30}분 전부터)이나 손님이 가 보니 닫혀 있었다고 알려 준 불`],
+  areaGlow: () => ['골목 빛', '같이 켠 가게가 3 · 5 · 10곳이 되면 골목 전체가 한 단계씩 밝아져요 · 같이 여는 날 골목은 밝은 테두리도 붙어요'],
+};
 const plain = (s) => String(s || '').replace(/\s*#[0-9A-Fa-f]{6}\b/g, '').replace(/\s*(지름|반지름)?\s*[+×]?\d+(\.\d+)?px/g, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim();
-export function easyLine(st) {
-  const f = EASY[st.id];
+export function easyLine(st, short) {
+  const f = (short && EASY_SHORT[st.id]) || EASY[st.id];
   if (f) return f(st.params || {});
   return [st.name, plain(`${String(st.look || '').split('·')[0].trim()} — ${st.trigger || ''}`)];
 }
@@ -100,6 +110,14 @@ export function drawSample(svg, st, R, { reduced = false, zoom = 1.2, scale = 1.
     const p = (st.params || {});
     mk(doc, 'path', { d: 'M-22,-14 L8,-20 L22,-4 L14,18 L-16,16 Z', fill: C.together || '#FFD58A', 'fill-opacity': p.fillOpacity ?? 0.05, stroke: C.together || '#FFD58A', 'stroke-width': p.width || 2, 'stroke-linejoin': 'round' }, svg);
     drawLight(svg, -4, 0, lightLayers({ kind: 'real' }, R), { zoom, reduced, rules: R, scale: 0.9 });
+    return;
+  }
+  if (id === 'areaGlow') {
+    // 골목 면 + 그 골목 전체를 덮는 호박빛 번짐 + 불 셋(골목 빛 2단계쯤)
+    ensureDefs(doc, R);
+    mk(doc, 'ellipse', { cx: 0, cy: 0, rx: 30, ry: 26, fill: 'url(#lt-area)', opacity: 0.7 }, svg);
+    mk(doc, 'path', { d: 'M-20,-12 L6,-18 L20,-4 L13,16 L-15,14 Z', fill: 'none', stroke: '#c9d6ff', 'stroke-opacity': 0.35, 'stroke-width': 1, 'stroke-linejoin': 'round' }, svg);
+    for (const [x, y] of [[-8, -4], [7, -7], [2, 8]]) drawLight(svg, x, y, lightLayers({ kind: 'real' }, R), { zoom, reduced: true, rules: R, scale: 0.55 });
     return;
   }
   if (id === 'walkFlash') {
@@ -171,10 +189,10 @@ export function renderLegend(el, rules, opts = {}) {
   if (!opts.board) {
     const wrap = doc.createElement('div'); wrap.className = 'lg-sheet';
     el.append(wrap);
-    const list = states.filter((s) => s.channel !== 'screen');
+    const list = states.filter((s) => s.channel !== 'screen' && !(opts.short && s.sheet_short === false));
     for (const st of list) {
       const r = doc.createElement('div'); r.className = 'lg-row'; r.setAttribute('data-state', st.id);
-      const [nm, line] = easyLine(st);
+      const [nm, line] = easyLine(st, !!opts.short);
       const sv = mk(doc, 'svg', { viewBox: '-28 -28 56 56', role: 'img', 'aria-label': nm });
       const tx = doc.createElement('div');
       const b = doc.createElement('b'); b.textContent = nm;
@@ -195,7 +213,7 @@ export function renderLegend(el, rules, opts = {}) {
     return { count: list.length, stop() {} };
   }
 
-  // ③ 19가지 한 판(평소 · 움직임 줄이기)
+  // ③ 20가지 한 판(평소 · 움직임 줄이기)
   const board = doc.createElement('div'); board.className = 'lg-board';
   el.append(board);
   const cells = [];

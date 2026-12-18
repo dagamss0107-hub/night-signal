@@ -1,10 +1,14 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#0d0f13" data-old="#05070d">
 <title>불켜는골목 · 밤장사 신호등 — 이야기</title>
+<script src="/guide.js" defer></script>   <!-- 끝 화면에서 고른 사람의 사용 방법 카드(12/18 J22) -->
+<script src="/lib/warm.js" defer></script>   <!-- 이야기 도는 동안 넘어갈 화면 미리 받기(12/18 J24-가) -->
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 /* 밤장사 신호등 · 오프닝 이야기(MM10) — 휴대폰 390×844 · 무대 1920×1080(?stage=1)
    글꼴은 앱 안 파일(외부 CDN · 웹 글꼴 링크 없음) · 소리 없음 · 깜빡임 없음 */
@@ -134,6 +138,36 @@ button, a { font: inherit; color: inherit; text-decoration: none; border: 0; bac
 .role.y .ri { background: var(--lamp2); box-shadow: 0 0 12px var(--lamp2); }
 .role b { display: block; font-size: calc(18px * var(--s)); font-weight: 800; }
 .role span { display: block; font-size: calc(14px * var(--s)); color: var(--sub); }
+/* 끝 화면 = 사용 방법(12/18 J22) — 네 단추 위 한 줄 · 아래 작은 글 · 끝 화면이 보일 때만 */
+.howto { margin: 0 0 calc(2px * var(--s)); font-size: max(14px, calc(15px * var(--s))); color: var(--sub); text-align: center; word-break: keep-all; grid-column: 1 / -1; }
+.howto b { color: var(--text); }
+.guide-note { display: none; margin-top: calc(10px * var(--s)); font-size: max(14px, calc(14px * var(--s))); color: var(--sub); text-align: center; word-break: keep-all; max-width: calc(360px * var(--s)); }
+.final.roles-on .guide-note { display: block; }
+.role span { font-size: max(14px, calc(14px * var(--s))); }
+/* 아래 고정 한 줄(12/18 J24) — 보통 손님만(body.fast) · 끝 화면에서 숨김(body.dock-off) · 아래쪽 글 · 출처 · 휴대폰 그림은 그 높이(--dockh)만큼 올림 */
+.dock { display: none; position: fixed; z-index: 22; left: 0; right: 0; bottom: 0; padding: calc(10px * var(--s)) calc(14px * var(--s)) max(calc(10px * var(--s)), env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(5, 7, 13, 0), rgba(5, 7, 13, .92) 24%); pointer-events: auto; }
+body.fast .dock { display: block; }
+body.fast.dock-off .dock { display: none; }
+.dock p { margin: 0 0 calc(8px * var(--s)); font-size: max(14px, calc(14px * var(--s))); font-weight: 700; color: var(--text); text-align: center; word-break: keep-all; text-shadow: 0 1px 8px #000; }
+.dk-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: calc(8px * var(--s)); max-width: calc(420px * var(--s)); margin: 0 auto; }
+.dk { display: flex; align-items: center; justify-content: center; min-height: calc(46px * var(--s)); border-radius: 99px; font: inherit; font-size: max(15px, calc(15px * var(--s))); font-weight: 800; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.dk.try { color: var(--text); background: rgba(255, 255, 255, .1); border: 1px solid var(--line); }
+.dk.go { color: #1b1203; background: var(--lamp); border: 0; box-shadow: 0 8px 24px rgba(255, 181, 71, .3); }
+.dk:focus-visible { outline: 3px solid var(--lamp2); outline-offset: 2px; }
+.dk.pressed, .role.pressed { opacity: .85; }
+.role.pressed { border-color: var(--lamp); background: rgba(255, 181, 71, .14); }
+.role.pressed .go { color: var(--lamp2); font-size: max(14px, calc(14px * var(--s))); font-weight: 700; white-space: nowrap; }
+body.fast:not(.dock-off) .sc.at-bottom, body.fast:not(.dock-off) .foot, body.fast:not(.dock-off) .phone { translate: 0 calc(-1 * var(--dockh, 0px)); }
+body.land.fast:not(.dock-off) .sc { translate: 0 calc(-1 * var(--dockh, 0px)); }
+body.land .dock { display: none; }
+body.land.fast .dock { display: flex; align-items: center; gap: calc(14px * var(--s)); padding-left: 5vw; padding-right: 3vw; }
+body.land.fast.dock-off .dock { display: none; }
+body.land .dock p { margin: 0; flex: 1; text-align: left; }
+body.land .dk-row { flex: none; width: calc(300px * var(--s)); margin: 0; }
+/* 끝 화면 '처음이면 1분 체험' = 작게 · 이야기 동안 [건너뛰기]를 더 잘 보이게(12/18 J22 · J24) */
+.role.mini { min-height: calc(48px * var(--s)); background: transparent; border-style: dashed; }
+.role.mini b { font-size: max(15px, calc(16px * var(--s))); }
+body.fast .skip { min-height: calc(46px * var(--s)); padding: 0 calc(18px * var(--s)); font-size: max(15px, calc(16px * var(--s))); font-weight: 800; color: var(--lamp2); background: rgba(255, 181, 71, .16); border-color: rgba(255, 181, 71, .6); }
 .role .go { margin-left: auto; color: var(--mute); font-size: calc(20px * var(--s)); }
 .again { margin-top: calc(18px * var(--s)); min-height: calc(44px * var(--s)); padding: 0 calc(12px * var(--s)); font-size: calc(15px * var(--s)); color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
 .role.stage-only { display: none; }
@@ -165,6 +199,49 @@ body.land .final { padding-top: calc(50px * var(--s)); padding-bottom: calc(40px
   .num { margin-top: 6px; padding: 8px 12px; } .num .big { font-size: 26px; }
   .final { justify-content: flex-start; overflow-y: auto; } .final h2 { font-size: 30px; } .final .one, .logo-mark { display: none; } .btn { margin-top: 14px; min-height: 48px; } .roles { margin-top: 12px; } .again { margin-top: 8px; }
 }
+/* 오프닝 → 다음 화면도 부드럽게(ui.css 와 같은 규칙 · 이 화면은 ui.css 를 안 읽음 · 12/18) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+}
+</style>
+<style id="skin-v2">
+/* 새 판 v2(통과본 12/18 22:30) — 끝 화면을 첫 화면과 같은 꼴로: 문장 하나 · 설명 한 줄 · 큰 단추 하나 · 세 역할은 아래 작은 글 (값 = /theme.css 값 표 · --s 는 이 화면의 비례값) */
+html[data-skin="v2"] { --lamp: #FFB224; --lamp2: #FFB224; --text: #FFFFFF; --sub: #B9BCC2; --line: rgba(255, 255, 255, .16); }
+html[data-skin="v2"] body { word-break: keep-all; }
+html[data-skin="v2"] .final { align-items: stretch; justify-content: flex-end; text-align: left; padding: calc(24px * var(--s)); background: linear-gradient(to bottom, rgba(7, 10, 14, .5) 0, rgba(7, 10, 14, .82) 45%, #070A0E 78%); }   /* 글 자리(아래)만 어둡게 */
+html[data-skin="v2"] .logo-mark, html[data-skin="v2"] .final .sub, html[data-skin="v2"] .howto, html[data-skin="v2"] .final .guide-note:not(.v2n) { display: none; }
+html[data-skin="v2"] .final h2 { font-size: calc(36px * var(--s)); font-weight: 800; line-height: 1.2; letter-spacing: -.045em; text-shadow: none; }
+html[data-skin="v2"] .final .one { margin-top: calc(12px * var(--s)); max-width: none; font-size: max(16px, calc(16px * var(--s))); color: rgba(255, 255, 255, .8); }
+html[data-skin="v2"] .btn { margin-top: calc(24px * var(--s)); width: 100%; border-radius: calc(16px * var(--s)); background: var(--lamp); color: #1C1300; box-shadow: none; }
+html[data-skin="v2"] .roles { width: 100%; flex-flow: row wrap; justify-content: center; gap: calc(8px * var(--s)) calc(32px * var(--s)); margin-top: calc(24px * var(--s)); }
+html[data-skin="v2"] body.land .roles { width: 100%; } html[data-skin="v2"] body.land .final.roles-on .roles { display: flex; }
+html[data-skin="v2"] .role { min-height: calc(44px * var(--s)); padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; gap: calc(6px * var(--s)); }
+html[data-skin="v2"] .role :is(.ri, .go), html[data-skin="v2"] .role span span { display: none; }
+html[data-skin="v2"] .role b { font-size: max(16px, calc(16px * var(--s))); font-weight: 600; letter-spacing: -.015em; color: rgba(255, 255, 255, .8); }
+html[data-skin="v2"] .role.pressed { background: none; } html[data-skin="v2"] .role.pressed b { color: var(--lamp); }
+html[data-skin="v2"] .role.mini { order: -1; flex: 1 0 100%; justify-content: center; min-height: calc(56px * var(--s)); border-radius: calc(16px * var(--s)); background: var(--lamp); }
+html[data-skin="v2"] .role.mini b, html[data-skin="v2"] .role.mini.pressed b { font-size: max(18px, calc(18px * var(--s))); font-weight: 800; letter-spacing: -.02em; color: #1C1300; }
+html[data-skin="v2"] .final .guide-note.v2n { display: none; margin-top: 0; max-width: none; color: rgba(255, 255, 255, .62); }
+html[data-skin="v2"] .final.roles-on .guide-note.v2n { display: block; }
+html[data-skin="v2"] .again { margin-top: 0; align-self: center; font-size: max(14px, calc(14px * var(--s))); text-decoration: none; }
+html[data-skin="v2"] .dock { background: #070A0E; border-top: 0; }
+html[data-skin="v2"] .dock p { text-shadow: none; font-weight: 600; color: rgba(255, 255, 255, .8); }
+html[data-skin="v2"] .tag span { padding: 0; border: 0; background: none; color: var(--sub); font-weight: 600; }   /* '실제 데이터 / 상상 장면' = 글자만 */
+html[data-skin="v2"] .skip, html[data-skin="v2"] body.fast .skip { border: 0; background: none; padding: 0 calc(4px * var(--s)); color: #fff; font-weight: 700; }
+/* 이야기 장면: 움직임 · 숫자 · 글은 그대로 두고 파란 기운과 상자만 뺌 */
+html[data-skin="v2"], html[data-skin="v2"] body { background: #070A0E; }
+html[data-skin="v2"] #sky { filter: sepia(.5) saturate(.95) brightness(1.02); }   /* 파란 땅 · 강 → 먹색에 가깝게 · 노란 불빛은 남김 */
+html[data-skin="v2"] .kick { color: var(--sub); font-weight: 600; }
+html[data-skin="v2"] .num { padding: 0; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+html[data-skin="v2"] .num .delta, html[data-skin="v2"] .num .hope, html[data-skin="v2"] .sc h1 span { color: #fff !important; }   /* !important = 줄의 inline 색(산호색)을 이 판에서만 덮음 */
+html[data-skin="v2"] .phone { border: 0; border-radius: calc(16px * var(--s)); background: #F6F1E7; color: #191612; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }   /* 알림 = 사장님 화면과 같은 종이 */
+html[data-skin="v2"] .phone :is(.ph-top, .tm, .u) { color: #6B6254; } html[data-skin="v2"] .phone .ic { display: none; }
+html[data-skin="v2"] .phone .lights { background: #191612; border: 0; } html[data-skin="v2"] .phone .v { color: #177245; } html[data-skin="v2"] .phone .ex { color: #6B6254; border-bottom-color: #6B6254; }
+html[data-skin="v2"] .bubble, html[data-skin="v2"] .bubble::after { border: 0; box-shadow: none; background: #22262E; }
+html[data-skin="v2"] .mark { padding: 0; border: 0; background: none; box-shadow: none; color: var(--lamp); font-weight: 800; }
+html:not([data-skin="v2"]) .v2n { display: none !important; }   /* 옛 판에서는 새 글이 안 보임 */
+@media (min-width: 900px) { html[data-skin="v2"] .final { justify-content: center; padding: 0 0 0 64px; background: linear-gradient(to right, #070A0E 0, rgba(7, 10, 14, .9) 40%, rgba(7, 10, 14, .3) 100%); } html[data-skin="v2"] .final > * { width: calc(360px * var(--s)) !important; } html[data-skin="v2"] .final h2 { width: auto !important; } html[data-skin="v2"] .again { align-self: flex-start; text-align: center; } }   /* 넓은 화면 = 글은 왼쪽 선 하나 */
 </style>
 </head>
 <body>
@@ -226,9 +303,14 @@ body.land .final { padding-top: calc(50px * var(--s)); padding-bottom: calc(40px
 
 <!-- 6) 다시 하늘로 · 상상 장면 -->
 <section class="sc at-bottom" id="s6">
-  <h1>함께 켜면,<br>골목이 다시 밝아집니다</h1>
+  <h1>같이 켜면,<br>골목이 다시 밝아집니다</h1>
   <p class="cap" id="cap6">노란 고리 = 먼저 켜 볼 8개 골목(달빛야장 6곳 · 성수 2곳)</p>
 </section>
+
+<!-- 처음부터 아래 고정 한 줄(보통 손님만 · 끝 화면에서 숨김 · 12/18 J24) -->
+<div class="dock" id="dock" role="note" aria-label="이 서비스는">
+  <p>저녁 6시, 오늘 밤 한 시간 더 열면 남는지 알려 드려요</p>
+</div>
 
 <div class="foot" aria-hidden="true">
   <p class="src">
@@ -246,13 +328,16 @@ body.land .final { padding-top: calc(50px * var(--s)); padding-bottom: calc(40px
   <p class="sub">밤장사 신호등</p>
   <p class="one">저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 드려요</p>
   <button class="btn" id="start" type="button">시작하기</button>
-  <nav class="roles" aria-label="누구세요">
-    <a class="role" href="/owner"><i class="ri"></i><span><b>오늘 밤 신호등</b><span>사장님 · 더 열면 남는지</span></span><em class="go">›</em></a>
-    <a class="role a" href="/alley"><i class="ri"></i><span><b>골목 약속</b><span>상인회 · 같이 여는 날</span></span><em class="go">›</em></a>
-    <a class="role g" href="/near"><i class="ri"></i><span><b>불 켜진 골목 지도</b><span>손님 · 덜 붐비는 골목부터</span></span><em class="go">›</em></a>
-    <a class="role y" href="/try"><i class="ri"></i><span><b>1분 체험</b><span>사장님이 되어 불 켜 보기</span></span><em class="go">›</em></a>
+  <nav class="roles" aria-label="누구세요 · 사용 방법">
+    <p class="howto"><b>어느 쪽으로 써 보시겠어요?</b></p>
+    <a class="role" href="/owner" data-pick="owner"><i class="ri"></i><span><b>사장님이에요</b><span>오늘 밤 신호등 · 오늘 밤 한 시간 더 열면 남는지</span></span><em class="go">›</em></a>
+    <a class="role a" href="/alley" data-pick="alley"><i class="ri"></i><span><b>상인회예요</b><span>골목 약속 · 같이 여는 날을 정하고 참여 받기</span></span><em class="go">›</em></a>
+    <a class="role g" href="/near" data-pick="near"><i class="ri"></i><span><b>손님이에요</b><span>불 켜진 골목 지도 · 지금 불 켜진 가게 찾기</span></span><em class="go">›</em></a>
+    <a class="role y mini" href="/try" data-pick="try"><i class="ri"></i><span><b>처음이면 1분 체험</b><span>사장님이 되어 불 켜 보기</span></span><em class="go">›</em></a>
     <a class="role stage-only" href="/stage"><i class="ri"></i><span><b>무대 화면</b><span>발표용 서울 밤 지도</span></span><em class="go">›</em></a>
   </nav>
+  <p class="guide-note">로그인 · 설치 없음 · 보라 띠 = 시연 시계 · '시연' 딱지 = 시연용 자료</p>
+  <p class="guide-note v2n">로그인도 설치도 없어요. 보라 점은 시연 표시예요.</p>
   <button class="again" id="again" type="button">이야기 다시 보기</button>
 </div>
 

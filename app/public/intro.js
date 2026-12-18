@@ -21,7 +21,11 @@ const SCENES = [
   { t0: 44, t1: 54, key: 53.6, real: false },
 ];
 const END = 54;      // 이야기 끝(로고 · 시작하기)
-const FINAL_IN = 51.8;
+// 보통 손님(주소에 t · stage 가 없음) = 빠른 끝 + 아래 고정 한 줄 · 촬영(?t=) · 무대 오프닝(?stage=1)은 예전 시간 그대로(12/18 J24)
+const FAST = !['t', 'stage'].some((k) => Q.has(k));
+const FINAL_IN = FAST ? 48.4 : 51.8;   // 끝 화면이 나타나기 시작하는 때
+const FINAL_FADE = FAST ? 0.4 : 1.0;   // 서서히 나타나는 시간
+const DONE_AT = FAST ? 0.2 : 0.6;      // 나타나기 시작한 뒤 누를 수 있게 되는 때
 
 // ── 작은 도구 ──
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -185,6 +189,9 @@ function layout() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   PORTRAIT = H >= W * 1.05;
   document.body.classList.toggle('land', !PORTRAIT);
+  // 아래 고정 한 줄 높이만큼 아래쪽 글 · 출처 · 휴대폰 그림을 올림(12/18 J24)
+  document.body.classList.toggle('fast', FAST);
+  const dk = document.getElementById('dock'); if (dk) document.documentElement.style.setProperty('--dockh', FAST ? `${dk.offsetHeight}px` : '0px');
   // 글 · 상자 크기 비례(--s): 휴대폰 = 1 · 태블릿 세로 = 폭에 맞춰 · 가로 화면(PC · 무대) = 높이와 폭 가운데 작은 쪽에 맞춰 커짐
   const s = PORTRAIT ? Math.min(W / 390, H / 760) : Math.min(H / 490, W / 870);
   document.documentElement.style.setProperty('--s', Math.max(1, Math.min(s, 3.4)).toFixed(3));
@@ -511,8 +518,8 @@ const OPS = [
   ['phone', t => fade(t, 24.4, 25.2, 33.4, 34.0)],
   ['s5', t => fade(t, 34.4, 35.2, 43.4, 44.0)],
   ['mark', t => fade(t, 35.6, 36.4, 43.6, 44.2)],
-  ['s6', t => fade(t, 48.2, 49.0, 51.4, 52.0)],
-  ['final', t => smooth(win(t, FINAL_IN, FINAL_IN + 1.0))],
+  ['s6', t => (FAST ? fade(t, 45.0, 45.6, 48.0, 48.4) : fade(t, 48.2, 49.0, 51.4, 52.0))],
+  ['final', t => smooth(win(t, FINAL_IN, FINAL_IN + FINAL_FADE))],
   ['src1', t => fade(t, 0.8, 1.6, 15.5, 16.0)],
   ['src3', t => fade(t, 18.6, 19.6, 23.6, 24.2)],
   ['src4', t => fade(t, 24.4, 25.2, 43.6, 44.2)],
@@ -555,9 +562,11 @@ function syncDom(t, mix, cam) {
   }
   // 진행 막대
   SCENES.forEach((s, i) => { els.bars[i].style.width = `${(win(t, s.t0, s.t1) * 100).toFixed(1)}%`; });
-  const done = t >= FINAL_IN + 0.6;
+  const done = t >= FINAL_IN + DONE_AT;
   els.final.classList.toggle('on', done);
   els.skip.style.visibility = done ? 'hidden' : 'visible';
+  // 보통 손님: 끝나면 [시작하기] 없이 네 단추를 바로 · 아래 고정 한 줄은 끝 화면에서 숨김(12/18 J24)
+  if (FAST) { if (done && !els.final.classList.contains('roles-on')) { els.final.classList.add('roles-on'); markSeen(); } document.body.classList.toggle('dock-off', done); }
 }
 
 // ── 움직임 줄이기: 장면마다 정지 그림 + 서서히 바뀌기 ──
@@ -585,11 +594,20 @@ function render(t) {
 
 // ── 시계 · 조작 ──
 let playing = !FREEZE; let last = performance.now(); let seenMarked = false;
-function markSeen() { if (seenMarked) return; seenMarked = true; try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* 사생활 모드 */ } }
+function markSeen() {
+  if (seenMarked) return; seenMarked = true;
+  try {
+    localStorage.setItem(SEEN_KEY, '1');
+    // 끝 화면(사용 방법 글)을 봤으니 첫 화면 사용 방법 팝업은 연달아 또 띄우지 않음(12/18 J22 · guide.js 열쇠)
+    const g = String(localStorage.getItem('nh.guide.seen') || '');
+    if (g !== 'all' && !g.split(',').includes('home')) localStorage.setItem('nh.guide.seen', g ? `${g},home` : 'home');
+  } catch { /* 사생활 모드 */ }
+}
 function jump(nt) { T = clamp(nt, 0, END + 6); last = performance.now(); if (FREEZE) render(T); }
 function next() {
   if (T >= FINAL_IN) return;
   const k = sceneOf(T);
+  if (FAST && k + 1 >= SCENES.length) { skip(); return; }   // 마지막 장면에서 누르면 바로 끝 화면(네 단추)
   jump(k + 1 < SCENES.length ? SCENES[k + 1].t0 : FINAL_IN + 0.2);
 }
 function prev() { const k = sceneOf(T); jump(T - SCENES[k].t0 > 1.2 || k === 0 ? SCENES[k].t0 : SCENES[k - 1].t0); }
@@ -608,7 +626,12 @@ function bind() {
   els.skip.addEventListener('click', e => { e.stopPropagation(); skip(); });
   $('start').addEventListener('click', e => { e.stopPropagation(); markSeen(); els.final.classList.add('roles-on'); });
   $('again').addEventListener('click', e => { e.stopPropagation(); els.final.classList.remove('roles-on'); seenMarked = true; jump(0); });
-  document.querySelectorAll('.role').forEach(a => a.addEventListener('click', e => { e.stopPropagation(); markSeen(); }));
+  // 누르면 바로 '여는 중' 표시(받는 동안 멈춘 것처럼 안 보이게 · 12/18 J24)
+  const press = (a) => { a.classList.add('pressed'); a.setAttribute('aria-busy', 'true'); const g = a.querySelector('.go'); if (g) g.textContent = '여는 중'; };
+  document.querySelectorAll('.role').forEach(a => a.addEventListener('click', e => { e.stopPropagation(); markSeen(); press(a); }));
+  const dkTry = document.getElementById('dockTry'); if (dkTry) dkTry.addEventListener('click', e => { e.stopPropagation(); markSeen(); dkTry.classList.add('pressed'); dkTry.textContent = '여는 중…'; });
+  const dkGo = document.getElementById('dockGo'); if (dkGo) dkGo.addEventListener('click', e => { e.stopPropagation(); skip(); const f = document.querySelector('.role'); if (f) f.focus({ preventScroll: true }); });
+  window.addEventListener('pageshow', () => { document.querySelectorAll('.role.pressed').forEach((a) => { a.classList.remove('pressed'); a.removeAttribute('aria-busy'); const g = a.querySelector('.go'); if (g) g.textContent = '›'; }); if (dkTry) { dkTry.classList.remove('pressed'); dkTry.textContent = '1분 체험'; } });
   // 화면을 누르면 다음 장면
   document.addEventListener('click', e => { if (e.target.closest('button, a, .final.on')) return; next(); });
   document.addEventListener('keydown', e => {
@@ -617,6 +640,8 @@ function bind() {
     else if (e.key === 'Escape' || ((e.key === 's' || e.key === 'S' || e.key === 'ㄴ' || e.code === 'KeyS') && !e.ctrlKey && !e.metaKey && !e.altKey)) skip();   // S = 건너뛰기(한글 자판이어도)
   });
   window.addEventListener('resize', () => { layout(); if (FREEZE && D) render(T); });
+  // 뒤로 가기로 저장본이 되살아난 경우(bfcache)도 끝 화면부터
+  window.addEventListener('pageshow', (e) => { if (e.persisted && T < FINAL_IN && !['t', 'stage', 'roles'].some((k) => Q.has(k))) skip(); });
   const onMq = () => { REDUCED = mq.matches || Q.get('still') === '1'; snaps.clear(); };
   if (mq.addEventListener) mq.addEventListener('change', onMq);
 }
@@ -631,12 +656,19 @@ async function main() {
     // 데이터가 없어도 막히지 않게 바로 고르기 화면
     const p = document.createElement('p'); p.className = 'err'; p.textContent = '이야기를 불러오지 못했어요 · 아래에서 바로 시작해요';
     document.body.appendChild(p);
-    els.final.style.opacity = 1; els.final.classList.add('on', 'roles-on'); els.skip.style.visibility = 'hidden';
+    els.final.style.opacity = 1; els.final.classList.add('on', 'roles-on'); els.skip.style.visibility = 'hidden'; document.body.classList.add('dock-off');
     window.__nhReady = true; return;
   }
   layout();
   T = Q.has('t') ? clamp(Number(Q.get('t')) || 0, 0, END + 6) : 0;
   if (Q.get('roles') === '1') els.final.classList.add('roles-on');
+  // 이미 본 사람 · 뒤로 돌아온 사람은 이야기를 처음부터 다시 틀지 않고 끝 화면(네 기능 단추)부터(12/18 J4)
+  //   주소에 t · stage · roles · again 이 있으면 그대로(촬영 · 무대 오프닝 · 첫 화면 '이야기 다시 보기')
+  if (!['t', 'stage', 'roles', 'again'].some((k) => Q.has(k))) {
+    let seen = false; try { seen = !!localStorage.getItem(SEEN_KEY); } catch { /* 사생활 모드 */ }
+    let back = false; try { back = (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward'; } catch { /* 옛 브라우저 */ }
+    if (seen || back) { seenMarked = true; els.final.classList.add('roles-on'); T = END; }
+  }
   try { await document.fonts?.load?.("800 20px 'Pretendard'"); } catch { /* 글꼴 없으면 시스템 글꼴 */ }
   if (FREEZE) { render(T); requestAnimationFrame(() => { render(T); window.__nhReady = true; }); return; }
   last = performance.now();

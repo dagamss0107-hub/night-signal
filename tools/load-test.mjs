@@ -4,8 +4,17 @@
 //       node tools/load-test.mjs https://desktop-ns2ti4d.taile869cc.ts.net 50,100   (공개 주소는 다감님이 켠 창 안에서만)
 // 하는 일: 길(첫 화면 · 손님 지도 · 사장님 · 골목 약속 · 불빛 · 가게 목록 · 신호)마다 N건을 한꺼번에 GET → 응답 시간 가운데 값 · 느린 5% · 가장 느린 것 · 오류 수 · 크기
 // 지킴: GET 만(서버 자료를 바꾸지 않음) · 자동 재시도 없음 · 한 건 20초 넘으면 오류로 셈
+import dns from 'node:dns';
 const base = (process.argv[2] || 'http://localhost:8765').replace(/\/$/, '');
 const levels = (process.argv[3] || '50,100').split(',').map(Number).filter((n) => n > 0);
+// 바깥 길: 이 PC · 메인은 Tailscale 안이라 *.ts.net 이 내부 번호(100.x)로 풀려 공개 길(funnel 중계)을 안 거친다 → 공개 DNS 로 푼 번호로 붙여 심사위원 휴대폰과 같은 길로 잰다
+const host = new URL(base).hostname;
+if (host.endsWith('.ts.net')) {
+  const r = new dns.promises.Resolver(); r.setServers(['8.8.8.8', '1.1.1.1']);
+  const ips = await r.resolve4(host); const orig = dns.lookup; let k = 0;
+  dns.lookup = (h, o, cb) => { if (typeof o === 'function') { cb = o; o = {}; } if (h !== host) return orig(h, o, cb); const ip = ips[k++ % ips.length]; process.nextTick(() => (o?.all ? cb(null, [{ address: ip, family: 4 }]) : cb(null, ip, 4))); };
+  console.log(`바깥 길로 잼 · ${ips.join(' · ')}`);
+}
 const PATHS = ['/', '/near', '/owner', '/alley', '/stage', '/how', '/ui.css', '/api/lights', '/api/stores-all', '/api/alley/kondae', '/api/good-days?target=kondae', '/api/signal?area=kondae', '/api/legend'];
 
 const pct = (arr, p) => arr.length ? arr[Math.min(arr.length - 1, Math.floor((arr.length - 1) * p))] : null;

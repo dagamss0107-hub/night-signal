@@ -7,6 +7,7 @@
 // 12/15 A04: 시연 시계(ctx.clock · kv demo) · /api/config now · demo · service_day
 // 12/15 A02: 앱 DB(data/app/nh.db · app/lib/db.mjs) · API 플러그인(app/routes/*.mjs) · 화면 경로 재작성 · ?area= 별칭
 import http from 'node:http';
+import { NOT_FOUND_HTML } from './lib/not-found.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -14,6 +15,11 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createClock, bizDate, serviceDay } from './lib/clock.mjs';
 import { promiseView as promView, openPromises } from './lib/promises.mjs';
+import { cacheControlFor } from './lib/cache-policy.mjs';
+import { parseRange } from './lib/byte-range.mjs';
+import { testPortSmsMode } from './lib/sms.mjs';
+import { publicError, asObject, securityHeaders } from './lib/http-safe.mjs';
+import { safeEvents } from './lib/text-guard.mjs';
 
 // ─── 자리 ───────────────────────────────────────────────
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +31,7 @@ const BUILD_DIR = pickDir('NH_BUILD_DIR', path.join(ROOT, 'data', 'build'));
 const LIVE_DIR = pickDir('NH_LIVE_DIR', path.join(ROOT, 'data', 'live'));
 const APPDATA_DIR = pickDir('NH_APP_DIR', path.join(ROOT, 'data', 'app'));
 const PORT = Number(process.env.PORT) || 8765;
-const VERSION = '2026-12-17.a20';
+const VERSION = '2026-12-19.a37';
 fs.mkdirSync(APPDATA_DIR, { recursive: true });
 
 // ─── 키(.env) · 비밀값 가리기 ────────────────────────────
@@ -40,6 +46,11 @@ function readEnv() {
   return out;
 }
 const ENV = readEnv();
+// 시험 서버(8765 가 아닌 포트)는 실제 문자 모드를 .env 에서 물려받지 않음(12/18 보안 · lib/sms.mjs testPortSmsMode) — 일부러 NH_SMS_MODE=main 을 붙여 띄운 때만 실제 발송
+{
+  const forced = testPortSmsMode(PORT, ENV.NH_SMS_MODE, process.env.NH_SMS_MODE);
+  if (forced) { process.env.NH_SMS_MODE = forced; console.log(`[시험 포트 ${PORT}] 문자는 ${forced}(실제로 안 나감) — 실제 발송은 8765 또는 명령 앞에 NH_SMS_MODE=main`); }
+}
 const KEYS = {
   seoul: ENV.SEOUL_API_KEY || '',
   datago: ENV.DATA_GO_KR_KEY || '',
@@ -105,6 +116,7 @@ const SRC = {
   selng: '서울 열린데이터광장 · 서울시 상권분석서비스 추정매출-상권(OA-15572) · 점포-상권(OA-15577)',
   livepop: '서울 열린데이터광장 · 행정동별 서울 생활인구(OA-23016)',
   event: '서울 열린데이터광장 · 서울시 문화행사 정보(OA-15486)',
+  kopis: '(재)예술경영지원센터 공연예술통합전산망(KOPIS · www.kopis.or.kr)',
   stores: '공공데이터포털 · 소상공인시장진흥공단 상가(상권)정보(15012005)',
 };
 const LIVE_TTL = 5 * 60 * 1000;   // 실시간 5분 캐시
@@ -263,6 +275,7 @@ function pickWeather(w) {
 const pickEvents = (e) => (Array.isArray(e) ? e : []).map((x) => ({ nm: x.EVENT_NM, period: x.EVENT_PERIOD, place: x.EVENT_PLACE, x: x.EVENT_X, y: x.EVENT_Y }));
 
 async function fetchLivePlace(place) {
+  if (process.env.NH_LIVE_OFFLINE === '1') throw new Error('실시간 끔(촬영용 NH_LIVE_OFFLINE=1 · 기록 폴더의 마지막 줄을 씀)');   // J36: 밤늦게 찍어도 얼려 둔 21시대 기록으로
   if (!KEYS.seoul) throw new Error('SEOUL_API_KEY 없음');
   const [pr, cr] = await Promise.allSettled([
     fetchJson(seoulUrl('citydata_ppltn', 1, 5, place)),
@@ -282,6 +295,7 @@ async function fetchLivePlace(place) {
   return out;
 }
 async function fetchFullPlace(place) {
+  if (process.env.NH_LIVE_OFFLINE === '1') throw new Error('실시간 끔(촬영용 NH_LIVE_OFFLINE=1 · 기록 폴더의 마지막 줄을 씀)');   // J36: 밤늦게 찍어도 얼려 둔 21시대 기록으로
   if (!KEYS.seoul) throw new Error('SEOUL_API_KEY 없음');
   const j = await fetchJson(seoulUrl('citydata', 1, 5, place), 12000);
   const c = j?.CITYDATA;
@@ -614,8 +628,15 @@ async function goodDays(target) {
   let ev;
   try { ev = { ok: true, ...(await getEvents()) }; } catch (e) { ev = { ok: false, error: e.message, rows: [] }; }
   const center = Array.isArray(target.center) && target.center.length === 2 ? target.center : null;
-  const near = ev.rows.map((e) => ({ ...e, dist: center && e.lat != null ? distKm(center, [e.lat, e.lng]) : null }))
+  // 제목 지킴(12/18 밤 · lib/text-guard.mjs): 자살을 떠올리게 하거나 성인 · 비속한 제목의 행사는 목록 · 근거 줄에서 뺌
+  const near = safeEvents(ev.rows).map((e) => ({ ...e, dist: center && e.lat != null ? distKm(center, [e.lat, e.lng]) : null }))
     .filter((e) => (e.dist != null ? e.dist <= 1.5 : !!e.gu && e.gu === target.gu));
+  // 공연(KOPIS · 12/18) — 콘서트 · 뮤지컬 · 연극 등 예매처 공연 · 같은 상권 줄만 · 1.5km 안 · 문화행사와 제목이 같으면 뺌
+  const seen = new Set(near.map((e) => String(e.title || '').replace(/\s+/g, '')));
+  const kop = safeEvents(buildFile('shows-kopis.json')?.events)
+    .filter((e) => String(e.cd) === String(trdarOf(target)) && e.dist_m != null && e.dist_m <= 1500 && !seen.has(String(e.title || '').replace(/\s+/g, '')))
+    .map((e) => ({ title: e.title, cat: e.kind, gu: target.gu, place: e.place, start: e.start, end: e.end, lat: e.lat, lng: e.lng, free: null, time: e.time_text, link: e.url, dist: e.dist_m / 1000, src: 'KOPIS', seats: e.seats ?? null }));
+  near.push(...kop);
   const span = (e) => daysBetween(e.start, e.end) + 1;
   const promised = new Set(openPromises(state, clock.on).filter((p) => p.target === target.key).map((p) => p.date));
 
@@ -641,7 +662,7 @@ async function goodDays(target) {
       has_promise: promised.has(d), reason: parts.join(' · '),
       events: [...short, ...evs.filter((e) => span(e) > 3)].slice(0, 3).map((e) => ({
         title: e.title, place: e.place, cat: e.cat, start: e.start, end: e.end, time: e.time,
-        dist_km: e.dist == null ? null : round(e.dist, 2), link: e.link,
+        dist_km: e.dist == null ? null : round(e.dist, 2), link: e.link, src: e.src || null, seats: e.seats ?? null,
       })),
     });
   }
@@ -650,8 +671,8 @@ async function goodDays(target) {
     target: target.key, area: target.key, label: target.label, today, picks, days,
     rule: '점수 = 요일 세기(그 요일 21~24시 외식 매출 ÷ 7요일 평균 − 1, %) + 행사 점수(1.5km 안 1~3일짜리 행사 1건 5점 · 4일 이상 1건 1점 · 최대 20점) · 좌표가 없으면 같은 자치구 행사',
     baseline_ok: !!strength,
-    events: { ok: ev.ok, from: ev.from || null, fetched_at: ev.fetched_at || null, near_n: near.length, error: ev.error || null, source: SRC.event },
-    sources: [SRC.selng, SRC.event],
+    events: { ok: ev.ok, from: ev.from || null, fetched_at: ev.fetched_at || null, near_n: near.length, kopis_n: kop.length, error: ev.error || null, source: SRC.event },
+    sources: kop.length ? [SRC.selng, SRC.event, SRC.kopis] : [SRC.selng, SRC.event],
   };
 }
 
@@ -790,7 +811,7 @@ function readBody(req, limit = 10 * 1024) {
     req.on('end', () => {
       const txt = Buffer.concat(chunks).toString('utf8');
       if (!txt.trim()) return resolve({});
-      try { resolve(JSON.parse(txt)); } catch { reject(Object.assign(new Error('JSON 꼴이 아님'), { status: 400 })); }
+      try { resolve(asObject(JSON.parse(txt))); } catch { reject(Object.assign(new Error('JSON 꼴이 아님'), { status: 400 })); }
     });
     req.on('error', reject);
   });
@@ -986,6 +1007,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.mjs': 'text/javascript; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.geojson': 'application/geo+json; charset=utf-8',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff': 'font/woff', '.ttf': 'font/ttf', '.jpeg': 'image/jpeg', // 12/18 첫 화면 배경 영상 · 글꼴 예비
 };
 // 화면 경로 재작성(약속 · 12/15 A02) — 가게 · 걷기 · 골목 링크는 한 화면 파일이 받고, 화면이 location.pathname 에서 id 를 읽음
 // 대상 화면 파일이 아직 없으면(B 가 만드는 중) 404 대신 첫 화면(index.html)을 보여 줌
@@ -1004,6 +1026,7 @@ const staticCache = new Map(); // 파일 → {tag, buf, gz}(4MB 까지 · 300개
 function serveStatic(req, res, pathname, fallback = null) {
   let rel;
   try { rel = decodeURIComponent(pathname); } catch { res.writeHead(400); res.end(); return; }
+  if (rel.includes('\u0000')) { res.writeHead(400); res.end(); return; }   // 12/18 보안: 빈 글자(%00)는 400
   if (rel === '/' || rel === '') rel = '/index.html';
   if (!path.extname(rel)) rel += '.html';
   const file = path.resolve(PUBLIC_DIR, `.${rel}`);
@@ -1014,12 +1037,28 @@ function serveStatic(req, res, pathname, fallback = null) {
     // 안 바뀐 파일은 다시 읽지 않고(지문 = 크기 + 고친 시각) 누른 것을 다시 씀 · 브라우저가 가진 것과 같으면 304
     if (!e0 && st.isFile()) {
       const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
-      const head = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: tag, Vary: 'Accept-Encoding' };
+      // 캐시 시간: .js · .css · stage-data 5분 · 글꼴 · 그림 하루 · HTML 은 늘 물음(12/18 · lib/cache-policy.mjs) · ETag 는 그대로
+      const head = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cacheControlFor(rel), ETag: tag, Vary: 'Accept-Encoding', 'Accept-Ranges': 'bytes' };
       if (req.headers['if-none-match'] === tag) { res.writeHead(304, head); res.end(); return; }
-      if (hit && hit.tag === tag) {
-        if (hit.gz && wantsGzip(req)) { head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); res.end(hit.gz); return; }
-        res.writeHead(200, head); res.end(hit.buf); return;
-      }
+      // 이어 받기(Range · 12/18 첫 화면 배경 영상 — 아이폰 사파리는 206 이 안 되면 영상을 안 틂 · lib/byte-range.mjs)
+      //   범위 하나만 206 · 파일 밖이면 416 · 여러 범위 · 틀린 꼴 · If-Range 가 지금 파일과 다르면 통째로 200 · 범위 답은 누르지 않은 원본에서 자름
+      const ifRange = req.headers['if-range'];
+      const rg = !ifRange || ifRange === tag ? parseRange(req.headers.range, st.size) : null;
+      const unfit = () => { res.writeHead(416, { 'Content-Range': `bytes */${st.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': 0 }); res.end(); };
+      if (rg === 'bad') { unfit(); return; }
+      const send = (buf, gz) => {
+        if (rg) {
+          const end = Math.min(rg.end, buf.length - 1);
+          if (rg.start > end) { unfit(); return; }
+          const part = buf.subarray(rg.start, end + 1);
+          res.writeHead(206, { ...head, 'Content-Range': `bytes ${rg.start}-${end}/${buf.length}`, 'Content-Length': part.length });
+          res.end(part); return;
+        }
+        if (gz && wantsGzip(req)) { head['Content-Encoding'] = 'gzip'; head['Content-Length'] = gz.length; res.writeHead(200, head); res.end(gz); return; }
+        head['Content-Length'] = buf.length;
+        res.writeHead(200, head); res.end(buf);
+      };
+      if (hit && hit.tag === tag) { send(hit.buf, hit.gz); return; }
       fs.readFile(file, (e1, buf) => {
         if (e1) { res.writeHead(500); res.end(); return; }
         const gz = GZ_TEXT.has(ext) && buf.length >= GZ_MIN ? zlib.gzipSync(buf, { level: 6 }) : null;
@@ -1027,14 +1066,13 @@ function serveStatic(req, res, pathname, fallback = null) {
           if (staticCache.size >= 300) staticCache.delete(staticCache.keys().next().value);
           staticCache.set(file, { tag, buf, gz });
         }
-        if (gz && wantsGzip(req)) { head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); res.end(gz); return; }
-        res.writeHead(200, head); res.end(buf);
+        send(buf, gz);
       });
       return;
     }
     if (fallback) { serveStatic(req, res, fallback, null); return; }
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><meta charset="utf-8"><body style="background:#0f1b33;color:#eef2fb;font-family:sans-serif;padding:2rem">없는 화면이에요 · <a style="color:#ffc94d" href="/">처음으로</a></body>');
+    res.end(NOT_FOUND_HTML);   // J31: 휴대폰 맞춤 404 화면(app/lib/not-found.mjs)
   });
 }
 
@@ -1115,6 +1153,8 @@ const ALL_ROUTES = [...PLUGIN_ROUTES, ...ROUTES];
 const server = http.createServer(async (req, res) => {
   const t0 = Date.now();
   let u;
+  // 모든 답에 붙는 머리줄(12/18 보안 · lib/http-safe.mjs) — writeHead 가 같은 이름을 주면 그쪽이 먼저
+  for (const [k, v] of Object.entries(securityHeaders(req.headers.host))) res.setHeader(k, v);
   try { u = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); res.end(); return; }
   try {
     if (u.pathname.startsWith('/api/')) {
@@ -1133,7 +1173,8 @@ const server = http.createServer(async (req, res) => {
     serveStatic(req, res, rp, rp !== u.pathname ? '/index.html' : null);
   } catch (e) {
     log(`오류 ${req.method} ${u.pathname}: ${e.stack || e.message}`);
-    if (!res.headersSent) sendJson(res, e.status || 500, { error: scrub(e.message) });
+    const pe = publicError(e);   // 12/18 보안: 코드 속 오류 글 · 경로는 바깥에 안 보냄(위 기록에만)
+    if (!res.headersSent) sendJson(res, pe.status, { error: scrub(pe.error) });
     else res.end();
   }
 });

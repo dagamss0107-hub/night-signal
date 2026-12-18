@@ -23,15 +23,17 @@
   function words(hm) {
     const [h, m] = hm.split(':').map(Number);
     const mm = m ? ` ${m}분` : '';
-    if (h === 24 || h === 0) return m ? `밤 12시${mm}` : '자정';
+    if (h === 24 || h === 0) return m ? `밤 12시${mm}` : '밤 12시';
     if (h < 6) return `새벽 ${h}시${mm}`;
     if (h < 12) return `오전 ${h}시${mm}`;
     if (h < 18) return `오후 ${h === 12 ? 12 : h - 12}시${mm}`;
     return `밤 ${h - 12}시${mm}`;
   }
 
+  const V2 = document.documentElement.getAttribute('data-skin') === 'v2';
   function draw(from) {
-    $('untilBig').textContent = `${until} · ${words(until)}`;
+    $('untilBig').textContent = V2 ? words(until) : `${until} · ${words(until)}`;
+    if (V2) $('copyBtn').textContent = `${until} 복사하기`;   // 새 판: 읽는 시각은 크게 · 지도 앱에 넣는 꼴은 단추에
     if (from) $('untilFrom').textContent = from;
     const list = CHOICES.includes(until) ? CHOICES : [until, ...CHOICES];
     $('untilChips').innerHTML = list.map((t) => `<button class="chip${t === until ? ' on' : ''}" type="button" data-t="${t}" aria-pressed="${t === until}">${t}</button>`).join('');
@@ -41,7 +43,7 @@
     const b = e.target.closest('[data-t]');
     if (!b) return;
     until = b.dataset.t;
-    draw('고른 시각이에요 · 복사해서 지도 앱 영업시간 칸에 붙여 넣으세요');
+    draw('고른 시각이에요. 복사해서 지도 앱 영업시간 칸에 붙여 넣으세요');
   });
 
   async function copy(text) {
@@ -75,10 +77,30 @@
     $('naverNow').classList.remove('hidden');
   }
 
+  // ── 상품권 받기(12/18 다감님 "해당되는 매장은 신청도 도와줘요") — 가맹 여부는 가게 설정과 같은 명단 대조(GET /api/owner/onnuri-check) · 안내와 공식 화면 바로 가기까지(대신 신청하지 않음)
+  //   사실 · 주소 · 골목 표 = docs/notes/research-1218-voucher-apply.md(2026-12-18 공식 글) — 이 글 밖의 조건은 적지 않음
+  const ON_AREA = { kondae: 1, changdong: 1, sadang1: 1, sadang_ogak: 1, sangbong: 1, sinsa: 1, seongsu_stn: 1 };   // 온누리 구역이 있는 골목(2026-10-31 명단 · 성수동 카페거리는 확인 안 됨)
+  const verMd = (iso) => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(iso || ''); return m ? `${Number(m[1])}/${Number(m[2])}판` : ''; };
+  async function drawGift(row) {
+    const store = P && P.store; const area = (row && row.area) || (P && P.target) || null;
+    const say = (id, tx) => { $(id).textContent = tx; };
+    const zone = area && ON_AREA[area] ? ' 이 골목에 온누리 구역이 있어요. 우리 가게가 구역 안인지는 구청이나 상인회에 확인해 주세요.' : '';
+    if (!store) {
+      const why = P && P.shop ? '이름을 직접 적은 가게라 명단과 견주지 못했어요.' : '내 가게를 등록하면 가맹점 명단에 있는지 바로 알려 드려요.';
+      say('gOn', `${why} 대상이면 신청할 수 있어요.${zone}`); say('gDal', `${why} 대상이면 신청할 수 있어요.`); return;
+    }
+    let r = null; try { r = await NH.get('/api/owner/onnuri-check?store=' + encodeURIComponent(store)); } catch { r = null; }
+    const on = (r && r.onnuri) || null; const da = (r && r.dalbit) || null;
+    say('gOn', !on ? '지금은 명단을 확인하지 못했어요. 대상이면 신청할 수 있어요.' : on.status === 'match' ? `우리 가게는 가맹점 명단(${verMd(on.list_date)})에 있어요. 손님 지도에 표시돼요.` : `가맹점 명단(${verMd(on.list_date)})에서는 못 찾았어요. 대상이면 신청할 수 있어요.${zone}`);
+    let inDal = true; try { const lg = await NH.get('/api/legend'); const dong = lg && lg.dalbit && lg.dalbit.dong; if (dong && area) inDal = Object.prototype.hasOwnProperty.call(dong, area); } catch { /* 모르면 명단 글만 */ }
+    say('gDal', !inDal ? '이 골목은 달빛상품권을 쓰는 여섯 곳이 아니에요. 서울사랑상품권 가맹은 대상이면 신청할 수 있어요.'
+      : !da ? '지금은 명단을 확인하지 못했어요. 대상이면 신청할 수 있어요.' : da.status === 'match' ? `우리 가게는 서울사랑상품권 가맹점 명단(${verMd(da.list_date)})에 있어요. 손님 지도에 표시돼요.` : `서울사랑상품권 가맹점 명단(${verMd(da.list_date)})에서는 못 찾았어요. 대상이면 신청할 수 있어요.`);
+  }
+
   async function start() {
     try { await NH.config(); } catch { /* 이 기기 시각으로 */ }
     until = norm(P && P.close != null ? Number(P.close) + 1 : 23) || '23:00';
-    draw(P ? '평소 닫는 시각에 한 시간 더한 값이에요 · 다르면 아래에서 고르세요' : '예시 시각이에요 · 아래에서 고르세요');
+    draw(P ? '평소 닫는 시각에 한 시간 더한 값이에요. 다르면 아래에서 고르세요' : '예시 시각이에요. 아래에서 고르세요');
 
     let row = null;
     if (P && P.serverSaved) {
@@ -86,7 +108,7 @@
         const o = await NH.get('/api/owner?device=' + encodeURIComponent(NH.device()));
         if (o && o.tonight && o.tonight.decided === 'open' && norm(o.tonight.until)) {
           until = norm(o.tonight.until);
-          draw('오늘 [엽니다]로 정한 시각이에요');
+          draw('오늘 밤 열기로 정한 시각이에요');
         }
         if (o && o.store && o.store.naver) row = o.store;
       } catch { /* 등록 전 · 서버 없음 → 이 휴대폰 값 그대로 */ }
@@ -95,6 +117,7 @@
       try { row = ((await NH.get('/api/stores-all')).stores || []).find((s) => s.id === P.store) || null; } catch { row = null; }
     }
     drawNaver(row);
+    drawGift(row);
 
     const app = NH.inapp();
     if (app) {

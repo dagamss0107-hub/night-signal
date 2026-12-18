@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
+<style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
+<!-- 처음 연 기기는 오프닝 이야기(/intro.html)부터 · 본 뒤(nh_intro_seen)나 ?nointro 면 바로 첫 화면 -->
+<script>try { if (!localStorage.getItem('nh_intro_seen') && !location.search.includes('nointro')) location.replace('/intro.html'); } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<title>밤장사 신호등 · 불켜는골목</title>
+<!-- 링크 미리보기(카톡 · 문자 · SNS) — 그림 바꾸면 ?v= 숫자를 올림(카카오가 옛 그림을 기억함) · 12/18 -->
+<meta name="description" content="저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤장사 신호등">
+<meta property="og:title" content="밤장사 신호등 · 불켜는골목">
+<meta property="og:description" content="저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:url" content="https://desktop-ns2ti4d.taile869cc.ts.net/">
+<meta property="og:image" content="https://desktop-ns2ti4d.taile869cc.ts.net/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="서울 밤 지도 위 불빛과 밤장사 신호등 이름">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui.css">
+<script src="/look/look.js"></script>   <!-- 디자인 후보 스위치(?look=new 일 때만 · 없으면 아무것도 안 함 · 12/18 J33) -->
+<script src="/guide.js" defer></script>
+<script src="/lib/warm.js" defer></script>   <!-- 넘어갈 화면 미리 받기(12/18 J24-가) -->   <!-- 사용 방법 팝업(12/18 J22) -->
+<style>
+/* 첫 화면(/) — 어두운 판(ui.css 토큰) · 글자 14px 이상 · 누르는 곳 44px 이상 · 한 판이 폭에 맞춰 다시 배치(360 ~ 1920) */
+.wrap.home { max-width: 1320px; padding-bottom: 28px; display: grid; gap: 18px; }
+.hnav { display: flex; gap: 2px; flex: none; }
+.hnav a { min-height: var(--tap); min-width: var(--tap); padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; font-size: 15px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+.hnav a:hover { background: var(--card2); color: var(--text); }
+.brand small { display: none; }
+
+.lead { display: grid; gap: 18px; }
+.lead-txt { padding: 10px 4px 0; }
+.lead-txt > .pill { margin: 0; }
+.lead h1 { font-size: clamp(30px, 8.4vw, 56px); font-weight: 880; letter-spacing: -.045em; line-height: 1.16; word-break: keep-all; margin-top: 14px; }
+.lead h1 em { font-style: normal; color: var(--lamp); text-shadow: 0 0 28px rgba(255, 181, 71, .45); }
+.lead .one { font-size: clamp(16px, 1.3vw, 20px); color: var(--sub); margin-top: 12px; max-width: 34em; word-break: keep-all; }
+.lead .one b { color: var(--text); }
+.now { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 20px; }
+.now div { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--sub); font-weight: 600; }
+.now b { font-size: 34px; font-weight: 880; letter-spacing: -.04em; color: var(--lamp); line-height: 1; font-variant-numeric: tabular-nums; }
+.now div + div b { color: var(--text); }
+
+/* 문 넷 — 세 기능(신호등 · 골목 약속 · 지도) + 1분 체험 */
+.doors { display: grid; gap: 10px; align-content: start; }
+.door { position: relative; display: grid; grid-template-columns: 46px 1fr 18px; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); transition: background .2s, border-color .2s, transform .12s; }
+.door:hover { background: var(--card2); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.door:active { transform: scale(.985); }
+.door i { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #fff 0 9%, var(--c) 22%, color-mix(in srgb, var(--c) 30%, transparent) 52%, transparent 72%); }
+.door b { display: block; font-size: 20px; font-weight: 850; letter-spacing: -.03em; line-height: 1.25; }
+.door span span { display: block; font-size: 15px; color: var(--sub); margin-top: 2px; word-break: keep-all; }
+.door em { font-style: normal; font-size: 24px; color: var(--sub); }
+.door.o { --c: var(--lamp); } .door.a { --c: #ff9a5a; } .door.g { --c: var(--lamp2); } .door.t { --c: var(--trial); }
+.door.o { border-color: rgba(255, 181, 71, .42); background: rgba(255, 181, 71, .08); }
+
+/* 왜 — 숫자 셋 */
+.why-card h2, .alleys h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.stats { display: grid; gap: 0; margin-top: 8px; }
+.stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.stat:first-child { border-top: 0; }
+.stat span { font-size: 15px; color: var(--sub); font-weight: 600; word-break: keep-all; }
+.stat b { font-size: 28px; font-weight: 880; letter-spacing: -.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat.hot b { color: var(--lamp); }
+.why-card p { margin-top: 10px; font-size: 15px; color: var(--sub); word-break: keep-all; }
+.why-card p b { color: var(--text); }
+
+/* 오늘 밤 골목 */
+.alleys-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 4px 10px; }
+.alleys-head span { font-size: 14px; color: var(--sub); }
+.agrid { display: grid; gap: 10px; }
+.alley-c { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; min-height: 76px; padding: 12px 16px; border-radius: var(--r2); background: var(--card); border: 1px solid var(--line); }
+.alley-c:hover { background: var(--card2); }
+.alley-c b { font-size: 17px; font-weight: 800; letter-spacing: -.03em; word-break: keep-all; }
+.alley-c .where { font-size: 14px; color: var(--sub); }
+.alley-c .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.alley-c .n { grid-row: 1 / span 3; grid-column: 2; text-align: right; font-size: 14px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+.alley-c .n b { display: block; font-size: 26px; font-weight: 880; color: var(--sub); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.alley-c.lit { border-color: rgba(255, 181, 71, .4); }
+.alley-c.lit .n b { color: var(--lamp); text-shadow: 0 0 18px rgba(255, 181, 71, .5); }
+.more { justify-content: center; margin-top: 2px; }
+.foot.home-foot { max-width: 1320px; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+.foot.home-foot b { color: var(--text); }
+
+/* 좁은 휴대폰: 바로 가기 넷(사장님 · 상인회 · 손님 · 체험)은 바로 아래 '누구세요' 문과 같은 길이라 숨김 — 서비스 이름과 붙어 보이지 않게(12/18 J37 · 멘토님 · 디자인 창 짚음) */
+@media (max-width: 479px) {
+  .bar .hnav { display: none; }
+  .bar .brand { white-space: nowrap; }
+}
+@media (min-width: 640px) {
+  .brand small { display: inline; }
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .door { grid-template-columns: 1fr 18px; grid-template-rows: auto auto; align-items: start; min-height: 150px; padding: 18px; }
+  .door i { grid-column: 1 / -1; }
+  .door em { align-self: end; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .stat { display: block; border-top: 0; padding: 14px 16px; border-radius: var(--r2); background: var(--card2); }
+  .stat b { display: block; font-size: 34px; margin-top: 4px; }
+  .agrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .wrap.home { gap: 26px; padding-top: 40px; }
+  .lead { grid-template-columns: minmax(0, 1.25fr) minmax(360px, .75fr); gap: 40px; align-items: center; }
+  .doors { grid-template-columns: 1fr; }
+  .door { grid-template-columns: 46px 1fr 18px; grid-template-rows: auto; align-items: center; min-height: 84px; padding: 13px 20px; }
+  .door i { grid-column: auto; }
+  .door em { align-self: center; }
+  .below { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 26px; align-items: start; }
+  .stats { grid-template-columns: 1fr; gap: 10px; }
+  .stat { display: flex; align-items: baseline; }
+  .stat b { display: inline; margin-top: 0; }
+}
+@media (min-width: 1600px) {
+  .agrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .below { grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); }
+}
+</style>
+<link rel="stylesheet" href="/theme.css?v=1">
+</head>
+<body>
+<div class="sky"></div>
+<div id="demoBand" class="demo-band hidden">시연 중이에요 · 시각과 불빛은 시연용이에요</div>
+<header class="bar">
+  <a class="brand" href="/?nointro"><span class="mark lampmark"><i></i><i class="on"></i><i></i></span>밤장사 신호등 <small>불켜는골목</small></a>
+  <nav class="hnav" aria-label="바로 가기">
+    <a href="/owner">사장님</a>
+    <a href="/alley">상인회</a>
+    <a href="/near">손님</a>
+    <a href="/try">체험</a>
+  </nav>
+  <button class="back nh-guide-btn" type="button" data-guide="all" aria-haspopup="dialog">사용 방법</button>
+</header>
+
+<main class="wrap home">
+  <section class="lead">
+    <div class="lead-txt rise">
+      <span class="pill lamp"><span class="dot"></span><span id="today">오늘 밤</span></span>
+      <h1>오늘 밤, <em>한 시간 더</em> 열면 남을까요?</h1>
+      <p class="one">달빛야장과 축제로 모인 밤손님이 <b>불 켜진 가게</b>로 이어지게, 저녁 6시 골목 사장님께 오늘 밤 연장영업 신호를 드려요.</p>
+      <div class="now" aria-live="polite">
+        <div><b id="nLit" class="num">–</b>곳이 지금 불을 켰어요</div>
+        <div><b id="nAlley" class="num">–</b>개 골목</div>
+      </div>
+    </div>
+    <nav class="doors rise d1" aria-label="어느 쪽으로 써 보시겠어요">
+      <a class="door o" href="/owner" data-pick="owner"><i aria-hidden="true"></i><span><b>사장님이에요</b><span>오늘 밤 신호등 · 오늘 밤 한 시간 더 열면 남는지</span></span><em aria-hidden="true">›</em></a>
+      <a class="door a" href="/alley" data-pick="alley"><i aria-hidden="true"></i><span><b>상인회예요</b><span>골목 약속 · 같이 여는 날을 정하고 참여 받기</span></span><em aria-hidden="true">›</em></a>
+      <a class="door g" href="/near" data-pick="near"><i aria-hidden="true"></i><span><b>손님이에요</b><span>불 켜진 골목 지도 · 지금 불 켜진 가게 찾기</span></span><em aria-hidden="true">›</em></a>
+      <a class="door t" href="/try" data-pick="try"><i aria-hidden="true"></i><span><b>처음이면 1분 체험</b><span>사장님이 되어 불 하나 켜 보기</span></span><em aria-hidden="true">›</em></a>
+    </nav>
+  </section>
+
+  <div class="below">
+    <section class="card why-card rise d2">
+      <h2>다시 켜지는 서울의 밤, 되살릴 곳은 밤 9시 이후예요</h2>
+      <div class="stats">
+        <div class="stat"><span>하루 전체 외식 매출</span><b>−0.8%</b></div>
+        <div class="stat hot"><span>밤 9~12시</span><b>−8.4%</b></div>
+        <div class="stat hot"><span>되살릴 밤 매출</span><b>4,191억 원</b></div>
+      </div>
+      <p>건대 달빛야장 시범 때 상권 하루 매출은 <b>최대 32%</b> 늘었어요(서울시 발표 12/15). 손님이 온 골목에 가게 불까지 켜지면 그 밤이 더 오래가요. 그래서 <b>상권의 평소 밤 대비 오늘 밤</b>을 공개된 식으로 계산해 알려 드려요. 위 숫자는 2023 → 2025년 서울 상권 1,577곳 외식 10업종 기준이에요.</p>
+    </section>
+
+    <section class="alleys rise d3">
+      <div class="alleys-head"><h2>오늘 밤 골목</h2><span id="alleyNote">달빛야장 6곳 + 성수</span></div>
+      <div id="agrid" class="agrid"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
+      <div class="linkrow more">
+        <a href="/intro.html?again=1" class="replay-intro">이야기 다시 보기</a>
+        <span class="fb-line hidden"><button class="back" type="button" data-fb-open aria-haspopup="dialog">써 보신 느낌 한마디 남기기 ›</button></span>   <!-- 12/18 J28 · 받는 곳이 있을 때만 -->
+        <a href="/how">식과 출처</a>
+        <a href="/stage">무대 화면</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot home-foot">
+  <b>출처</b> 서울 열린데이터광장(서울시 실시간 도시데이터 · 상권분석서비스 추정매출-상권 · 점포-상권 · 영역-상권 · 행정동별 서울 생활인구(서울특별시 · KT) · 문화행사 정보) · 공공데이터포털(소상공인시장진흥공단 상가(상권)정보) · 카카오맵 · 실시간 도시데이터 수집 기간 2026-12-14부터 · 가게 영업시간 · 대표 메뉴 = 지도 · 플랫폼에 사장님이 설정해 둔 공개 정보를 가져와 등록(받은 기간 2026-12-15 ~ 12-16)<br>
+  숫자는 공개된 식으로 계산하고, 근거 문장은 정해 둔 문장 틀로 만들어요(생성형 AI가 숫자를 만들지 않아요) · 개발 도구 Claude Code(Anthropic) · 팀 불켜는골목 · 2026 서울 야간경제 활성화 해커톤
+</footer>
+
+<script src="/common.js"></script>
+<script src="/home.js"></script>
+</body>
+</html>

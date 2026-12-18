@@ -131,3 +131,89 @@ test('골목 가게 수(members_total) — 가게 자료에서 제외 업종 뺀
   g = (await call(alleyRoutes(c2), 'GET', '/api/alley/kondae')).body;
   assert.deepEqual([g.members_total, g.members_total_src], [null, null]);
 });
+
+test('약속 한도(12/18 보안 5번) — 같은 IP(행사장 와이파이)에서 30명이 약속 하나씩 · 90명이 참여해도 안 막힘', async () => {
+  const ctx = makeCtx();
+  const R = alleyRoutes(ctx);
+  const H = { 'x-forwarded-for': '203.0.113.9' };
+  let first = null;
+  for (let i = 0; i < 30; i++) {
+    const r = await call(R, 'POST', '/api/promises', { body: { target: 'kondae', date: '2026-12-19', by: `${i}번 상인회`, device: dev(`mk${i}`) }, headers: H });
+    assert.equal(r.status, 201, `만들기 ${i}`);
+    first = first || r.body.promise.id;
+  }
+  for (let i = 0; i < 90; i++) {
+    const r = await call(R, 'POST', `/api/promises/${first}/join`, { body: { shop: `가게 ${i}`, device: dev(`jn${i}`) }, headers: H });
+    assert.equal(r.status, 200, `참여 ${i}`);
+    assert.equal(r.body.promise.count, i + 1);
+  }
+  // 이미 참여한 사람이 다시 누르는 것은 한도와 상관없이 200
+  assert.equal((await call(R, 'POST', `/api/promises/${first}/join`, { body: { shop: '가게 0', device: dev('jn0') }, headers: H })).body.already, true);
+});
+
+test('약속 도배 막기 — 날짜 범위 · 한 휴대폰 5개 · 골목당 60개 · 약속당 300곳 · 같은 IP 10분 만들기 40번 · 참여 100번 · 욕설 · 광고 · 그림 글자 400', async () => {
+  const { PROMISE_LIMIT } = await import('./alley.mjs');
+  let t = Date.parse('2026-12-18T21:00:00+09:00');
+  const ctx = makeCtx({ realNow: () => t });
+  ctx.realNow = () => t;
+  const R = alleyRoutes(ctx);
+  const post = (body, ip) => call(R, 'POST', '/api/promises', { body: { target: 'kondae', date: '2026-12-19', ...body }, headers: ip ? { 'x-forwarded-for': ip } : {} });
+  // 날짜: 지난 날 · 너무 먼 날은 400 · 오늘은 됨
+  assert.equal((await post({ date: '2026-12-01' })).status, 400);
+  assert.equal((await post({ date: '2027-06-01' })).status, 400);
+  assert.equal((await post({ date: '9999-12-31' })).status, 400);
+  assert.equal((await post({ date: '2026-12-18', device: A })).status, 201);
+  // 글: 욕설 · 광고 · 주소 · 전화번호 · 그림 글자
+  for (const bad of [{ title: '씨발 골목' }, { by: '무료 대출 상담' }, { title: 'www.example.kr 놀러와' }, { by: '문의 010-1234-5678' }, { title: '최고★' }]) {
+    assert.equal((await post(bad)).status, 400, JSON.stringify(bad));
+  }
+  // 한 휴대폰: 열어 둔 약속 5개까지
+  for (let i = 0; i < 4; i++) assert.equal((await post({ device: A })).status, 201);
+  const d6 = await post({ device: A });
+  assert.equal(d6.status, 429);
+  assert.equal(d6.body.why, 'device_full');
+  // 같은 IP: 10분에 만들기 40번(기기를 바꿔도)
+  for (let i = 0; i < PROMISE_LIMIT.ipNew; i++) assert.equal((await post({ device: dev(`ip${i}`) }, '203.0.113.9')).status, 201);
+  const ipOver = await post({ device: dev('ipX') }, '203.0.113.9');
+  assert.equal(ipOver.status, 429);
+  assert.equal(ipOver.body.why, 'too_many');
+  // 골목당 60개: IP 를 바꿔 가며 채워도 거기까지(지금 5 + 40 = 45개)
+  for (let i = 45; i < PROMISE_LIMIT.areaOpen; i++) assert.equal((await post({ device: dev(`ar${i}`) }, `198.51.100.${i}`)).status, 201);
+  const full = await post({ device: dev('arX') }, '198.51.100.250');
+  assert.equal(full.status, 429);
+  assert.equal(full.body.why, 'area_full');
+  assert.equal(ctx.state.promises.filter((p) => p.target === 'kondae').length, PROMISE_LIMIT.areaOpen);
+  // 참여: 같은 IP 10분 100번 · 약속당 300곳 · 가게 이름 글 지킴
+  const id = ctx.state.promises[0].id;
+  const join = (shop, ip, device) => call(R, 'POST', `/api/promises/${id}/join`, { body: { shop, device }, headers: ip ? { 'x-forwarded-for': ip } : {} });
+  assert.equal((await join('시 발 집', '203.0.113.50')).status, 400);
+  assert.equal((await join('맛집🍺', '203.0.113.50')).status, 400);
+  for (let i = 0; i < PROMISE_LIMIT.ipJoin; i++) assert.equal((await join(`집 ${i}`, '203.0.113.50')).status, 200);
+  assert.equal((await join('집 X', '203.0.113.50')).status, 429);
+  t += 10 * 60000 + 1000;                                   // 10분 뒤 풀림
+  assert.equal((await join('집 X', '203.0.113.50')).status, 200);
+  for (let i = 101; i < PROMISE_LIMIT.joins; i++) assert.equal((await join(`집 ${i}`, `192.0.2.${i % 250}`)).status, 200);
+  const pf = await join('집 끝', '192.0.2.251');
+  assert.equal(pf.status, 429);
+  assert.equal(pf.body.why, 'promise_full');
+  assert.equal(ctx.state.promises[0].joins.length, PROMISE_LIMIT.joins);
+});
+
+test('가게 수 · 마감 시각은 한 셈 — 지도(areas) · [엽니다] 답 · 상인회 · 초대가 같은 수 · 마감 지난 불은 어디서도 안 셈(12/18 밤)', async () => {
+  const { default: inviteRoutes } = await import('./invite.mjs');
+  const { default: ownerRoutes } = await import('./owner.mjs');
+  const ctx = makeCtx();   // 시연 시계 21:30
+  const R = [...lightsRoutes(ctx), ...alleyRoutes(ctx), ...inviteRoutes(ctx), ...ownerRoutes(ctx)];
+  await call(R, 'POST', '/api/owner/profile', { body: { device: A, store: 'K1', close: 22 } });
+  await call(R, 'POST', '/api/lights', { body: { device: A, store: 'K1', kind: 'real', until: '23:30' } });
+  // 이미 마감이 지난 불(21:00까지) — 어느 화면에서도 세지 않음
+  ctx.db.prepare("INSERT INTO lights (id, store, area, device, kind, until_hm, lit_at, lit_at_real, biz_date, canceled_at, demo, shared_n, shop, lat, lng) VALUES ('old1', 'K3', 'kondae', NULL, 'real', '21:00', ?, ?, ?, NULL, 0, 0, NULL, NULL, NULL)").run(ctx.nowIso(), ctx.kstIso(), ctx.bizNow());
+  const on = await call(R, 'POST', '/api/lights', { body: { device: B, target: 'kondae', shop: '직접 적은 집', until: '23:00' } });
+  const map = (await call(R, 'GET', '/api/lights')).body.areas.find((x) => x.key === 'kondae').lights;
+  const al = (await call(R, 'GET', '/api/alley/kondae')).body;
+  const iv = (await call(R, 'GET', '/api/invite/stats?code=AAAAAAAAAA&area=kondae')).body;
+  assert.deepEqual([on.body.today_count, map, al.lit, iv.lit], [2, 2, 2, 2]);
+  assert.deepEqual(al.members.map((m) => [m.store, m.lit, m.until]), [['K1', true, '23:30']]);
+  const shown = (await call(R, 'GET', '/api/lights?area=kondae')).body.lights.find((l) => l.store === 'K1').until;
+  assert.equal(shown, '23:30');   // 손님 카드와 같은 시각
+});

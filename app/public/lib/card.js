@@ -3,12 +3,13 @@
 // 줄 순서(불 켠 가게): 상호 · 칩(술집 · 온누리 · 달빛 · 응원 골목 · 시연/체험 · 손님 제보) · 거리
 //   / 큰 글 '지금부터 밤 11시까지 · 1시간 30분 남았어요' + 누른 시각 · 라스트오더(식)
 //   / 대표 메뉴(사장님 값 → 없으면 지도 · 플랫폼 공개 정보 앞 2~3개 · 둘 다 없으면 줄 숨김) / 막차 줄 / 상품권 줄 / 술집 주의
-//   / [길 안내 시작](opts.onWalk 를 준 화면만 · 걷기 안내 lib/walk.js) / [카카오맵으로 걷기] [지금 열려 있어요 확인] / 작은 링크 가 보니 닫혀 있었어요 · 정보가 달라요 · 출처
+//   / [길 안내 시작](opts.onWalk 를 준 화면만 · 걷기 안내 lib/walk.js) / [카카오맵에서 보기] [지금 열려 있어요 확인] / 작은 링크 가 보니 닫혀 있었어요 · 정보가 달라요 · 출처
 // 불 안 켠 가게: '아직 사장님이 불을 안 켰어요' + 사장님이 지도 · 플랫폼에 설정해 둔 공개 영업시간(있으면) + [불 켜졌어요 제보](휴대폰이 300m 안인지 화면이 셈 · 위치는 안 보냄)
 // 손님 제보 불(tip): 제보 n명 · 확인 전 · 마지막 시각 + [저도 열려 있는 걸 봤어요] + [사장님이세요? 1분 등록 ›]
 // 숫자마다 출처 딱지(사장님 · 지도 · 플랫폼 공개 정보 12/15~16 받음 · 지하철 시간표 · 명단 기준일 · 직선 거리) · 지어낸 값 0
 import { kst, dayMin, nowMin } from './light.js';
 import { distM } from './svgmap.js';
+import { kakaoLink, isMaskedName } from './shared/kakao-link.mjs';
 
 // 12/16 다감님: 출처는 '지도 · 플랫폼에 사장님이 설정해 둔 공개 영업시간을 가져와 등록' + 받은 기간으로 쓴다
 const NAVER_TAG = '지도 · 플랫폼 공개 정보 · 12/15~16 받음';
@@ -32,6 +33,33 @@ const CSS = `
 .lcard .rep-done { font-size: 15px; font-weight: 750; color: var(--text); margin-top: 8px; display: flex; gap: 8px; align-items: center; }
 .lcard .rep-done::before { content: '✓'; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #087A4E; color: #fff; font-size: 14px; font-weight: 900; flex: none; }
 .lcard .linkrow { margin-top: 2px; }
+.lcard .share-row button { color: var(--lamp2); text-decoration-color: color-mix(in srgb, var(--lamp2) 45%, transparent); font-weight: 750; }
+/* 새 판(통과본 문법 · 12/18) — 한 문장(닫는 시각) 크게 · 먹 단추 하나 · 나머지는 선으로 나눈 줄과 글 · 출처는 맨 아래 한 줄로 모음(딱지 · 괄호 없음) */
+html[data-skin="v2"] .lcard .nm { padding-right: var(--tap); font-size: var(--fs-h2s); letter-spacing: var(--ls-disp); }
+html[data-skin="v2"] .lcard .kind { margin-top: var(--sp-1); font-weight: var(--fw-body); }
+html[data-skin="v2"] .lcard .chips { gap: 0 var(--sp-4); margin: var(--sp-2) 0 0; }
+html[data-skin="v2"] .lcard .time { margin: var(--sp-4) 0; display: grid; gap: var(--sp-1); color: var(--ink); }
+html[data-skin="v2"] .lcard .time .lc-till { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-3); font-size: var(--fs-num-m); line-height: var(--lh-disp); letter-spacing: var(--ls-disp); }
+html[data-skin="v2"] .lcard .time .lc-till em { font-style: normal; font-size: var(--fs-body); font-weight: var(--fw-strong); letter-spacing: var(--ls-body); color: var(--sub-ink); }
+html[data-skin="v2"] .lcard .time small { margin: 0; line-height: var(--lh-body); font-weight: var(--fw-body); }
+html[data-skin="v2"] .lcard .btnrow.one { margin: 0 0 var(--sp-5); }
+html[data-skin="v2"] .lcard .btnrow .btn { line-height: var(--lh-snug); }
+html[data-skin="v2"] .lcard .btn small { font-size: var(--fs-cap); font-weight: var(--fw-body); }
+html[data-skin="v2"] .lcard .lrow { grid-template-columns: minmax(0, 1fr); padding: var(--sp-3) 0; line-height: var(--lh-body); }
+html[data-skin="v2"] .lcard .lrow > svg { display: none; }
+html[data-skin="v2"] .lcard .lrow b { font-weight: var(--fw-strong); }
+html[data-skin="v2"] .lcard .lrow.warn { padding: var(--sp-2) 0; font-size: var(--fs-cap); }
+html[data-skin="v2"] .lcard .lc-links { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--sp-5); margin: 0; border-top: var(--bw) solid var(--line); }
+html[data-skin="v2"] .lcard :is(.lc-links, .lc-more) :is(a, button) { display: inline-flex; align-items: center; min-height: var(--btn-s); padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--fs-body); font-weight: var(--fw-strong); text-decoration: none; text-align: left; }
+html[data-skin="v2"] .lcard .lc-links .lc-tog { color: var(--sub-ink); }
+html[data-skin="v2"] .lcard .lc-tog::after { content: ''; width: 7px; height: 7px; margin: 0 var(--sp-1) 0 var(--sp-2); border-right: var(--stroke) solid currentColor; border-bottom: var(--stroke) solid currentColor; transform: rotate(45deg) translateY(-3px); }
+html[data-skin="v2"] .lcard .lc-tog[aria-expanded="true"]::after { transform: rotate(-135deg); }
+html[data-skin="v2"] .lcard .lc-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--sp-4); border-top: var(--bw) solid var(--line); }
+html[data-skin="v2"] .lcard .lc-more.hidden { display: none; }
+html[data-skin="v2"] .lcard .lc-src { margin-top: var(--sp-2); font-size: var(--fs-cap); line-height: var(--lh-body); color: var(--sub-ink); }
+html[data-skin="v2"] .lcard .rep-note { margin-top: var(--sp-2); }
+html[data-skin="v2"] .lcard .rep-done { font-size: var(--fs-body); font-weight: var(--fw-strong); margin: var(--sp-2) 0; }
+html[data-skin="v2"] .lcard .rep-done::before { display: none; }
 `;
 function injectCss(doc) {
   if (doc.getElementById('lc-css')) return;
@@ -45,7 +73,7 @@ export function timeWords(hhmm) {
   const v = dayMin(hhmm);
   if (v == null) return '';
   const h = Math.floor(v / 60) % 24, m = v % 60;
-  if (v === 24 * 60) return '자정';
+  if (v === 24 * 60) return '밤 12시';   // 문구 점검 35(12/18): '밤 12시 30분'과 한 벌
   let word;
   if (v >= 24 * 60) word = h === 0 ? '밤 12시' : `새벽 ${h}시`;
   else if (h < 12) word = `오전 ${h}시`;
@@ -88,6 +116,7 @@ export function walkMin(m) { return m == null ? null : Math.max(1, Math.ceil((m 
  */
 export function bandFor(table, store, nowDate) {
   if (!table) return null;
+  if (store && (store.lat == null || store.lng == null)) store = null;   // 자리 없는 가게(직접 적은 이름) — 0,0 에서 재면 '걸어서 약 25만 분'이 됨 → 막차 시각만
   if (table.station && table.t) {
     const d = store && table.lat != null ? distM(store, table) : null;
     return { station: table.station, line: table.line, hub: table.hub, t: table.t, dist: d, walk: walkMin(d), asof: table.asof || null };
@@ -118,7 +147,7 @@ export function lastOrder(until, trainT) {
   const tr = dayMin(trainT);
   if (tr != null) v = Math.min(v, tr - 30);
   v = Math.floor(v / 5) * 5;
-  return { t: minClock(v), byTrain: tr != null && tr - 30 < u - 30 };
+  return { t: minClock(v), v, byTrain: tr != null && tr - 30 < u - 30 };
 }
 
 /** 지도 · 플랫폼 공개 정보 줄(가게 줄의 naver 칸 또는 따로 받은 것) */
@@ -148,6 +177,7 @@ const IC = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.8 3 6"/></svg>',
   tip: '<svg viewBox="-7 -7 14 14" aria-hidden="true"><circle r="2.6" fill="#fff"/><circle r="5.6" fill="none" stroke="#fff" stroke-dasharray="1.6 1.8"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4-5 7-8 7-11.5a7 7 0 0 0-14 0C5 13 8 16 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 const row = (ic, html, cls = '') => `<div class="lrow ${cls}">${IC[ic]}<div>${html}</div></div>`;
@@ -177,6 +207,32 @@ export async function sendReport(type, storeId, opts = {}) {
   } catch { return { ok: false, offline: true }; }
 }
 
+/** 새 판 카드 다듬기(글틀은 옛 판과 같이 만들고 모양만): 출처 딱지 → 맨 아래 한 줄 · 작은 단추들 → 글 링크 한 묶음 · 가운뎃점으로 이은 글 → 쉼표 */
+function tidyV2(el, hasLo) {
+  const doc = el.ownerDocument; const src = [];
+  for (const t of el.querySelectorAll('.src-tag')) {
+    const x = t.textContent.trim().replace(/ · /g, ' ');
+    if (/^어림/.test(x)) src.push('라스트오더는 마감과 막차의 30분 전 가운데 이른 쪽으로 어림했어요');
+    else if (x !== '사장님' && !src.includes(x)) src.push(x);
+    if (x === '사장님') t.replaceWith('(사장님이 적은 메뉴)'); else t.remove();
+  }
+  for (const n of el.querySelectorAll('.lrow > div, .time small, .kind')) { n.normalize(); for (const c of n.childNodes) if (c.nodeType === 3) c.textContent = c.textContent.replace(/\s*·\s+/g, ', ').replace(/\s{2,}/g, ' '); }
+  // 글 단추는 둘만 보임: [카카오맵에서 보기](제보 불이면 '저도 봤어요') · [더 보기] → 나머지(열려 있는 걸 봤어요 · 친구에게 보내기 · 닫혀 있었어요 · 정보가 달라요 · 출처)는 펼쳐야 보임
+  const links = doc.createElement('div'); links.className = 'lc-links';
+  const more = doc.createElement('div'); more.className = 'lc-more hidden';
+  for (const b of el.querySelectorAll('.btnrow:not(.one) > .btn, .linkrow > *')) {
+    const first = b.matches('a[href*="map.kakao.com"], [data-act="lit"]'); b.className = ''; if (!first) b.textContent = b.textContent.replace(/\s*›$/, ''); (first ? links : more).append(b);
+  }
+  for (const r of el.querySelectorAll('.btnrow:not(.one), .linkrow')) if (!r.children.length) r.remove();
+  if (more.children.length) {
+    const t = doc.createElement('button'); t.type = 'button'; t.className = 'lc-tog'; t.textContent = '더 보기'; t.setAttribute('aria-expanded', 'false');
+    t.addEventListener('click', (e) => { e.stopPropagation(); const open = more.classList.toggle('hidden') === false; t.setAttribute('aria-expanded', String(open)); if (open) more.scrollIntoView({ block: 'nearest' }); });
+    links.append(t);
+  }
+  if (links.children.length) el.append(links, more);
+  if (src.length) { const p = doc.createElement('p'); p.className = 'lc-src'; const lo = src.filter((x) => /^라스트오더/.test(x)), r = src.filter((x) => !/^라스트오더/.test(x)); p.textContent = [r.length ? `자료는 ${r.join(', ')}이에요` : '', lo[0] || ''].filter(Boolean).join('. ') + '.'; el.append(p); }
+}
+
 /**
  * el = 카드를 넣을 곳(.sheet 안 · 또는 .sheet 자체)
  * opts = {
@@ -185,6 +241,7 @@ export async function sendReport(type, storeId, opts = {}) {
  *   naver(공개 정보 줄 · 없으면 store.naver), from({lat, lng} · 손님 위치 또는 시연 기준점 · 서버로 안 보냄),
  *   fromLabel('성수역' 같은 기준점 이름 · 있으면 거리 앞에 붙임), rules, onClose(), onReport(type, res), device, howUrl('/how'),
  *   onWalk({store, name, kakaoUrl})(주면 불 켠 가게 카드에 [길 안내 시작] 단추가 생김)
+ *   onShare({store, name, light}) → Promise<알림 글>(주면 작은 링크 줄 위에 [친구에게 보내기] · J31 초대 12/18 · 이름은 카드에 보이는 이름 그대로)
  * }
  * 반환 = {el, ms(그린 시간), lines[](넣은 줄 이름)}
  */
@@ -193,7 +250,8 @@ export function renderLightCard(el, opts = {}) {
   const doc = el.ownerDocument || document;
   injectCss(doc);
   const { light = null, nowDate = new Date(), from = null } = opts;
-  const store = opts.store || (light ? { id: light.store || light.id, nm: light.nm, lat: light.lat, lng: light.lng, area: light.area } : null);
+  const noSpot = !!(light && light.noSpot);   // 직접 적은 가게(서버에 자리 값이 없음) — 화면이 골목 가운데 둘레에 그린 것이라 거리 · 길 안내 · 카카오맵에는 쓰지 않음
+  const store = opts.store || (light ? { id: light.store || light.id, nm: light.nm, lat: noSpot ? null : light.lat, lng: noSpot ? null : light.lng, area: light.area } : null);
   if (!store) { el.innerHTML = ''; return { el, ms: 0, lines: [] }; }
   const f = (light && light.flags) || {};
   const kind = light ? (light.kind || 'real') : 'none';
@@ -215,7 +273,8 @@ export function renderLightCard(el, opts = {}) {
   const near = dist != null && dist <= REPORT_RADIUS_M;
 
   // 1) 머리: 상호 · 업종 · 거리
-  const kindWords = [store.sc || store.ind, bar ? '술집' : null].filter(Boolean).join(' · ');
+  const V2 = doc.documentElement.dataset.skin === 'v2';   // 새 판(?skin=v2)일 때만 글 모양을 바꿈 · 값은 같음
+  const kindWords = [store.sc || store.ind, bar && !V2 ? '술집' : null].filter(Boolean).join(' · ');
   const distWords = dist != null ? `${opts.fromLabel ? opts.fromLabel + '에서 ' : ''}직선 ${dist < 1000 ? Math.round(dist / 10) * 10 + 'm' : (dist / 1000).toFixed(1) + 'km'} · 걸어서 약 ${walkMin(dist)}분` : '';
   let h = `<div class="grab" aria-hidden="true"></div>`;
   if (opts.onClose) h += `<button class="icon-btn x" data-act="close" aria-label="닫기" style="position:absolute;right:10px;top:12px">${IC.x}</button>`;
@@ -231,23 +290,31 @@ export function renderLightCard(el, opts = {}) {
   if (help) chips.push('<span class="pill help-t" title="서울시 데이터로 고른 응원 골목 · 기준은 /how">응원 골목</span>');
   if (kind === 'seed') chips.push('<span class="pill demo-t">시연</span>');
   if (kind === 'trial') chips.push('<span class="pill trial-t">체험</span>');
+  // 테스트 매장(J44 · 12/18): 사장님 불(real)은 본선 동안 모두 휴대폰 번호만 확인한 테스트 매장(서버 light.test) — 실제 매장 불처럼 보이지 않게
+  if (kind === 'real' && light && light.test) chips.push('<span class="pill trial-t" title="휴대폰 번호만 확인한 테스트 매장 · 실제로 여는지는 가게에 확인">테스트 매장 · 확인 전</span>');
   if (isTip) chips.push(`<span class="pill tip-t">${IC.tip}손님 제보 · 확인 전</span>`);
   if (chips.length) { h += `<div class="chips">${chips.join('')}</div>`; lines.push('chips'); }
 
   // 3) 큰 글(시각)
-  const band = bandFor(opts.band, store, nowDate);
+  const band = bandFor(opts.band, store.lat != null ? store : null, nowDate);
   if (isLit && light.until) {
     const left = dayMin(light.until) - nowMin(nowDate);
     const lo = lastOrder(light.until, band && band.t);
     const pressed = light.lit_at ? kst(new Date(light.lit_at)) : null;
-    const who = kind === 'seed' ? '시연용으로 미리 심은 불이에요' : kind === 'trial' ? `체험으로 ${pressed ? pressed.h + ':' + String(pressed.m).padStart(2, '0') + '에 ' : ''}켠 불이에요` : (pressed ? `가게에서 ${pressed.h}:${String(pressed.m).padStart(2, '0')}에 [엽니다]를 눌렀어요` : '가게가 [엽니다]로 정한 시각이에요');
+    const hm = pressed ? `${pressed.h}:${String(pressed.m).padStart(2, '0')}` : '';
+    const OPEN = V2 ? '오늘 밤 열게요' : '엽니다';   // 사장님 화면 큰 단추 이름(새 판에서 바뀜)
+    const who = kind === 'seed' ? '시연용으로 미리 심은 불이에요'
+      : kind === 'trial' ? `체험으로 ${hm ? hm + '에 ' : ''}켠 불이에요 · 실제 영업과는 상관없어요`
+      : light.test ? `테스트 매장이 ${hm ? hm + '에 ' : ''}[${OPEN}]를 눌렀어요 · 실제로 여는지는 가게에 확인`
+      : (pressed ? `가게에서 ${hm}에 [${OPEN}]를 눌렀어요` : `가게가 [${OPEN}]로 정한 시각이에요`);
     const okN = light.open_ok_n || (light.confirms && light.confirms.n) || 0;
     let big;
     if (left <= 0) big = `<div class="time off">${esc(timeWords(light.until))} 마감 시각이 지났어요`;
+    else if (V2) big = `<div class="time${left <= 30 ? ' soon' : ''}"><span class="lc-till">${esc(timeWords(light.until))}까지 <em>${left <= 30 ? '곧 닫혀요 · ' : ''}${durWords(left)} 남았어요</em></span>`;
     else if (left <= 30) big = `<div class="time soon">곧 닫혀요 · ${esc(timeWords(light.until))}까지 ${durWords(left)} 남았어요`;
     else big = `<div class="time">지금부터 ${esc(timeWords(light.until))}까지 · ${durWords(left)} 남았어요`;
     big += `<small>${esc(who)}<span class="ok-n">${okN ? ` · 손님이 열려 있음 확인 ${okN}명` : ''}</span>${f.reported ? ' · 손님이 닫혀 있었다고 알려 줬어요' : ''}</small>`;
-    if (lo && left > 0) big += `<small>라스트오더 약 ${lo.t} <span class="src-tag" title="라스트오더 = 마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림">식 · 마감·막차 30분 전</span></small>`;
+    if (lo && left > 0) big += lo.v <= nowMin(nowDate) ? `<small>라스트오더 시각(약 ${lo.t})이 지났을 수 있어요 · 가게에 확인</small>` : `<small>라스트오더 약 ${lo.t} <span class="src-tag" title="라스트오더 = 마감 30분 전과 막차 30분 전 중 이른 쪽 · 5분 단위 내림">어림 · 마감 · 막차 30분 전 중 이른 쪽</span></small>`;
     h += big + '</div>';
     lines.push('time');
   } else if (isTip) {
@@ -265,6 +332,9 @@ export function renderLightCard(el, opts = {}) {
     }
   }
 
+  if (noSpot) { h += row('pin', '직접 적은 가게라 자리는 골목 가운데로 보여요'); lines.push('noSpot'); }
+  const actAt = h.length;   // 새 판(V2)에서 [걷기 안내 시작] 줄이 들어갈 자리(닫는 시각 바로 아래)
+
   // 4) 대표 메뉴: 사장님 값(card.src '사장님') → 공개 정보 앞 2~3개 → 없으면 숨김(지어내지 않음)
   const card = store.card && store.card.src === '사장님' ? store.card : null;
   if (card) {
@@ -275,7 +345,7 @@ export function renderLightCard(el, opts = {}) {
       lines.push('menuOwner');
     }
   } else {
-    const ms = naverMenus(nv);
+    const ms = naverMenus(nv).slice(0, V2 ? 2 : 3);   // 새 판은 두 개까지(한 화면에 들어오게)
     if (ms.length) {
       h += row('menu', `대표 메뉴 <b>${ms.map((m) => esc(m.name) + (m.price ? ' ' + wonWords(m.price) : '')).join(' · ')}</b> <span class="src-tag naver">${NAVER_TAG}</span>`);
       lines.push('menuNaver');
@@ -305,13 +375,18 @@ export function renderLightCard(el, opts = {}) {
   if (bar) { h += row('warn', '청소년에게는 술을 팔지 않아요 · 술 마셨으면 운전하지 마세요', 'warn'); lines.push('bar'); }
 
   // 8) 단추 · 작은 링크
-  const kakao = `https://map.kakao.com/link/to/${encodeURIComponent(String(nm).replace(/,/g, ' '))},${store.lat},${store.lng}`;
+  // 카카오맵 링크(J20 · 12/18): 카카오 장소 번호를 받아 둔 가게(store.kakao) = 그 가게의 카카오맵 장소 페이지 · 못 받은 가게와 이름을 가린 시연 불 = 이름표 + 좌표 지도 핀
+  //   (옛 link/to/이름,좌표 는 카카오맵이 '좌표 한 점 + 자동차 길찾기'로 풀어 그 점의 주소가 도착지로 떴음 · 손님 위치는 싣지 않음)
+  const masked = kind === 'seed' && isMaskedName(light && light.nm, store);
+  const kakao = kakaoLink({ name: nm, lat: store.lat, lng: store.lng, placeId: masked ? null : store.kakao });
   const how = opts.howUrl || '/how';
   if (isLit) {
     // 걷기 안내(화면이 onWalk 를 준 때만): 남은 거리 · 방향 + 가까워질 때 · 도착할 때 신호 — 위치는 누른 뒤에만 묻고 휴대폰 안에서만 씀
     const canWalk = typeof opts.onWalk === 'function' && store.lat != null && store.lng != null;
-    if (canWalk) h += `<div class="btnrow one"><button class="btn lampb sm" data-act="walk">길 안내 시작<small>가까워지면 알려 드려요</small></button></div>`;
-    h += `<div class="btnrow"${canWalk ? ' style="margin-top:8px"' : ''}><a class="btn ${canWalk ? 'ghost' : 'lampb'} sm" href="${kakao}" target="_blank" rel="noopener">카카오맵으로 걷기</a><button class="btn ghost sm" data-act="open_ok">지금 열려 있어요 확인</button></div>`;
+    const walkRow = canWalk ? `<div class="btnrow one"><button class="btn lampb sm${V2 ? ' big' : ''}" data-act="walk">걷기 안내 시작<small>가까워지면 알려 드려요</small></button></div>` : '';
+    if (V2) h = h.slice(0, actAt) + walkRow + h.slice(actAt); else h += walkRow;
+    h += noSpot ? `<div class="btnrow one"><button class="btn ghost sm" data-act="open_ok">열려 있는 걸 봤어요</button></div>` : `<div class="btnrow"${canWalk && !V2 ? ' style="margin-top:8px"' : ''}><a class="btn ${canWalk ? 'ghost' : 'lampb'} sm" href="${kakao}" target="_blank" rel="noopener">카카오맵에서 보기</a><button class="btn ghost sm" data-act="open_ok">열려 있는 걸 봤어요</button></div>`;
+    if (typeof opts.onShare === 'function') h += `<div class="linkrow share-row"><button data-act="share">친구에게 보내기 ›</button></div>`;
     h += `<div class="linkrow"><button data-act="closed">가 보니 닫혀 있었어요</button><button data-act="wrong">정보가 달라요</button><a href="${esc(how)}#sources">출처</a></div>`;
     lines.push('buttons');
   } else {
@@ -324,6 +399,7 @@ export function renderLightCard(el, opts = {}) {
   el.classList.add('lcard');
   el.setAttribute('data-store', store.id);
   el.innerHTML = h;
+  if (V2) tidyV2(el, !!(isLit && light.until));
 
   // 흐린 제보 단추: 눌러도 안 보내고 까닭만 보여 줌
   const dim = el.querySelector('.is-dim');
@@ -337,6 +413,14 @@ export function renderLightCard(el, opts = {}) {
     const act = b.getAttribute('data-act');
     if (act === 'close') { opts.onClose && opts.onClose(); return; }
     if (act === 'walk') { if (typeof opts.onWalk === 'function') opts.onWalk({ store, name: nm, kakaoUrl: kakao }); return; }
+    if (act === 'share') {
+      if (typeof opts.onShare !== 'function') return;
+      b.setAttribute('aria-busy', 'true');
+      const msg = await Promise.resolve(opts.onShare({ store, name: nm, light })).catch(() => '지금은 못 보냈어요 · 잠시 뒤 다시 눌러 주세요');
+      b.removeAttribute('aria-busy');
+      if (msg) done(b, msg);
+      return;
+    }
     if (act === 'lit' && !near) { const n = el.querySelector('.rep-note'); if (n) n.textContent = '가게 가까이(300m 안)에서 제보할 수 있어요 · 위치는 휴대폰 안에서만 셈해요'; return; }
     const k = sentKey(store.id, act, day);
     try { if (localStorage.getItem(k)) { done(b, '이미 알려 주셨어요 · 고마워요'); return; } } catch { /* 사생활 모드 */ }
@@ -366,7 +450,7 @@ export function renderLightCard(el, opts = {}) {
   };
   function done(b, msg) {
     let d = el.querySelector('.rep-done');
-    if (!d) { d = doc.createElement('div'); d.className = 'rep-done'; d.setAttribute('role', 'status'); (b.closest('.btnrow, .linkrow') || el).after(d); }
+    if (!d) { d = doc.createElement('div'); d.className = 'rep-done'; d.setAttribute('role', 'status'); (b.closest('.btnrow, .linkrow, .lc-more, .lc-links') || el).after(d); }
     d.textContent = msg;
   }
   const ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;

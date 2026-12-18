@@ -35,6 +35,11 @@ export function manShort(v) {
   const sign = t === 0 ? '' : n < 0 ? MINUS : '+';
   return `${sign}${t}만`;
 }
+// 재료비 같은 비율 글: 0.35 → '35' · 0.407 → '40.7'(소수 한 자리까지)
+export function rateText(x) {
+  const v = Math.round(Number(x) * 1000) / 10;
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
 // 1.0857 → '+9%' · 0.92 → '−8%'
 export function pctText(x) {
   const p = Math.round((Number(x) - 1) * 100);
@@ -63,6 +68,12 @@ export function hmText(hm) {
   let h = Number(m[1]);
   if (h < 6) h += 24; // 새벽에 끝나는 행사 · 막차
   return hourText(h + Number(m[2]) / 60);
+}
+// 수집 시각(ISO '2026-12-18T16:00:02.3+09:00' 꼴) → '12/18 오후 4시' · '12/18 오후 4시 30분'(12/18 처음 온 사람 길 점검 · '12-18 16:00' 이 기계 글로 읽힘)
+export function tsText(ts) {
+  const m = String(ts ?? '').match(/^\d{4}-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if (!m) return '';
+  return `${Number(m[1])}/${Number(m[2])} ${hourText(Number(m[3]) + Number(m[4]) / 60)}`;
 }
 // 'HH:MM'(24:xx 허용) → 시계 글 '0:22' · '23:50'(24 넘으면 0시부터)
 export function clockText(hm) {
@@ -93,11 +104,12 @@ export function walkMinutes(distKm) {
   if (!Number.isFinite(m) || m <= 0) return null;
   return Math.max(5, Math.round((m * 1.3) / 67 / 5) * 5);
 }
+// 거리 글: 1km 까지 '94m' · 넘으면 '1.2km'
 function distText(km) {
   const d = Number(km);
   if (!Number.isFinite(d)) return '';
   if (d <= 1) return `${Math.round(d * 1000)}m`;
-  return `${d.toFixed(1)}km · 걸어서 약 ${walkMinutes(d)}분`;
+  return `${d.toFixed(1)}km`;
 }
 
 // ─── 근거 3줄 ────────────────────────────────────────────
@@ -131,7 +143,7 @@ export function line2({ I, W, dow }) {
 }
 // ③ '{E} × (1 − 재료비 {p}%) − 연장 비용 {cost} = {profit}'
 export function line3({ E, ingredient, cost, profit }) {
-  const p = Math.round(ingredient * 100);
+  const p = rateText(ingredient);
   return `${man(E)} 원 × (1 ${MINUS} 재료비 ${p}%) ${MINUS} 연장 비용 ${man(cost)} 원 = ${manSigned(profit)} 원`;
 }
 
@@ -155,12 +167,13 @@ export function nightEvents(events, { maxKm = 2, fromHm = '19:00' } = {}) {
     .filter((e) => e.end_min != null && e.end_min >= from)
     .sort((a, b) => Number(a.dist_km) - Number(b.dist_km));
 }
+// '{행사} 밤 10시 끝 외 3건 · 94m 거리 · 계산에는 안 넣어요'(12/18 · '2km 안(94m) · 곱하지 않아요'가 헷갈린다는 점검 → 거리만 · 뜻이 보이는 말로)
 export function eventLine(events) {
   const list = nightEvents(events);
   if (!list.length) return null;
   const e = list[0];
   const more = list.length > 1 ? ` 외 ${list.length - 1}건` : '';
-  return `${e.title} ${hmText(e.end_hm)} 끝${more} · 2km 안(${distText(e.dist_km)}) · 곱하지 않아요`;
+  return `${e.title} ${hmText(e.end_hm)} 끝${more} · ${distText(e.dist_km)} 거리 · 계산에는 안 넣어요`;
 }
 
 // 'HH:MM' 이 06시 전이면 새벽(24:xx)으로 — 막차 24:22 와 마감 00:30 을 같은 줄에서 견주려고
@@ -191,7 +204,7 @@ export function lasttrainLine({ lasttrain, night06share, dow, closeHm = null } =
   }
   const s = Number(night06share);
   if (night06share != null && Number.isFinite(s) && s >= 0.4) {
-    parts.push(`막차 뒤에도 손님이 있는 골목이에요(0시 뒤 매출이 21~24시의 ${Math.round(s * 100)}% · 2025)`);
+    parts.push(`막차 뒤에도 손님이 있는 골목이에요(밤 12시 뒤 매출이 밤 9~12시의 ${Math.round(s * 100)}% · 2025)`);
   }
   return parts.length ? parts.join(' · ') : null;
 }

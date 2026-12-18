@@ -1,18 +1,34 @@
 <!doctype html>
-<html lang="ko" data-theme="night">
+<html lang="ko" data-theme="night" data-page="paper" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
+<style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#f6f1e7" data-old="#06080f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="밤장사 신호등">
 <title>사장님 · 오늘 밤 신호 · 밤장사 신호등</title>
+<!-- 링크 미리보기(카톡 · 문자 · SNS) — 그림 바꾸면 ?v= 숫자를 올림(카카오가 옛 그림을 기억함) · 12/18 -->
+<meta name="description" content="사장님 오늘 밤 신호 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤장사 신호등">
+<meta property="og:title" content="밤장사 신호등 · 불켜는골목">
+<meta property="og:description" content="사장님 오늘 밤 신호 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:url" content="https://desktop-ns2ti4d.taile869cc.ts.net/owner">
+<meta property="og:image" content="https://desktop-ns2ti4d.taile869cc.ts.net/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="서울 밤 지도 위 불빛과 밤장사 신호등 이름">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
+<script src="/guide.js" defer></script>   <!-- 사용 방법 팝업(12/18 J22) -->
 <style>
   /* 사장님 오늘 밤(어두운 판) — 시안 docs/mockups/mock-owner-night.html 의 화면 전용 칸 */
   /* 가게 이름이 길어도(한 줄 말줄임) 칸이 화면 밖으로 밀리지 않게 */
@@ -34,6 +50,24 @@
   .why small { word-break: keep-all; }
   .why li.ref { display: block; padding: 6px 2px 0; border: 0; background: none; font-size: 14px; font-weight: 700; color: var(--sub); }
   .why li.ev .ic { background: rgba(255, 181, 71, .14); color: var(--lamp); }
+  /* 시간대별 매출(12/17) — 한 가지 값이라 색은 하나(회색) · 밤 9~12시만 등불색 */
+  .hlead { margin: 6px 0 14px; font-size: 16px; line-height: 1.45; color: var(--sub); word-break: keep-all; }
+  .hlead b { color: var(--text); }
+  .hbars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .hbars button { appearance: none; border: 0; padding: 0; background: none; color: var(--sub); font: inherit; cursor: pointer; display: grid; grid-template-rows: 132px auto; gap: 8px; min-width: 0; border-radius: 8px; }
+  .hbars .plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+  .hbars .plot em { font-style: normal; font-size: 14px; font-weight: 800; color: var(--text); }
+  .hbars .plot i { display: block; width: min(34px, 72%); min-height: 2px; border-radius: 4px 4px 0 0; background: #5b6581; }
+  .hbars .night .plot i { background: var(--lamp); }
+  .hbars .t { font-size: 14px; line-height: 1.25; font-weight: 650; white-space: nowrap; }
+  .hbars .night .t, .hbars [aria-pressed="true"] .t { color: var(--text); font-weight: 800; }
+  .hbars [aria-pressed="true"] .plot i { outline: 2px solid var(--text); outline-offset: 2px; }
+  #hoursCard .src { margin-top: 12px; word-break: keep-all; }
+  #hoursCard .h2 { word-break: keep-all; }
+  .hsub { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
+  .hsub b { color: var(--text); }
+  .hsub small { display: block; font-size: 14px; }
+  @media (max-width: 380px) { .hbars .t { letter-spacing: -.04em; } }
   .assume { margin: 10px 0 0 18px; display: grid; gap: 4px; font-size: 14px; color: var(--sub); line-height: 1.5; }
   .alert-res { margin-top: 10px; }
   .alert-res a { color: var(--lamp-ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 750; }
@@ -67,7 +101,24 @@
     .cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg)); }
     .wrap { padding-bottom: 28px; }
   }
+  /* 휴대폰을 옆으로 눕혀 낮은 화면(높이 480 아래): 고정 단추 판이 신호를 가리지 않게 본문 흐름으로(넓은 화면과 같이 · 12/18 J4) */
+  @media (max-width: 959px) and (max-height: 480px) {
+    .cta { position: static; margin-top: 14px; padding: 0; background: none; }
+    .cta::before { display: none; }
+    .foot { padding-bottom: 40px; }
+  }
   .preview .btn { white-space: normal; }
+  /* 상세 설정(등록 2단계의 접힌 칸 · 재료비처럼 기본값으로 시작해 나중에 바꾸는 값) */
+  .adv { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card2); }
+  .adv > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: var(--tap); padding: 6px 16px; font-size: 16px; font-weight: 750; color: var(--text); }
+  .adv > summary::-webkit-details-marker { display: none; }
+  .adv > summary small { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+  .adv > summary small::after { content: '▾'; font-size: 14px; transition: transform .2s; }
+  .adv[open] > summary small::after { transform: rotate(180deg); }
+  .adv > .field { margin: 6px 16px 10px; }
+  .adv > .tiny { margin: 0 16px 14px; word-break: keep-all; }
+  /* 신호 카드 금액 줄의 글 단추(재료비 바꾸기) */
+  .rows .row .lnk { min-height: 40px; padding: 0 6px; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 650; color: var(--lamp-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   @media (min-width: 960px) {
     .cta { margin-top: 14px; }
     .foot { padding-bottom: 40px; }
@@ -76,14 +127,201 @@
     .sheet:has(#cClose) > * { grid-column: 1 / -1; }
     .sheet:has(#cClose) > .field { grid-column: auto; }
   }
+  /* ════ V3 사장님 화면 — 다감님이 뮤즈에서 통과시킨 꼴(inbox/muse/design-review/02-owner.html · 12/18 밤) ════
+     종이 바탕 · 신호등 하나 · 한 문장 · 예상치 크게 · 근거 두 줄 · 큰 단추 하나 · 쉬어요 작은 글 / 켠 뒤 = 간판이 켜진 사진
+     전부 html[data-skin="v2"] 뒤(?skin=v2 가 아니면 한 글자도 안 바뀜) · 값은 theme.css 변수 · 종이 바탕은 <html data-page="paper"> · 새 판에서만 생기는 자리(#duo · #litSay · .v2pic · #nowCard · #v2Edit)는 owner.js v2Init
+     지키는 자리(촬영 · 시연 도구): #lamp(i.r/.y/.g) · #headline · #lightBtn(누른 뒤 class done) · #whyCard · #why li 1~3 · #formula */
+  html[data-skin="v2"] body.is-owner { overflow-x: clip; color-scheme: light; }
+  html[data-skin="v2"] body.is-owner, html[data-skin="v2"] .is-owner :is(.sheet, .hero, .notif) { --lamp-ink: var(--ink); }   /* 종이 위 강조 글 = 먹색(흙빛 갈색을 따로 쓰지 않음 · 색은 불빛 하나) */
+  html[data-skin="v2"] .is-owner .rise { animation: none; }
+  html[data-skin="v2"] .is-owner :is(.mark, #menuBtn, #hero .who, #hero .eyebrow, #previewRow) { display: none; }
+  html[data-skin="v2"] .is-owner .wrap { padding: 0 var(--pad) var(--sp-8); }
+  html[data-skin="v2"] .is-owner :is(.grid, .stack-y) { gap: 0; }
+  /* ── 첫 화면 한 장 ── */
+  html[data-skin="v2"] .is-owner .grid > .col:first-child { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - var(--hdr, 52px)); }
+  html[data-skin="v2"] .is-owner #hero { flex: 1; display: flex; flex-direction: column; padding: 0; background: none; text-align: center; }
+  html[data-skin="v2"] .is-owner #lamp { flex-direction: column; align-items: center; width: 84px; margin: auto auto 0; padding: 14px 0; border-radius: 42px; gap: var(--sp-3); }   /* 84 · 14 · 42px = 통과본 신호등 치수 */
+  html[data-skin="v2"] .is-owner #headline { margin: var(--sp-7) 0 0 !important; text-align: center; word-break: keep-all; }   /* !important = 줄의 inline margin-top 을 덮음 */
+  html[data-skin="v2"] .is-owner #headline em { color: inherit; font-style: normal; }
+  html[data-skin="v2"] .is-owner #headline .skel, html[data-skin="v2"] .is-owner #subline .skel { background: var(--card2); }
+  html[data-skin="v2"] .is-owner #subline { margin: var(--sp-6) 0 0; text-align: center; font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text); }
+  html[data-skin="v2"] .is-owner #subline .k { display: block; color: var(--sub); font-weight: 600; }
+  html[data-skin="v2"] .is-owner #subline b { display: block; margin: var(--sp-1) 0; font-family: var(--numf); font-size: var(--fs-num-l); font-weight: 800; line-height: 1.2; letter-spacing: -.05em; color: var(--sig-ink); }
+  html[data-skin="v2"] .is-owner #subline .w { display: block; font-size: var(--fs-cap); font-weight: 500; color: var(--sub); }
+  html[data-skin="v2"] .is-owner .duo { margin-top: auto; padding-top: var(--sp-6); }
+  html[data-skin="v2"] .is-owner .duo > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; align-content: center; gap: 0 var(--sp-3); min-height: 52px; padding: var(--sp-2) 0; border-top: var(--bw) solid var(--line); font-size: var(--fs-body); text-align: left; }
+  html[data-skin="v2"] .is-owner .duo span { color: var(--sub); }
+  html[data-skin="v2"] .is-owner .duo strong { margin-left: auto; font-weight: 700; }
+  html[data-skin="v2"] .is-owner .duo small { flex: 0 0 100%; text-align: right; font-size: var(--fs-cap); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .duo em { font-style: normal; box-shadow: inset 0 -.42em 0 var(--lamp); }   /* 숫자만 불빛 — 종이 위에서는 불빛색 글자가 안 읽혀 밑줄로 */
+  html[data-skin="v2"] .is-owner #testBadge { justify-content: center; margin: 0 0 var(--sp-2); color: var(--sub); }
+  html[data-skin="v2"] .is-owner #hero .visitline { display: none; }
+  /* 큰 단추 하나 + 작은 글 한 줄 */
+  html[data-skin="v2"] .is-owner .cta { position: sticky; bottom: 0; left: auto; right: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-6); padding: var(--sp-3) 0 max(var(--sp-2), env(safe-area-inset-bottom)); background: var(--bg); }
+  html[data-skin="v2"] .is-owner .cta::before { display: none; }
+  html[data-skin="v2"] .is-owner .cta .pair { display: contents; }
+  html[data-skin="v2"] .is-owner #lightBtn { order: 0; flex: 0 0 100%; min-height: 60px; background: var(--ink); color: #fff; border: 0; }
+  html[data-skin="v2"] .is-owner #lightBtn.ghost { background: none; color: var(--text); border: var(--bw) solid var(--text); }
+  html[data-skin="v2"] .is-owner #restBtn { order: 1; min-height: var(--tap); padding: 0 var(--sp-2); font-size: var(--fs-body); font-weight: 600; color: var(--sub); text-decoration: none; }
+  html[data-skin="v2"] .is-owner #restBtn.on { color: var(--text); }
+  /* 문장이 "닫으세요"(노랑 · 빨강)면 큰 자리 = 평소대로 닫을게요 · 여는 쪽은 작은 글 */
+  html[data-skin="v2"] .is-owner .cta.v2close #restBtn { order: 0; flex: 0 0 100%; min-height: 60px; border-radius: var(--r-btn); background: var(--ink); color: #fff; font-size: var(--fs-lead); font-weight: var(--fw-heavy); }
+  html[data-skin="v2"] .is-owner .cta.v2close #lightBtn { order: 1; flex: 0 1 auto; width: auto; min-height: var(--tap); padding: 0 var(--sp-2); border: 0; background: none; color: var(--sub); font-size: var(--fs-body); font-weight: 600; }
+  html[data-skin="v2"] .is-owner .cta .note { order: 2; display: flex; align-items: center; min-height: var(--tap); margin: 0; font-size: var(--fs-cap); text-align: center; }
+  html[data-skin="v2"] .is-owner .cta .note:empty { display: none; }
+  html[data-skin="v2"] .is-owner .cta .note a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-body); font-weight: 600; color: inherit; text-decoration: none; }
+  html[data-skin="v2"] .is-owner .gl-owner { margin: 0 0 var(--sp-4); text-align: center; gap: 0; }
+  html[data-skin="v2"] .is-owner .gl-owner p, html[data-skin="v2"] .is-owner .gl-owner p.gl-coming b { font-size: var(--fs-body); }
+  html[data-skin="v2"] .is-owner [data-demo-slot] { padding: 0 0 var(--sp-3); }   /* 첫 화면 맨 아래 가장 작은 글 = 시연 시계 */
+  /* ── 켠 뒤: 간판이 탁 켜짐(움직임은 '켜진다' 하나) ── */
+  html[data-skin="v2"] .is-owner :is(.v2pic, .v2cap, .litsay) { display: none; }
+  html[data-skin="v2"] .is-owner .v2pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  html[data-skin="v2"] .is-owner .v2pic .on { opacity: 0; }
+  html[data-skin="v2"].lit .is-owner .v2pic .on { opacity: 1; }
+  html[data-skin="v2"].litnow .is-owner .v2pic .on { animation: v2kyeo .6s both; }
+  @keyframes v2kyeo { 0% { opacity: 0; } 20% { opacity: 1; } 36% { opacity: .2; } 56%, 100% { opacity: 1; } }
+  html[data-skin="v2"] .is-owner .litsay .t { font-size: var(--fs-h1c); font-weight: 800; line-height: var(--lh-disp); letter-spacing: var(--ls-disp); }
+  html[data-skin="v2"] .is-owner .litsay p + p { margin-top: var(--sp-2); font-size: var(--fs-lead); }
+  /* 오고 있는 손님 = 켠 화면의 '예상치' 자리(숫자만 불빛 · 수가 바뀌면 한 번 켜짐) · 아래쪽 작은 줄(손님 고리)은 같은 말이라 감춤 */
+  html[data-skin="v2"] .is-owner .litsay .come span { display: block; font-weight: 600; }
+  html[data-skin="v2"] .is-owner .litsay .come b { display: block; font-family: var(--numf); font-size: var(--fs-num-l); font-weight: 800; line-height: 1.2; letter-spacing: -.05em; animation: v2kyeo .6s both; }
+  html[data-skin="v2"] .is-owner .litsay .come em { font-style: normal; color: var(--lamp); }
+  html[data-skin="v2"] .is-owner .litsay .fine { font-size: var(--fs-cap); line-height: var(--lh-snug); }
+  html[data-skin="v2"].lit .is-owner .gl-owner .gl-coming, html[data-skin="v2"].lit .is-owner .gl-owner:not(:has(.gl-wait)) { display: none; }
+  html[data-skin="v2"] .is-owner .v2cap { font-size: var(--fs-cap); font-weight: 600; color: #F6F1E7; text-shadow: 0 1px 2px #0D0F13; }   /* 사진 위 글 = 종이색 · 그늘 1px(밝은 벽 위에서도 읽히게) */
+  @media (max-width: 959px) {
+    html[data-skin="v2"].lit .is-owner .v2pic { display: block; position: absolute; top: calc(-1 * var(--hdr, 52px)); bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; background: #0D0F13; }
+    html[data-skin="v2"].lit .is-owner .v2pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13, 15, 19, .55) 0, rgba(13, 15, 19, 0) 16%, rgba(13, 15, 19, 0) 46%, rgba(13, 15, 19, .82) 70%, #0D0F13 88%); }   /* 사진 위 · 아래 글 자리만 밤색으로 스며듦 */
+    html[data-skin="v2"].lit .is-owner :is(#lamp, #headline, #subline, #duo) { display: none; }
+    html[data-skin="v2"].lit .is-owner #testBadge { position: absolute; top: 0; left: 0; margin: 0; }
+    html[data-skin="v2"].lit .is-owner #testBadge .pill { color: #F6F1E7; text-shadow: 0 1px 2px #0D0F13; }
+    html[data-skin="v2"].lit .is-owner :is(.demo-band, .bar) { position: relative; top: 0; background: none; color: #F6F1E7; }
+    html[data-skin="v2"].lit .is-owner .bar :is(.brand, .back) { color: #F6F1E7; }
+    html[data-skin="v2"].lit .is-owner .v2cap { display: block; position: absolute; top: 0; right: 0; z-index: 1; }
+    html[data-skin="v2"].lit .is-owner #hero, html[data-skin="v2"].lit .is-owner .cta, html[data-skin="v2"].lit .is-owner .gl-owner { position: relative; z-index: 1; }
+    html[data-skin="v2"].lit .is-owner .litsay { display: block; margin-top: auto; padding-bottom: var(--sp-3); text-align: left; color: #F6F1E7; }
+    html[data-skin="v2"].lit .is-owner .litsay .fine { color: #CFC6B6; }
+    html[data-skin="v2"].lit.come .is-owner .v2pic::after { background: linear-gradient(to bottom, rgba(13, 15, 19, .55) 0, rgba(13, 15, 19, 0) 16%, rgba(13, 15, 19, 0) 34%, rgba(13, 15, 19, .84) 56%, #0D0F13 82%); }   /* 글이 길어진 만큼 어둠이 조금 위에서 */
+    html[data-skin="v2"].lit .is-owner .cta { background: none; }
+    html[data-skin="v2"].lit .is-owner [data-demo-slot] { position: relative; z-index: 1; } html[data-skin="v2"].lit .is-owner .demo-band { color: #CFC6B6; }
+    html[data-skin="v2"].lit .is-owner #lightBtn { background: var(--lamp); color: var(--ink); }
+    html[data-skin="v2"].lit .is-owner :is(#restBtn, .cta .note), html[data-skin="v2"].lit .is-owner .gl-owner p, html[data-skin="v2"].lit .is-owner .gl-owner p :is(b, small) { color: #CFC6B6; }   /* 밤 위 보조 글 = 종이색 한 단계 아래 */
+  }
+  /* ── 아래로 내린 것: 윗선 하나로만 나눔 ── */
+  html[data-skin="v2"] .is-owner .stack-y > .card { padding: var(--sp-7) 0; }
+  html[data-skin="v2"] .is-owner .stack-y :is(.h2, #moneyLabel, #smsCard .shead b, #inviteCard .ihead b) { font-size: var(--fs-h3); font-weight: 800; line-height: var(--lh-snug); letter-spacing: var(--ls-h3); color: var(--text); margin: 0 0 var(--sp-3) !important; }   /* !important = .h2 의 inline margin-bottom */
+  html[data-skin="v2"] .is-owner #whyCard { order: 1; } html[data-skin="v2"] .is-owner #money { order: 2; } html[data-skin="v2"] .is-owner #hoursCard { order: 3; } html[data-skin="v2"] .is-owner #nowCard { order: 4; }
+  html[data-skin="v2"] .is-owner #alertCard { order: 5; } html[data-skin="v2"] .is-owner #mission { order: 6; } html[data-skin="v2"] .is-owner #inviteCard { order: 7; } html[data-skin="v2"] .is-owner #smsCard { order: 8; } html[data-skin="v2"] .is-owner #myShop { order: 9; }
+  html[data-skin="v2"] .is-owner #smsCard:has(#smsBody:not(.hidden)) { order: 0; }   /* 번호 판은 누른 뒤에만 — 열렸을 때만 첫 화면 바로 아래로 */
+  html[data-skin="v2"] .is-owner .why { gap: 0; }
+  html[data-skin="v2"] .is-owner .why li { display: block; padding: var(--sp-4) 0; border: 0; border-top: var(--bw) solid var(--line); background: none; }
+  html[data-skin="v2"] .is-owner .why li b { display: block; font-size: var(--fs-body); font-weight: 700; line-height: var(--lh-body); }
+  html[data-skin="v2"] .is-owner .why li small { display: block; margin-top: var(--sp-1); font-size: var(--fs-cap); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .why li.ref { padding-top: var(--sp-5); font-size: var(--fs-cap); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .why li.ref + li { border-top: 0; padding-top: 0; }
+  html[data-skin="v2"] .is-owner .formula { margin: 0 !important; border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner .formula summary { min-height: 52px; font-size: var(--fs-body); font-weight: 700; }
+  html[data-skin="v2"] .is-owner .eq div { padding: var(--sp-2) 0; border: 0; background: none; }
+  html[data-skin="v2"] .is-owner #money :is(.bignum, .mstack, .sw) { display: none; }
+  html[data-skin="v2"] .is-owner .rows .row { min-height: 52px; border: 0; border-top: var(--bw) solid var(--line); font-size: var(--fs-body); }
+  html[data-skin="v2"] .is-owner .rows .row b { font-weight: 700; }
+  html[data-skin="v2"] .is-owner .rows .row.total :is(span, b) { font-size: var(--fs-body); font-weight: 800; color: var(--sig-ink); }
+  html[data-skin="v2"] .is-owner .rows .row .lnk { min-height: var(--tap); }
+  html[data-skin="v2"] .is-owner #diff { display: none; }   /* 첫 화면 근거 줄과 같은 말 */
+  html[data-skin="v2"] .is-owner .hlead { margin: 0 0 var(--sp-4); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .hbars .plot { border-bottom: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner .hbars .plot i { border-radius: 0; background: #CFC4AE; }   /* 낮 막대 = 종이 그늘보다 한 단계 진하게(선 3:1) */
+  html[data-skin="v2"] .is-owner .hbars .night .plot i { background: var(--lamp); }
+  html[data-skin="v2"] .is-owner .hbars [aria-pressed="true"] .plot i { outline: var(--stroke) solid var(--ink); outline-offset: var(--stroke); }
+  html[data-skin="v2"] .is-owner .hsub { margin-top: var(--sp-4); padding-top: var(--sp-4); font-size: var(--fs-body); border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner #nowCard .alley-wrap { margin: 0; }
+  html[data-skin="v2"] .is-owner #nowCard #alley, html[data-skin="v2"] .is-owner #nowCard .alley-cap:first-of-type > span + span { display: none; }
+  html[data-skin="v2"] .is-owner #nowCard .alley-cap { display: grid; gap: var(--sp-1); margin: 0 !important; padding: 0 0 var(--sp-1) !important; font-size: var(--fs-body); color: var(--text); }
+  html[data-skin="v2"] .is-owner #nowCard .alley-cap b { color: var(--text); font-weight: 800; }
+  html[data-skin="v2"] .is-owner #nowCard #nowLine span:nth-child(2) { font-size: var(--fs-cap); color: var(--sub); }
+  html[data-skin="v2"] .is-owner #alertCard .notif { display: none; }   /* 알림 꼴 견본은 첫 화면과 같은 말이라 뺌 */
+  html[data-skin="v2"] .is-owner .mission { border: 0; border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner .mcard .mhead { margin: 0; align-items: baseline; }
+  html[data-skin="v2"] .is-owner .mcard .pill, html[data-skin="v2"] .is-owner .mcard .pill.star { color: var(--sub); background: none; }
+  html[data-skin="v2"] .is-owner .mcard .rule { display: block; padding: var(--sp-3) 0; border: 0; border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner .mcard :is(.rule .n, .mrow) { display: none; }
+  html[data-skin="v2"] .is-owner .mcard .rule b { font-size: var(--fs-body); font-weight: 700; }
+  html[data-skin="v2"] .is-owner .mcard .mnote { padding-top: var(--sp-2); }
+  html[data-skin="v2"] .is-owner .mylinks :is(a, .v2row) { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; padding: var(--sp-2) 0; border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; font: inherit; font-size: var(--fs-body); font-weight: 700; color: var(--text); text-align: left; cursor: pointer; }
+  html[data-skin="v2"] .is-owner .mylinks :is(a, .v2row)::after { content: '›'; color: var(--sub); font-size: var(--fs-h3); }
+  html[data-skin="v2"] .is-owner #myShop #tags { justify-content: flex-start; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
+  html[data-skin="v2"] .is-owner #myShop #tags .pill:not([data-chip]), html[data-skin="v2"] .is-owner #myShop #tags:not(:has([data-chip])) { display: none; }
+  html[data-skin="v2"] .is-owner .foot { font-size: var(--fs-cap); padding-top: 0; padding-bottom: var(--sp-8); }
+  /* 번호 판 · 초대 판(lib/sms-panel.js · invite-panel.js 가 넣는 CSS 를 덮음) — 상자 없이 줄과 글로 */
+  html[data-skin="v2"] .is-owner :is(#smsCard .shead small, #inviteCard .ihead small, #inviteCard .inums p, #smsCard .agree, #smsCard .codebox > label, #smsCard .bizbox > .vh, #smsCard .done .next) { font-size: var(--fs-body); }
+  html[data-skin="v2"] .is-owner #smsCard .shead { gap: var(--sp-3); }
+  html[data-skin="v2"] .is-owner #smsCard .sbody { margin-top: var(--sp-5); }
+  html[data-skin="v2"] .is-owner #smsCard .tierline { margin: 0 0 var(--sp-5); padding: 0; border: 0; border-radius: 0; background: none; }
+  html[data-skin="v2"] .is-owner #smsCard .agree input { width: var(--sp-6); height: var(--sp-6); margin-top: 0; accent-color: var(--ink); }
+  html[data-skin="v2"] .is-owner #smsCard .trybox.gate { margin: 0 0 var(--sp-6); padding: 0; border: 0; border-radius: 0; background: none; }
+  html[data-skin="v2"] .is-owner #smsCard .trybox.gate .why { font-size: var(--fs-h3); font-weight: 800; line-height: var(--lh-snug); letter-spacing: var(--ls-h3); }
+  html[data-skin="v2"] .is-owner #smsCard .done div.big { display: block; width: auto; min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text); text-align: left; font-size: var(--fs-h3); letter-spacing: var(--ls-h3); }   /* theme.css 의 큰 단추(.big)와 이름이 겹쳐 글이 단추처럼 보이던 것 */
+  html[data-skin="v2"] .is-owner #smsCard .done .big::before { color: var(--text); }
+  html[data-skin="v2"] .is-owner :is(#smsCard, #inviteCard, .invband) .lnk { min-height: var(--tap); font-size: var(--fs-body); font-weight: 600; color: var(--text); text-decoration-thickness: var(--bw); text-underline-offset: var(--sp-1); }
+  html[data-skin="v2"] .is-owner #smsCard .sres { gap: 0; }
+  html[data-skin="v2"] .is-owner div.result { padding: var(--sp-3) 0; border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; }
+  html[data-skin="v2"] .is-owner .result.ok::before { color: var(--text); }
+  html[data-skin="v2"] .is-owner #smsCard .bizbox { margin-top: var(--sp-5); padding-top: var(--sp-2); border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .is-owner #inviteCard :is(.ibtns, .inums) { margin-top: var(--sp-4); }
+  html[data-skin="v2"] .is-owner .invband { margin: 0; padding: var(--sp-3) 0; border: 0; border-radius: 0; background: none; font-size: var(--fs-body); }
+  /* 단추 · 판 · 알림(종이 위 = 먹) */
+  html[data-skin="v2"] .is-owner .btn.lampb { background: var(--ink); color: #fff; }
+  html[data-skin="v2"] .is-owner .btn.ghost { border-color: var(--line); color: var(--text); }
+  html[data-skin="v2"] .is-owner .sheet .steps i { background: var(--line); } html[data-skin="v2"] .is-owner .sheet .steps i.on { background: var(--ink); }
+  html[data-skin="v2"] .is-owner .sheet :is(.chips, .opts):not(.x) { margin-left: calc(-1 * var(--sp-3)); }   /* 테두리 없는 고르는 글 — 글자를 제목 선에 맞춤 */
+  html[data-skin="v2"] .is-owner .sheet .rest-link { padding: 0; font-size: var(--fs-body); }
+  html[data-skin="v2"] .is-owner .sheet :is(.sum, .note-box, .adv) { border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; padding-left: 0; padding-right: 0; }
+  html[data-skin="v2"] .is-owner .sheet .adv > :is(summary, .field, .tiny) { padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
+  html[data-skin="v2"] .is-owner .pop .notif { display: block; background: var(--ink); color: #fff; } html[data-skin="v2"] .is-owner .pop .notif .t { color: #CFC6B6; } html[data-skin="v2"] .is-owner .pop .notif .app { display: none; }
+  html[data-skin="v2"] .is-owner :focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: var(--sp-1); }
+  html[data-skin="v2"] .is-owner #lightBtn:focus-visible { outline-offset: var(--stroke); }
+  html[data-skin="v2"] .is-owner :is(#restBtn, .lnk, .mylinks a, .v2row, .hbars button, .formula summary):active { opacity: .6; }
+  html[data-skin="v2"] .is-owner :is(.sheet, .paper) .skel { background: var(--card2); }
+  html[data-skin="v2"] .is-owner .btn small { font-size: var(--fs-body); }
+  /* 낮은 화면(아이폰 사파리는 주소 줄을 빼면 높이 660쯤) — 신호등과 틈만 줄여 단추까지 한 장에 */
+  @media (max-height: 800px) {
+    html[data-skin="v2"] .is-owner #lamp { width: 64px; padding: 10px 0; gap: var(--sp-2); } html[data-skin="v2"] .is-owner #lamp i { width: 36px; height: 36px; }   /* 같은 비율로 4분의 3 */
+    html[data-skin="v2"] .is-owner #headline { margin-top: var(--sp-5) !important; } html[data-skin="v2"] .is-owner #subline { margin-top: var(--sp-4); }
+    html[data-skin="v2"] .is-owner .duo { padding-top: var(--sp-3); } html[data-skin="v2"] .is-owner .duo > div { min-height: var(--tap); padding: var(--sp-1) 0; }
+  }
+  @media (max-height: 670px) {
+    html[data-skin="v2"] .is-owner #lamp { width: 52px; padding: var(--sp-2) 0; gap: var(--sp-1); } html[data-skin="v2"] .is-owner #lamp i { width: 30px; height: 30px; }
+    html[data-skin="v2"] .is-owner #headline { margin-top: var(--sp-4) !important; } html[data-skin="v2"] .is-owner #subline { margin-top: var(--sp-3); }
+    html[data-skin="v2"] .is-owner #lightBtn { min-height: var(--btn); }
+  }
+  /* 넓은 화면 = 왼쪽 절반 간판 사진(꺼짐 → 켜짐) · 오른쪽 종이 한 줄 440px */
+  @media (min-width: 960px) {
+    html[data-skin="v2"] .is-owner .v2pic { display: block; position: fixed; left: 0; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+    html[data-skin="v2"] .is-owner .v2cap { display: block; position: fixed; left: var(--sp-6); bottom: var(--sp-5); z-index: 1; }
+    html[data-skin="v2"] .is-owner :is(.demo-band:not(.at-end), header.bar, main.wrap, .foot) { width: 440px; max-width: none; margin: 0 calc(25% - 220px) 0 auto; padding-left: 0; padding-right: 0; }
+    html[data-skin="v2"] .is-owner .grid.two { display: block; }
+    html[data-skin="v2"] .is-owner .grid > .col:first-child { min-height: calc((100vh - var(--hdr, 52px)) / var(--zm, 1)); }
+    html[data-skin="v2"].lit .is-owner #headline { display: none; }
+    html[data-skin="v2"] .is-owner #testBadge { order: -3; } html[data-skin="v2"] .is-owner #lamp { order: -2; } html[data-skin="v2"] .is-owner .litsay { order: -1; }   /* 켠 뒤 글은 신호등 바로 아래 */
+    html[data-skin="v2"].lit .is-owner .litsay { display: block; margin-top: var(--sp-7); }
+    html[data-skin="v2"].lit.come .is-owner #subline { display: none; }   /* 큰 숫자는 하나만 — 손님이 오고 있으면 그 수 */
+    html[data-skin="v2"] .is-owner .litsay .come em { color: inherit; box-shadow: inset 0 -.28em 0 var(--lamp); }   /* 종이 위 불빛 = 밑줄(첫 화면 숫자와 같음) */
+    html[data-skin="v2"] .is-owner .litsay .fine { color: var(--sub); }
+    html[data-skin="v2"] .is-owner .sheet .grab { visibility: hidden; }
+  }
+  @media (min-width: 1700px) { html[data-skin="v2"] { --zm: 1.18; } }   /* ui.css 의 넓은 화면 확대 배율과 짝 */
+  @media (min-width: 2300px) { html[data-skin="v2"] { --zm: 1.45; } }
+  @media (prefers-reduced-motion: reduce) { html[data-skin="v2"].litnow .is-owner .v2pic .on, html[data-skin="v2"] .is-owner .litsay .come b { animation: none; } }
 </style>
+<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
 </head>
 <body class="grey is-owner">
 <div class="sky"></div>
 <div class="demo-band hidden" id="demoBand">시연 시계</div>
 <header class="bar">
   <a class="brand" href="/"><span class="mark"><i></i><i></i><i class="on"></i></span>밤장사 신호등</a>
-  <button class="icon-btn" id="menuBtn" aria-label="내 가게 설정 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <span style="flex:1"></span><button class="back nh-guide-btn" type="button" data-guide="here" aria-haspopup="dialog">사용 방법</button>
+  <button class="icon-btn" id="menuBtn" aria-label="내 가게로" title="내 가게로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 
 <main class="wrap">
@@ -99,10 +337,11 @@
         <h1 class="headline" id="headline" style="margin-top:10px"><span class="skel" style="width:72%;margin:0 auto;height:38px"></span></h1>
         <p class="subline" id="subline"><span class="skel" style="width:60%;margin:8px auto 0"></span></p>
         <div class="tags" id="tags"></div>
-        <div class="preview hidden" id="previewRow"><button class="btn ghost sm" id="previewBtn">예시 가게로 보는 중 · 내 가게 등록 ›</button></div>
+        <div class="preview hidden" id="previewRow"><button class="btn ghost sm" id="previewBtn">예시 가게로 보는 중 · 내 가게 1분 등록 ›</button></div>
         <div class="alley-wrap">
           <svg class="alley" id="alley" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div class="alley-cap"><span><span class="sr" id="alleyName">골목</span>오늘 밤 불 켠 가게 <b id="litCount">-</b></span><span>점선 창 = 내 가게</span></div>
+          <div class="alley-cap hidden" id="nowLine" style="padding-top:0;margin-top:-4px"></div>   <!-- 12/18 J41 · 지금 이 일대 사람 한 줄(서울시 실시간 도시데이터 · owner.js paintNow · 값이 없으면 숨김) -->
         </div>
       </section>
 
@@ -113,9 +352,12 @@
         </div>
         <p class="note" id="ctaNote">누르면 손님 지도에 내 가게 불이 켜져요</p>
       </div>
+      <p data-demo-slot></p>   <!-- 새 판에서만 시연 표시(#demoBand)가 이리로 옮겨 옴(guide.js) · 지금 판에서는 빈 줄(높이 0) -->
     </div>
 
     <div class="col stack-y">
+      <section class="card rise d1 hidden" id="smsCard" aria-label="시연 문자 받기"></section>   <!-- 12/18 J21 · lib/sms-panel.js 가 채움 · 서버에 길이 없으면 숨김 -->
+      <section class="card rise d1 hidden" id="inviteCard" aria-label="옆 가게 사장님 초대"></section>   <!-- 12/18 J31 · lib/invite-panel.js 가 채움 -->
       <section class="card mcard rise hidden" id="mission" role="status" aria-label="불 켜기 미션"></section>
       <section class="card money rise d1" id="money" aria-label="남는 돈">
         <div class="label" id="moneyLabel">한 시간 더 열면 남는 돈</div>
@@ -136,8 +378,16 @@
         </details>
       </section>
 
+      <section class="card rise d3 hidden" id="hoursCard" aria-label="시간대별 매출">
+        <div class="h2" id="hoursTitle"></div>
+        <p class="hlead" id="hoursLead" aria-live="polite"></p>
+        <div class="hbars" id="hoursBars" role="group" aria-label="시간당 매출 막대 · 누르면 그 시간대 몫이 나와요"></div>
+        <p class="src">막대 = 한 시간 매출(하루 평균이 1배) · 서울 상권 추정매출 2025</p>
+        <p class="hsub hidden" id="hoursSub"></p>
+      </section>
+
       <section class="card rise d3" id="alertCard" aria-label="알림">
-        <label class="toggle"><span class="t"><b>저녁 6시에 오늘 밤 신호 알림</b><small>금 · 토는 6시에 꼭 · 다른 날은 평소와 다를 때만 울려요</small></span><input type="checkbox" id="alertSwitch"><span class="switch"></span></label>
+        <label class="toggle"><span class="t"><b>저녁 6시에 오늘 밤 신호 알림</b><small>금요일과 토요일은 6시에 꼭, 다른 날은 평소와 다를 때만 울려요</small></span><input type="checkbox" id="alertSwitch"><span class="switch"></span></label>
         <div class="notif" style="margin-top:8px"><span class="app"><i></i></span><div><div class="t">밤장사 신호등 · 오후 6:00</div><div class="m" id="notifMsg">오늘 밤 신호를 계산하는 중…</div></div></div>
         <div class="result alert-res hidden" id="alertRes"></div>
       </section>
@@ -145,18 +395,18 @@
       <section class="card rise d4" id="myShop" aria-label="내 가게">
         <div class="h2" style="margin-bottom:4px">내 가게</div>
         <nav class="mylinks">
-          <a href="/owner/store"><span>가게 설정<small>손님 카드에 보일 메뉴 · 인원 · 온누리</small></span></a>
-          <a href="/owner/platforms"><span>지도 앱 정보 고치러 가기<small>오늘 늦게 여시면 지도 앱 영업시간도 같이</small></span></a>
-          <a href="/alley" id="alleyLink"><span>골목 약속<small>상인회와 같이 여는 날 · 참여하기</small></span></a>
-          <a href="/privacy"><span>개인정보<small>저장하는 것 · 지우는 법</small></span></a>
+          <a href="/owner/store"><span>가게 설정<small>손님 카드에 보일 메뉴와 인원, 상품권</small></span></a>
+          <a href="/owner/platforms"><span>지도 앱 정보 고치러 가기<small>영업시간 맞추기와 상품권 받기 안내</small></span></a>
+          <a href="/alley" id="alleyLink"><span>골목 약속<small>상인회와 같이 여는 날에 참여하기</small></span></a>
+          <a href="/privacy"><span>개인정보<small>저장하는 것과 지우는 법</small></span></a>
         </nav>
       </section>
     </div>
   </div>
 </main>
 
-<p class="foot">출처: 서울 열린데이터광장(서울시 상권분석서비스 추정매출-상권 · 점포-상권 · 실시간 도시데이터 · 행정동별 생활인구 · 문화행사) · 공공데이터포털(소상공인 상가(상권)정보) · 사장님 입력<br>
-숫자는 공개된 식으로 계산하고 근거 문장은 정해 둔 문장 틀로 만들어요(생성형 AI 가 숫자를 만들지 않아요) · '내 가게 매출 예측'이 아니라 '이 골목 평소 밤 대비 오늘 밤' 어림이에요 · Claude Code(Anthropic)로 만들었어요 · 팀 불켜는골목</p>
+<p class="foot">출처: 서울 열린데이터광장(서울시 상권분석서비스 추정매출-상권, 점포-상권, 실시간 도시데이터, 행정동별 생활인구, 문화행사), 공공데이터포털(소상공인 상가(상권)정보), 사장님 입력<br>
+숫자는 공개된 식으로 계산하고 근거 문장은 정해 둔 문장 틀로 만들어요. 생성형 AI가 숫자를 만들지 않아요. '내 가게 매출 예측'이 아니라 '상권의 평소 밤 대비 오늘 밤' 어림이에요. Claude Code(Anthropic)로 만들었어요. 팀 불켜는골목</p>
 
 <div class="pop" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet-bg" id="sheetBg"></div>
@@ -165,5 +415,9 @@
 <script src="/common.js"></script>
 <script src="/lib/push-client.js"></script>
 <script src="/owner.js"></script>
+<script src="/lib/sms-panel.js"></script>
+<script src="/lib/invite-panel.js"></script>
+<script src="/lib/guest-loop.js" defer></script>   <!-- J51 손님 고리: 오고 있는 손님 · 알림 켠 손님 수 · 평소와 견준 말 -->
+
 </body>
 </html>

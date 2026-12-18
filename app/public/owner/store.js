@@ -10,12 +10,13 @@ const $ = (id) => document.getElementById(id);
 const esc = NH.esc;
 const PRICE = ['1만 원 아래', '1~2만 원', '2~3만 원', '3만 원 넘게'];
 const PARTY = ['1명', '2명', '3~4명', '5명 넘게'];
-const CLOSE = [[21, '밤 9시'], [22, '밤 10시'], [23, '밤 11시'], [24, '자정'], [25, '새벽 1시']];
+const CLOSE = [[21, '밤 9시'], [22, '밤 10시'], [23, '밤 11시'], [24, '밤 12시'], [25, '새벽 1시']];
 
 const P = NH.mem.get('owner', null);            // 등록한 사장님 값(이 휴대폰)
 let row = null;                                 // 가게 줄(/api/stores-all)
 let dalbitArea = true;                          // 이 골목이 달빛야장 골목인지
 let verified = false;
+const hand = !!(P && !P.store && P.shop);       // 목록에 없어 이름을 직접 적은 가게(불은 켜지지만 손님 카드 4칸은 서버가 아직 안 받음 · 409)
 let check = null;                               // 명단 대조 답 {onnuri:{status, matched_name, market, list_date}, dalbit:{status, list_date}}
 const md = (iso) => { const m = /^\d{4}-(\d\d)-(\d\d)/.exec(iso || ''); return m ? `${Number(m[1])}/${Number(m[2])}판` : null; };
 const isMatch = (k) => (check && check[k] ? check[k].status === 'match' : !!row && row[k] === 'match');
@@ -58,7 +59,7 @@ function drawGifts() {
   const onWho = [on.market, on.matched_name].filter(Boolean).join(' · ');
   giftRes($('onnuriRes'), S.onnuri_claim, isMatch('onnuri'),
     `공식 명단과 이름 · 주소가 맞아요(${[onWho, md(on.list_date) || '10/31판'].filter(Boolean).join(' · ')})`,
-    hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : '등록한 가게가 없어 명단과 견주지 못했어요 · 사장님 표시로 보여요');
+    hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : hand ? '이름을 직접 적은 가게라 명단과 견주지 못했어요' : '등록한 가게가 없어 명단과 견주지 못했어요 · 사장님 표시로 보여요');
   const tg = $('dalbitTg');
   if (!dalbitArea) {
     tg.setAttribute('aria-disabled', 'true'); $('dalbit').disabled = true; $('dalbit').checked = false;
@@ -67,12 +68,12 @@ function drawGifts() {
   } else {
     giftRes($('dalbitRes'), S.dalbit_claim, isMatch('dalbit'),
       `서울사랑상품권 가맹점 명단과 이름 · 주소가 맞아요(${md(check && check.dalbit && check.dalbit.list_date) || '8/10판'}) · 17~24시에만 초승달`,
-      hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : '등록한 가게가 없어 명단과 견주지 못했어요 · 사장님 표시로 보여요');
+      hasRow ? '명단에서 못 찾았어요 · 사장님 표시로 보여요' : hand ? '이름을 직접 적은 가게라 명단과 견주지 못했어요' : '등록한 가게가 없어 명단과 견주지 못했어요 · 사장님 표시로 보여요');
   }
 }
 function drawPreview() {
   const n = filled();
-  $('progTx').textContent = n >= 4 ? '카드가 꽉 찼어요(4/4)' : `4칸만 채우면 카드가 꽉 차요(${n}/4)`;
+  $('progTx').textContent = n >= 4 ? '4칸을 다 채웠어요' : `4칸 가운데 ${n}칸을 채웠어요`;
   $('progBar').style.width = `${n * 25}%`;
   const base = row || { id: 'preview', nm: (P && P.shop) || '내 가게', sc: (P && P.industry) || null, lat: null, lng: null, kind: 'food' };
   const ms = menusClean();
@@ -91,8 +92,8 @@ function drawPreview() {
   const flags = {};
   if (S.bar_mode != null) flags.bar = !!S.bar_mode || base.kind === 'bar';
   renderLightCard($('pv'), { light: { id: 'pv', store: store.id, nm: null, kind: 'real', until, lit_at: null, flags }, store, nowDate, rules: null });
-  $('pv').classList.toggle('dim', !verified);
-  $('pvNote').textContent = verified ? '확인된 가게예요 · 저장하면 손님 카드에 바로 보여요' : '확인 전에는 손님 지도에 흐리게 보여요';
+  $('pv').classList.toggle('dim', !verified || hand);
+  $('pvNote').textContent = hand ? '목록에 없는 가게라 이 카드는 아직 손님에게 안 보여요. 가게 이름과 불은 손님 지도에 보여요' : verified ? '확인된 가게예요. 저장하면 손님 카드에 바로 보여요' : '확인 전에는 손님 지도에 흐리게 보여요';
 }
 
 // ── 입력 ──
@@ -132,18 +133,19 @@ $('saveBtn').addEventListener('click', async () => {
     if (P && Number(P.close) !== Number(S.close)) {
       P.close = Number(S.close);
       NH.mem.set('owner', P);
-      closeNote = ' · 닫는 시각도 바꿨어요';
+      closeNote = '. 닫는 시각도 바꿨어요';
       if (P.serverSaved) {
         try {
           await NH.post('/api/owner/profile', {
             device: NH.device(), store: P.store || null, close: P.close, staff: P.staff, wage: P.wage, util: P.util,
             ingredient: Number(P.ing) / 100, tables: P.tables, per_table: P.per_table,
           });
-        } catch { closeNote = ' · 닫는 시각은 이 휴대폰에만 바꿨어요'; }
+        } catch { closeNote = '. 닫는 시각은 이 휴대폰에만 바꿨어요'; }
       }
     }
+    if (hand) { sayRes(`이 휴대폰에 저장했어요${closeNote}. 목록에 없는 가게라 손님 카드에는 아직 안 올라가요`, true); return; }
     if (!P || !P.store) {
-      sayRes(`이 휴대폰에 저장했어요${closeNote} · <a href="/owner/start">1분 등록</a>을 마치면 손님 지도에 보여요`, true);
+      sayRes(`이 휴대폰에 저장했어요${closeNote}. <a href="/owner/start">1분 등록</a>을 마치면 손님 지도에 보여요`, true);
       return;
     }
     try {
@@ -154,25 +156,32 @@ $('saveBtn').addEventListener('click', async () => {
       verified = !!(r && r.verified);
       if (r && r.onnuri) check = { onnuri: r.onnuri, dalbit: r.dalbit };
       drawGifts();
-      sayRes(verified ? `저장했어요${closeNote} · 손님 카드에 10초 안에 보여요` : `저장했어요${closeNote} · 확인 전에는 손님 지도에 흐리게 보여요`, true);
+      sayRes(verified ? `저장했어요${closeNote}. 손님 카드에 10초 안에 보여요` : `저장했어요${closeNote}. 확인 전에는 손님 지도에 흐리게 보여요`, true);
       drawPreview();
     } catch (e) {
       if (e.status === 404) sayRes(`이 휴대폰에만 저장했어요${closeNote} · 서버에 가게 등록이 없어요 · <a href="/owner/start">1분 등록</a>을 다시 마치면 손님 지도에 보여요`, false);
       else if (e.status === 409) sayRes(`이 휴대폰에만 저장했어요${closeNote} · 목록에 없는 가게는 손님 카드를 아직 올릴 수 없어요`, false);
       else sayRes(`서버에 저장하지 못했어요(${esc(e.message || '연결 안 됨')}) · 이 휴대폰에는 남겼어요 · 다시 눌러 주세요`, false);
     }
-  } finally { btn.disabled = false; }
+  } finally {
+    btn.disabled = false;
+    if (document.documentElement.getAttribute('data-skin') === 'v2') $('saveRes').scrollIntoView({ behavior: 'smooth', block: 'center' });   // 새 판은 [저장]이 늘 아래에 붙어 있어 결과 줄을 보이게
+  }
 });
 
 // ── 시작 ──
 async function start() {
   drawForm(); drawGifts(); drawPreview();
   try { await NH.config(); } catch { /* 이 기기 시각 */ }
-  if (!P || !P.store) {
-    $('needReg').innerHTML = `<span>아직 등록한 가게가 없어요 · 여기서 채운 값은 이 휴대폰에만 남아요 · <a href="/owner/start" style="color:var(--lamp-ink);font-weight:750;text-decoration:underline;text-underline-offset:3px">1분 등록 ›</a></span>`;
+  if (hand) {
+    $('title').textContent = `${P.shop} 설정`;
+    $('needReg').innerHTML = `<span>이름을 직접 적어 등록한 가게예요. 불은 손님 지도에 켜지고, 여기서 채운 카드는 이 휴대폰에만 남아요</span>`;
+    $('needReg').classList.remove('hidden');
+  } else if (!P || !P.store) {
+    $('needReg').innerHTML = `<span>아직 등록한 가게가 없어요. 여기서 채운 값은 이 휴대폰에만 남아요. <a href="/owner/start" style="color:var(--lamp-ink);font-weight:750;text-decoration:underline;text-underline-offset:3px">1분 등록 ›</a></span>`;
     $('needReg').classList.remove('hidden');
   } else {
-    $('title').textContent = `${P.shop || '내 가게'} · 가게 설정`;
+    $('title').textContent = `${P.shop || '내 가게'} 설정`;
   }
   const [lg, all, own, saved, chk] = await Promise.all([
     NH.get('/api/legend').catch(() => null),

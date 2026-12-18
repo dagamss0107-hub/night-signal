@@ -7,6 +7,7 @@ import ownerRoutes from '../routes/owner.mjs';
 import lightsRoutes from '../routes/lights.mjs';
 import coreRoutes from '../routes/core.mjs';
 import opsRoutes from '../routes/ops.mjs';
+import guestLoopRoutes from '../routes/guest-loop.mjs';
 
 const at = (iso) => Date.parse(iso);
 function setup({ real, demoAt = null, port = 8765 }) {
@@ -103,6 +104,7 @@ test('시연 22:31 → 60분 되감기 1번 · 켠 불 시각도 같이 · 다�
   const r = await t.sched.tick();
   assert.equal(r.rewind, true);
   assert.equal(t.ctx.nowIso(), '2026-12-18T21:31:00+09:00');
+  assert.equal(t.ctx.clock.anchor.demo, '2026-12-18T21:30:00+09:00'); // 화면 글 '밤 9:30부터' 는 되감아도 그대로
   assert.equal(t.ctx.db.prepare('SELECT lit_at FROM lights').get().lit_at, '2026-12-18T20:30:00+09:00');
   assert.equal(t.ctx.db.prepare("SELECT v FROM kv WHERE k = 'demo_rewinds'").get().v, '1');
   t.go('2026-12-19T10:01:20+09:00');
@@ -125,6 +127,23 @@ test('12/19 13:00 뒤 — 체험 · 시연 · demo 줄을 한 번만 지움(진�
   assert.deepEqual(t.ctx.db.prepare('SELECT id FROM lights').all().map((x) => x.id), ['a']);
   t.go('2026-12-19T13:00:30+09:00');
   assert.equal((await t.sched.tick()).purge, undefined);
+});
+
+test('12/19 13:00 정리 — 손님 고리(J51) 표 넷도 비움 · 표가 없으면(스위치 꺼짐) 오류 없이 넘어감', async () => {
+  const off = setup({ real: '2026-12-19T13:00:10+09:00' });   // 표 없음
+  const r0 = await off.sched.tick();
+  assert.deepEqual([r0.purge.guest, r0.purge_error], [0, undefined]);
+  const on = setup({ real: '2026-12-19T13:00:10+09:00', port: 8766 });   // 시험 포트 = 손님 고리가 붙는 자리(타이머는 안 돎)
+  guestLoopRoutes(on.ctx);   // 진짜 표 꼴 그대로(길 파일이 만듦)
+  const d = on.ctx.db;
+  d.prepare("INSERT INTO guest_alley (dev_h, area, created_at, created_ms) VALUES ('h1', 'kondae', 'x', 1)").run();
+  d.prepare("INSERT INTO guest_alley (dev_h, area, created_at, created_ms) VALUES ('h2', 'kondae', 'x', 1)").run();
+  d.prepare("INSERT INTO guest_visits (dev_h, light, biz_date, at_ms) VALUES ('h1', 'a', '2026-12-18', 1)").run();
+  d.prepare("INSERT INTO guest_alert_log (dev_h, area, biz_date, at_ms) VALUES ('h1', 'kondae', '2026-12-18', 1)").run();
+  d.prepare("INSERT INTO guest_looks (dev_h, area, at_ms) VALUES ('h1', 'kondae', 1)").run();
+  const r = await on.sched.tick();
+  assert.deepEqual([r.purge.guest, r.purge_error], [5, undefined]);
+  for (const t of ['guest_alley', 'guest_visits', 'guest_alert_log', 'guest_looks']) assert.equal(d.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n, 0);
 });
 
 test('예약 알림 시험 — 잡은 시각이 되면 구독 있는 기기 모두(사장님 = 신호 글 · 그 밖 = 시험 글) · 규칙 건너뜀', async () => {

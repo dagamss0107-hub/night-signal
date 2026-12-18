@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>첫 화면 시안 · 불이 켜지는 골목</title>
+<!--
+  첫 화면 시안(12/18 · '한국 골목 감성 가로등' 창) — 어두운 골목에 가로등 · 간판이 하나씩 켜지며 제목과 문 넷도 같이 켜짐
+  · 원본 = data/tmp/design-1218/photo/lamp-hero.html(여기는 공개 주소용 사본 · 길만 다름 · 만들기 pub.py)
+  · 사진 목록 · 가로등 자리 = /look/lamp/photos.js (주소 ?p=<이름> · ?still=on|off 는 멈춘 판 · ?auto=0 은 저절로 안 켬)
+  · 영상 판(v1): 영상이 도는 시각에 맞춰 제목 · 문을 켬 · 끝나면 마지막 장면에서 멈춤 · 못 돌리면(절전 · 데이터 절약 · 움직임 줄이기) 켜진 그림
+  · 사진 판: 같은 사진을 ① 꺼진 판 ② 가로등 둘레만 보이는 판 ③ 다 켜진 판으로 겹쳐 차례로 켬
+  · 한 판이 화면 폭에 맞춰 다시 배치(세로 화면 = 꽉 채움 · 가로 화면 = 영상은 오른쪽 세로 띠 + 왼쪽 글)
+
+  [값 표 — 화면에 이 밖의 값은 쓰지 않음]
+  글꼴   제목 Gowun Batang 700 · 본문 Pretendard 500/700/800 · 시각 숫자 Instrument Serif Italic 400
+  글자   display 31~44(넓은 화면 54~104) · title 17(19~27) · body 15(16~23) · label 15(15~20) · cap 14(14~18) · num 21(21~30)
+  줄높이 display 1.22 · title 1.25 · body 1.6        자간 display -.035em · title -.03em · body -.01em
+  틈     4 · 8 · 12 · 16 · 24                         좌우 여백 16~48(4vw)
+  높이   누르는 곳 44 이상 · 문 64(넓은 화면 76~108)   둥글기 문 16 · 알약 999
+  색     밤 #05070d · 가로등 #ffb547 · 전구 가운데 #ffe2b0 · 켜진 글자 #fff6e8 · 보조 글자 #fff4e4 80% · 꺼진 글자 #e2e8f8 30% · 선 #ffecd5 16%
+-->
+<style>
+@font-face { font-family: 'Pretendard'; src: url('/fonts/PretendardVariable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'GowunBatang'; src: url('/look/lamp/gb-title.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'InstrumentSerif'; src: url('/look/lamp/is-italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
+:root {
+  --night: #05070d; --lamp: #ffb547; --lamp-hi: #ffe2b0; --ink: #fff6e8; --sub: rgba(255, 244, 228, .80); --ink-off: rgba(226, 232, 248, .30); --line: rgba(255, 236, 213, .16);
+  --pad: clamp(16px, 4vw, 48px); --g1: 4px; --g2: 8px; --g3: 12px; --g4: 16px; --g5: 24px;
+  --tap: 44px; --door-h: 64px; --r: 16px;
+  --fs-display: clamp(31px, 8.6vw, 44px); --fs-title: 17px; --fs-body: 15px; --fs-label: 15px; --fs-cap: 14px; --fs-num: 21px;
+}
+@media (min-width: 900px) {
+  :root { --fs-display: clamp(54px, 4.75vw, 104px); --fs-title: clamp(19px, 1.4vw, 27px); --fs-body: clamp(16px, 1.2vw, 23px); --fs-label: clamp(15px, 1.05vw, 20px); --fs-cap: clamp(14px, .95vw, 18px); --fs-num: clamp(21px, 1.5vw, 30px);
+    --door-h: clamp(76px, 5.4vw, 108px); --g2: clamp(8px, .62vw, 12px); --g3: clamp(12px, .9vw, 18px); --g4: clamp(16px, 1.2vw, 24px); --g5: clamp(24px, 1.8vw, 36px); }
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--night); }
+body { font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-weight: 500; color: var(--ink); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ── 무대(사진 · 영상) ── */
+.hero { position: relative; height: max(100svh, 620px); overflow: hidden; background: var(--night); isolation: isolate; }
+.amb { position: absolute; inset: -12%; background: center / cover no-repeat; filter: blur(64px) saturate(1.25) brightness(.5); opacity: 0; transition: opacity 2.6s ease; pointer-events: none; }
+.hero.side.on .amb { opacity: .9; }
+.stage { position: absolute; clip-path: circle(120% at 50% 46%); transform-origin: 50% 46%; }
+/* 골목 → 서울 지도(12/18 다감님 "켜져서 골목도 밝아지는 전체 지도 쪽으로") — 다 켜진 골목이 한 점으로 모여 지도 위 그 골목의 불이 되고, 다른 골목 불이 이어서 켜짐 */
+.map { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.hero.tomap .map { opacity: 1; }
+.stage.fly { transition: transform 1.6s cubic-bezier(.62, 0, .18, 1), clip-path 1.6s cubic-bezier(.62, 0, .18, 1), opacity .45s ease 1.25s, filter 1.6s ease; }
+.hero.tomap .stage { clip-path: circle(14% at 50% 46%); transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--ds, .05)); opacity: 0; filter: brightness(1.6) saturate(1.3); }
+.hero.tomap .grain { display: block; opacity: .07; }
+.hero.side.tomap.on .amb { opacity: .4; }
+.stage img, .stage video, .stage .tint, .stage .bloom { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage img, .stage video { object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.stage video { background: var(--night); }
+.stage .end { opacity: 0; transition: opacity .5s ease; }
+/* 장면 겹치기 판 — 같은 자리에서 찍힌 장면 몇 장을 차례로 겹쳐 '점점 켜짐' */
+.stage .frame { opacity: 0; transition: opacity 1s ease; }
+.stage .frame.show { opacity: 1; }
+.hero.side .stage { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%); }
+/* 꺼진 판 — 파란 빛(하늘)은 남기고 따뜻한 빛(가로등이 비춘 곳)만 눌러 '불 켜지기 전 해 질 녘'으로 */
+.dark { filter: url(#dusk) brightness(.92); }
+.tint { background: linear-gradient(180deg, rgba(10, 16, 40, 0) 30%, rgba(5, 7, 16, .45)); }
+.cap { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse var(--cx) var(--cy) at var(--x) var(--y), rgba(9, 13, 26, .95) 0%, rgba(9, 13, 26, .82) 50%, transparent 100%); }
+.lit, .full { opacity: 0; will-change: opacity; }
+.lit {
+  -webkit-mask-image: radial-gradient(ellipse var(--rx) var(--ry) at var(--x) var(--y), #000 0%, rgba(0, 0, 0, .92) 26%, rgba(0, 0, 0, .5) 58%, transparent 100%);
+          mask-image: radial-gradient(ellipse var(--rx) var(--ry) at var(--x) var(--y), #000 0%, rgba(0, 0, 0, .92) 26%, rgba(0, 0, 0, .5) 58%, transparent 100%);
+}
+.bloom { opacity: 0; mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(ellipse calc(var(--rx) * .42) calc(var(--ry) * .34) at var(--x) var(--y), rgba(255, 226, 176, .50), rgba(255, 176, 80, .16) 42%, transparent 72%); }
+/* 필름 알갱이 — 사진 판에서만(영상은 제 알갱이가 있음) */
+.grain { position: absolute; inset: -20%; pointer-events: none; opacity: .11; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero.vid .grain { display: none; }
+/* 글자 밑 어둠 — 위 · 아래만 */
+.scrim { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 13, .72) 0%, rgba(5, 7, 13, 0) 22%),
+    linear-gradient(0deg, rgba(5, 7, 13, .94) 0%, rgba(5, 7, 13, .78) 30%, rgba(5, 7, 13, 0) 64%); }
+.hero.vid .scrim { background:
+    linear-gradient(180deg, rgba(5, 7, 13, .6) 0%, rgba(5, 7, 13, 0) 16%),
+    linear-gradient(0deg, rgba(5, 7, 13, .9) 0%, rgba(5, 7, 13, .7) 24%, rgba(5, 7, 13, 0) 50%); }
+.hero.side .scrim { background: linear-gradient(180deg, rgba(5, 7, 13, .5) 0%, rgba(5, 7, 13, 0) 16%); }
+
+/* ── 머리줄 ── */
+.bar { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--g3);
+  padding: max(var(--g3), env(safe-area-inset-top)) var(--pad) 0; }
+.brand { display: inline-flex; align-items: center; gap: var(--g2); min-height: var(--tap); font-weight: 800; font-size: var(--fs-title); letter-spacing: -.03em; white-space: nowrap; }
+.brand i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-off); transition: background .5s, box-shadow .5s; }
+.on .brand i { background: var(--lamp); box-shadow: 0 0 0 4px rgba(255, 181, 71, .16), 0 0 16px 2px rgba(255, 181, 71, .7); }
+.chip { min-height: var(--tap); padding: 0 var(--g4); border-radius: 999px; font-size: var(--fs-label); font-weight: 700; letter-spacing: -.01em; color: var(--sub); border: 1px solid var(--line); background: rgba(5, 7, 13, .38); }
+.chip:hover { color: var(--ink); border-color: rgba(255, 236, 213, .4); }
+
+/* ── 글 ── */
+.copy { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 0 var(--pad) max(var(--g3), env(safe-area-inset-bottom)); display: grid; gap: var(--g4); }
+.txt { display: grid; gap: var(--g3); }
+.when { display: inline-flex; align-items: baseline; gap: var(--g2); font-size: var(--fs-label); font-weight: 700; color: var(--sub); letter-spacing: -.01em; }
+.when b { color: var(--lamp); font-weight: 800; }
+.when em { font-family: 'InstrumentSerif', Georgia, serif; font-style: italic; font-size: var(--fs-num); font-weight: 400; color: var(--lamp); letter-spacing: 0; line-height: 1; }
+h1 { font-family: 'GowunBatang', 'Nanum Myeongjo', serif; font-weight: 700; font-size: var(--fs-display); line-height: 1.22; letter-spacing: -.035em; word-break: keep-all; color: var(--ink-off); transition: color 1.1s ease; }
+h1 em { font-style: normal; color: var(--ink-off); transition: color .25s, text-shadow .25s; }
+.on h1 { color: var(--ink); }
+.on h1 em { color: var(--lamp); text-shadow: 0 0 26px rgba(255, 181, 71, .55), 0 0 2px rgba(255, 226, 176, .6); }
+.one { max-width: 31em; font-size: var(--fs-body); line-height: 1.6; letter-spacing: -.01em; color: var(--sub); word-break: keep-all; }
+.one b { color: var(--ink); font-weight: 700; }
+.when, .one { opacity: 0; transform: translateY(8px); transition: opacity .9s ease, transform .9s ease; }
+.on .when { opacity: 1; transform: none; transition-delay: .1s; }
+.on .one { opacity: 1; transform: none; transition-delay: .5s; }
+
+/* ── 문 넷 — 처음부터 누를 수 있고, 가로등 · 간판이 켜질 때 하나씩 켜짐 ── */
+.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g2); }
+.door { position: relative; display: grid; grid-template-columns: 10px 1fr; align-items: center; column-gap: var(--g3); min-height: var(--door-h); padding: var(--g2) var(--g4);
+  border-radius: var(--r); border: 1px solid var(--line); background: rgba(8, 11, 20, .62); transition: border-color .5s, background .5s, transform .12s; }
+.door i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(226, 232, 248, .38); transition: background .45s, border-color .45s, box-shadow .45s; }
+.door b { display: block; font-size: var(--fs-title); font-weight: 800; letter-spacing: -.03em; line-height: 1.25; white-space: nowrap; color: rgba(255, 246, 232, .72); transition: color .5s; }
+.door span { display: block; font-size: var(--fs-cap); line-height: 1.25; letter-spacing: -.01em; color: rgba(255, 244, 228, .55); margin-top: var(--g1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .5s; }
+.door.lit-on { border-color: rgba(255, 181, 71, .46); background: rgba(22, 16, 8, .66); }
+.door.lit-on b { color: var(--ink); }
+.door.lit-on span { color: var(--sub); }
+.door.lit-on i { background: var(--lamp-hi); border-color: var(--lamp); box-shadow: 0 0 0 4px rgba(255, 181, 71, .16), 0 0 18px 3px rgba(255, 181, 71, .75); }
+.door:hover { border-color: rgba(255, 181, 71, .8); }
+.door:active { transform: scale(.985); }
+.door:focus-visible, .chip:focus-visible, .sw a:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--g3); min-width: 0; margin-top: calc(var(--g2) * -1); }
+.credit { min-width: 0; font-size: var(--fs-cap); color: rgba(255, 244, 228, .5); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw { display: flex; flex: none; }
+.sw a { min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
+.sw a span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-cap); font-weight: 800; color: var(--sub); border: 1px solid var(--line); background: rgba(5, 7, 13, .4); }
+.sw a[aria-current] span { background: var(--lamp); color: #1a1206; border-color: var(--lamp); }
+
+/* 좁은 화면 */
+@media (max-width: 899px) {
+  /* 영상 판 — 골목이 보이게 글을 줄임(설명 한 줄은 넓은 화면에서만) */
+  .hero.vid .one { display: none; }
+  /* 하늘이 넓은 사진 — 글은 위(하늘)에, 문은 아래에 */
+  .hero.sky .copy { top: 0; padding-top: calc(max(var(--g3), env(safe-area-inset-top)) + 64px); grid-template-rows: 1fr auto auto; }
+  .hero.sky .txt { align-self: start; text-shadow: 0 1px 18px rgba(5, 7, 13, .6); }
+  .hero.sky .scrim { background:
+    linear-gradient(180deg, rgba(5, 7, 13, .7) 0%, rgba(5, 7, 13, .28) 30%, rgba(5, 7, 13, 0) 46%),
+    linear-gradient(0deg, rgba(5, 7, 13, .92) 0%, rgba(5, 7, 13, .6) 20%, rgba(5, 7, 13, 0) 40%); }
+}
+@media (max-width: 359px) { .door span { display: none; } :root { --door-h: 52px; } }
+/* 넓은 화면 — 사진 판: 글은 왼쪽 아래 · 문은 오른쪽 아래 */
+@media (min-width: 900px) {
+  .copy { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: end; column-gap: clamp(28px, 4vw, 72px); padding-bottom: clamp(24px, 4.4vh, 56px); }
+  .foot { grid-column: 1 / -1; }
+  .scrim { background:
+    linear-gradient(180deg, rgba(5, 7, 13, .66) 0%, rgba(5, 7, 13, 0) 20%),
+    linear-gradient(0deg, rgba(5, 7, 13, .92) 0%, rgba(5, 7, 13, .6) 26%, rgba(5, 7, 13, 0) 58%),
+    linear-gradient(90deg, rgba(5, 7, 13, .5) 0%, rgba(5, 7, 13, 0) 46%); }
+  /* 하늘이 넓은 사진 — 글은 왼쪽 위 하늘에, 문은 오른쪽 아래에 */
+  .hero.sky .copy { top: 0; padding-top: calc(max(var(--g3), env(safe-area-inset-top)) + clamp(70px, 11vh, 120px)); grid-template-rows: 1fr auto; }
+  .hero.sky .txt { align-self: start; text-shadow: 0 1px 22px rgba(5, 7, 13, .55); }
+  .hero.sky .doors { align-self: end; }
+  .hero.sky .scrim { background:
+    linear-gradient(180deg, rgba(5, 7, 13, .5) 0%, rgba(5, 7, 13, 0) 18%),
+    linear-gradient(90deg, rgba(5, 7, 13, .42) 0%, rgba(5, 7, 13, 0) 52%),
+    linear-gradient(0deg, rgba(5, 7, 13, .7) 0%, rgba(5, 7, 13, 0) 30%); }
+}
+/* 가로 화면의 영상 판 — 영상은 오른쪽 세로 띠, 글 · 문은 왼쪽에 한 줄로 쌓음 */
+.hero.side .copy { top: 0; right: auto; width: calc(100% - var(--panel, 40%)); grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: var(--g5); padding-top: calc(var(--tap) + var(--g5)); padding-right: 0; }
+.hero.side .doors { max-width: 46em; }
+.hero.side .foot { grid-column: auto; margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .when, .one, h1, h1 em, .door, .door i, .door b, .door span, .amb, .stage .end, .map, .stage.fly { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="dusk" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-0.154 0.055 0.33 0 0.0044  -0.252 0.09 0.54 0 0.0072  -0.49 0.175 1.05 0 0.034  0 0 0 1 0"/></filter></svg>
+<section class="hero" id="hero" aria-label="불이 켜지는 골목">
+  <div class="amb" id="amb" aria-hidden="true"></div>
+  <canvas class="map" id="map" aria-hidden="true"></canvas>
+  <div class="stage" id="stage"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="brand" href="#"><i aria-hidden="true"></i>밤장사 신호등</a>
+    <button class="chip" type="button" id="replay">다시 켜 보기</button>
+  </header>
+
+  <div class="copy">
+    <div class="txt">
+      <p class="when" id="when"><em>6:00 pm</em>골목에 불이 켜지는 시간</p>
+      <h1>오늘 밤, <em>한 시간 더</em><br>열면 남을까요?</h1>
+      <p class="one">달빛야장과 축제로 모인 밤손님이 <b>불 켜진 가게</b>로 이어지게, 저녁 6시 골목 사장님께 오늘 밤 연장영업 신호를 드려요.</p>
+    </div>
+    <nav class="doors" aria-label="어느 쪽으로 써 보시겠어요">
+      <a class="door" href="#"><i aria-hidden="true"></i><div><b>사장님이에요</b><span>오늘 밤 신호등</span></div></a>
+      <a class="door" href="#"><i aria-hidden="true"></i><div><b>상인회예요</b><span>골목 약속</span></div></a>
+      <a class="door" href="#"><i aria-hidden="true"></i><div><b>손님이에요</b><span>불 켜진 골목 지도</span></div></a>
+      <a class="door" href="#"><i aria-hidden="true"></i><div><b>1분 체험</b><span>불 하나 켜 보기</span></div></a>
+    </nav>
+    <div class="foot"><p class="credit" id="credit"></p><nav class="sw" id="sw" aria-label="사진 바꿔 보기"></nav></div>
+  </div>
+</section>
+
+<script src="/look/lamp/photos.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var key = q.get('p') || Object.keys(PHOTOS)[0];
+  var still = q.get('still');                 // on | off — 멈춘 판(캡처용)
+  var auto = q.get('auto') !== '0';
+  var set = PHOTOS[key] || PHOTOS[Object.keys(PHOTOS)[0]];
+  var hero = document.getElementById('hero'), stage = document.getElementById('stage'), amb = document.getElementById('amb');
+  var doors = [].slice.call(document.querySelectorAll('.door'));
+  var cur = null, anims = [], timers = [], raf = 0, vid = null, endImg = null;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var conn = navigator.connection || {};
+  var lite = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');   // 데이터 절약 · 아주 느린 망 — 영상 대신 켜진 그림
+  if (set.layout === 'sky') hero.classList.add('sky');
+  if (set.portrait && (set.portrait.video || set.portrait.frames)) hero.classList.add('vid');
+  var frames = [];
+  // 골목 → 서울 지도(서버에서 열었을 때만 · ?map=0 이면 끔)
+  var mapC = document.getElementById('map'), whenEl = document.getElementById('when'), whenHTML = whenEl.innerHTML;
+  var canMap = /^https?:$/.test(location.protocol) && q.get('map') !== '0' && !!(set.portrait && (set.portrait.frames || set.portrait.video));
+  var M = null, mapT0 = 0, mapRaf = 0, geo = { L: 0, T: 0, w: 1, h: 1 };
+  var SPOTS = [['kondae', '건대 맛의거리', 127.0696, 37.5407], ['sangbong', '상봉 먹자골목', 127.0876, 37.5961], ['changdong', '창동역 상점가', 127.0489, 37.6527], ['sadang1', '사당1동 먹자골목', 126.9804, 37.4786],
+    ['sadang_ogak', '사당오락 골목', 126.9771, 37.4737], ['sinsa', '신사 세로수길', 127.0232, 37.5207], ['seongsu_cafe', '성수동 카페거리', 127.0521, 37.5432], ['seongsu_stn', '성수역', 127.0560, 37.5455]];
+
+  function wide() { return hero.clientWidth / hero.clientHeight > 1.05; }
+  // 화면이 가로로 길면 가로 사진, 아니면 세로 사진(없으면 있는 쪽)
+  function pick() { return wide() ? (set.landscape || set.portrait) : (set.portrait || set.landscape); }
+  function img(cls, src) { var i = new Image(); i.className = cls; i.src = src; i.alt = ''; i.decoding = 'async'; i.draggable = false; return i; }
+
+  function build() {
+    var c = pick();
+    if (c === cur) return fit();
+    cur = c; stop(); vid = endImg = null; frames = [];
+    stage.innerHTML = '';
+    if (c.frames) {
+      c.frames.forEach(function (f, i) { var im = img('frame' + (i === 0 ? ' show' : ''), f.src); frames.push(im); stage.appendChild(im); });
+      amb.style.backgroundImage = 'url("' + c.frames[c.frames.length - 1].src + '")';
+    } else if (c.video) {
+      vid = document.createElement('video');
+      vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true');
+      vid.preload = lite || reduce || still ? 'none' : 'auto'; vid.poster = c.poster; vid.disablePictureInPicture = true;
+      if (!lite && !reduce && !still) vid.src = c.video;
+      vid.addEventListener('ended', function () { setOn(true); if (canMap) timers.push(setTimeout(toMap, 500)); });
+      stage.appendChild(vid);
+      endImg = img('end', c.end); stage.appendChild(endImg);
+      amb.style.backgroundImage = 'url("' + c.end + '")';
+    } else {
+      stage.appendChild(img('dark', c.src));
+      var t = document.createElement('div'); t.className = 'tint'; stage.appendChild(t);
+      c.lamps.forEach(function (l) {
+        if (l.cap === 0) return;
+        var cp = document.createElement('div'), cr = l.cap || 4.2; cp.className = 'cap';
+        cp.style.setProperty('--x', l.x + '%'); cp.style.setProperty('--y', l.y + '%');
+        cp.style.setProperty('--cx', cr + '%'); cp.style.setProperty('--cy', (cr * 1.15 * c.w / c.h) + '%');
+        stage.appendChild(cp);
+      });
+      c.lamps.forEach(function (l) {
+        var li = img('lit', c.src);
+        var b = document.createElement('div'); b.className = 'bloom';
+        [li, b].forEach(function (el) {
+          el.style.setProperty('--x', l.x + '%'); el.style.setProperty('--y', l.y + '%');
+          el.style.setProperty('--rx', (l.r) + '%'); el.style.setProperty('--ry', (l.r * (l.k || 1.25) * c.w / c.h) + '%');
+        });
+        stage.appendChild(li); stage.appendChild(b);
+      });
+      stage.appendChild(img('full', c.src));
+    }
+    document.getElementById('credit').textContent = set.credit || '';
+    document.getElementById('sw').innerHTML = Object.keys(PHOTOS).map(function (k, i) { return '<a href="?p=' + k + '"' + (PHOTOS[k] === set ? ' aria-current="true"' : '') + ' aria-label="사진 ' + (i + 1) + '"><span>' + (i + 1) + '</span></a>'; }).join('');
+    fit();
+  }
+  // 사진 · 영상을 화면에 맞춤 — 가로등 자리(%)가 어느 화면에서도 그림과 같이 움직이게 직접 계산
+  function fit() {
+    var c = cur; if (!c) return;
+    var W = hero.clientWidth, H = hero.clientHeight, ar = c.w / c.h, w, h;
+    var side = !!c.side && wide();
+    hero.classList.toggle('side', side);
+    if (side) {                                 // 가로 화면의 세로 영상 — 오른쪽에 높이를 꽉 채운 띠
+      h = H; w = Math.min(H * ar, W * .5);
+      var right = Math.max(0, Math.min(W * .07, (W - w) * .12));
+      stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.left = (W - w - right) + 'px'; stage.style.top = '0px';
+      geo = { L: W - w - right, T: 0, w: w, h: h };
+      hero.style.setProperty('--panel', Math.round(w * .9 + right) + 'px');
+      return;
+    }
+    w = W; h = W / ar; if (h < H) { h = H; w = H * ar; }
+    stage.style.width = w + 'px'; stage.style.height = h + 'px';
+    stage.style.left = (W - w) * (c.fx == null ? .5 : c.fx) + 'px';
+    stage.style.top = (H - h) * (c.fy == null ? .5 : c.fy) + 'px';
+    geo = { L: (W - w) * (c.fx == null ? .5 : c.fx), T: (H - h) * (c.fy == null ? .5 : c.fy), w: w, h: h };
+    if (hero.classList.contains('tomap')) drawMap(performance.now());
+  }
+  function resetMap() { cancelAnimationFrame(mapRaf); hero.classList.remove('tomap'); stage.classList.remove('fly'); whenEl.innerHTML = whenHTML; }
+  function stop() { resetMap(); anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); if (vid) { try { vid.pause(); } catch (e) {} } }
+  function setOn(v) { hero.classList.toggle('on', v); doors.forEach(function (d) { d.classList.toggle('lit-on', v); }); }
+  function finalState(on) {
+    stop();
+    if (frames.length) { frames.forEach(function (el, i) { el.classList.toggle('show', on || i === 0); }); setOn(on); return; }
+    if (vid) { endImg.style.opacity = on ? 1 : 0; if (!on && vid.readyState) { try { vid.currentTime = 0; } catch (e) {} } setOn(on); return; }
+    [].forEach.call(stage.querySelectorAll('.lit, .full'), function (e) { e.style.opacity = on ? 1 : 0; });
+    [].forEach.call(stage.querySelectorAll('.bloom'), function (e) { e.style.opacity = on ? .55 : 0; });
+    setOn(on);
+  }
+  // 영상 판 — 영상 시각에 맞춰 제목 · 문을 켬(가로등 → 간판 → 가게 → 골목)
+  function playVideo() {
+    var c = cur; stop(); setOn(false); endImg.style.opacity = 0;
+    if (!vid.src) return finalState(true);
+    try { vid.currentTime = 0; } catch (e) {}
+    var p = vid.play();
+    if (p && p.catch) p.catch(function () { finalState(true); });   // 절전 모드 등으로 못 돌리면 켜진 그림
+    (function tick() {
+      var t = vid.currentTime;
+      if (t >= c.cues.on) hero.classList.add('on');
+      c.cues.doors.forEach(function (ct, i) { if (t >= ct && doors[i]) doors[i].classList.add('lit-on'); });
+      if (!vid.ended) raf = requestAnimationFrame(tick);
+    })();
+  }
+  // 사진 판 — 가로등 하나가 켜지는 모양: 번쩍 · 꺼질 듯 · 다시 · 자리 잡음(나트륨등)
+  var FLICK = [{ opacity: 0 }, { opacity: .9, offset: .07 }, { opacity: .1, offset: .15 }, { opacity: .62, offset: .27 }, { opacity: .22, offset: .36 }, { opacity: .8, offset: .55 }, { opacity: 1 }];
+  // ── 서울 지도 ──
+  function loadMap() {
+    if (!canMap) return Promise.resolve(null);
+    if (!loadMap.p) loadMap.p = Promise.all([
+      import('/lib/seoul-base.js').then(function (m) { return m.loadSeoulBase().then(function (b) { return b ? { mod: m, base: b } : null; }); }).catch(function () { return null; }),
+      fetch('/api/lights').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (r) {
+      if (!r[0]) return null;
+      var by = {}; ((r[1] && r[1].areas) || []).forEach(function (a) { by[a.key] = a; });
+      var dots = SPOTS.map(function (s) { var a = by[s[0]] || {}; return { key: s[0], label: a.label || s[1], lng: s[2], lat: s[3], n: +a.lights || 0 }; });
+      dots.sort(function (a, b) { return b.n - a.n; });
+      dots.forEach(function (d, i) { d.home = i === 0; d.delay = i === 0 ? 0 : .3 + i * .17; });
+      var o = r[0].base.outline, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      o.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
+      M = { mod: r[0].mod, base: r[0].base, dots: dots, box: [x0, x1, y0, y1], lit: dots.reduce(function (s, d) { return s + d.n; }, 0), alleys: dots.filter(function (d) { return d.n > 0; }).length };
+      return M;
+    });
+    return loadMap.p;
+  }
+  function mapRect() {
+    var W = hero.clientWidth, H = hero.clientHeight, hr = hero.getBoundingClientRect();
+    if (hero.classList.contains('side')) return { x: geo.L + geo.w * .04, y: H * .14, w: geo.w * .92, h: H * .72 };
+    var top = document.querySelector('.bar').getBoundingClientRect().bottom - hr.top + 8, bottom = document.querySelector('.copy').getBoundingClientRect().top - hr.top - 12, pad = W * .05;
+    if (hero.classList.contains('sky') || bottom - top < 160) { top = H * .2; bottom = H * .62; }
+    return { x: pad, y: top, w: W - pad * 2, h: bottom - top };
+  }
+  function projector(rc) {
+    var b = M.box, k = Math.cos((b[2] + b[3]) / 2 * Math.PI / 180), bw = (b[1] - b[0]) * k, bh = b[3] - b[2], sc = Math.min(rc.w / bw, rc.h / bh);
+    var ox = rc.x + (rc.w - bw * sc) / 2, oy = rc.y + (rc.h - bh * sc) / 2;
+    return { at: function (lng, lat) { return [ox + (lng - b[0]) * k * sc, oy + (b[3] - lat) * sc]; }, unit: Math.max(.45, Math.min(1.5, bw * sc / 620)) };
+  }
+  function drawMap(now) {
+    if (!M) return;
+    var W = hero.clientWidth, H = hero.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (mapC.width !== Math.round(W * dpr) || mapC.height !== Math.round(H * dpr)) { mapC.width = Math.round(W * dpr); mapC.height = Math.round(H * dpr); }
+    var g = mapC.getContext('2d'), P = projector(mapRect()), t = (now - mapT0) / 1000, last = 0;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.fillStyle = '#050A0E'; g.fillRect(0, 0, W, H);                       // 영상의 밤색 그대로 — 골목에서 지도로 넘어갈 때 바탕이 안 튐
+    M.mod.drawSeoulBase(g, M.base, P.at, { alpha: .5, unit: P.unit });      // 밑그림은 낮춰서(파랑이 영상의 따뜻한 빛과 싸우지 않게)
+    g.globalCompositeOperation = 'lighter';
+    M.dots.forEach(function (d) {
+      var a = Math.max(0, Math.min(1, (t - d.delay) / .55)); last = Math.max(last, d.delay);
+      if (a <= 0) return;
+      if (t - d.delay < .32) a *= .55 + .45 * Math.abs(Math.sin((t - d.delay) * 34));          // 켜질 때 살짝 깜빡
+      var xy = P.at(d.lng, d.lat), r = P.unit * (d.n ? 4.5 + 2.1 * Math.sqrt(d.n) : 2.6) * (d.home ? 1.2 : 1), R = r * 4.4, on = d.n ? 1 : .35;
+      var gr = g.createRadialGradient(xy[0], xy[1], 0, xy[0], xy[1], R);
+      gr.addColorStop(0, 'rgba(255,238,196,' + (.95 * a * on) + ')'); gr.addColorStop(.15, 'rgba(247,196,89,' + (.78 * a * on) + ')'); gr.addColorStop(.46, 'rgba(240,150,60,' + (.2 * a * on) + ')'); gr.addColorStop(1, 'rgba(240,150,60,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(xy[0], xy[1], R, 0, 6.2832); g.fill();
+    });
+    g.globalCompositeOperation = 'source-over';
+    if (W >= 900) {                                                          // 넓은 화면에서만 골목 이름(14px 이상)
+      var fs = Math.max(14, Math.round(15 * P.unit)); g.font = '700 ' + fs + 'px Pretendard, "Malgun Gothic", sans-serif'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      var placed = [];
+      M.dots.forEach(function (d) {
+        var a = Math.max(0, Math.min(1, (t - d.delay - .25) / .6)); if (!d.n) return;
+        var xy = P.at(d.lng, d.lat), tx = d.label.replace(/ (먹자골목|상점가|골목)$/, '') + ' ' + d.n, tw = g.measureText(tx).width, off = fs * .9;
+        var first = xy[0] > geo.L + geo.w * .6 ? -1 : 1, box = null;
+        [first, -first].some(function (dir) {
+          var x0 = dir > 0 ? xy[0] + off : xy[0] - off - tw, b = [x0 - 4, xy[1] - fs * .7, x0 + tw + 4, xy[1] + fs * .7];
+          if (placed.some(function (q) { return b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]; })) return false;
+          box = { b: b, dir: dir }; return true;
+        });
+        if (!box) return;
+        placed.push(box.b); if (a <= 0) return;
+        g.textAlign = box.dir > 0 ? 'left' : 'right'; g.globalAlpha = a; g.lineWidth = fs * .3; g.strokeStyle = 'rgba(5,10,14,.9)';
+        var x = xy[0] + box.dir * off; g.strokeText(tx, x, xy[1]); g.fillStyle = '#fff4e4'; g.fillText(tx, x, xy[1]);
+      });
+      g.globalAlpha = 1;
+    }
+    if (t < last + 1.4) mapRaf = requestAnimationFrame(drawMap);
+  }
+  function toMap(instant) {
+    loadMap().then(function (m) {
+      if (!m || hero.classList.contains('tomap')) return;
+      var P = projector(mapRect()), home = M.dots[0], xy = P.at(home.lng, home.lat);
+      var ref = Math.sqrt(geo.w * geo.w + geo.h * geo.h) / Math.SQRT2;
+      stage.style.setProperty('--dx', (xy[0] - (geo.L + geo.w * .5)) + 'px'); stage.style.setProperty('--dy', (xy[1] - (geo.T + geo.h * .46)) + 'px');
+      stage.style.setProperty('--ds', String(9 / (.14 * ref)));
+      if (!instant && !reduce) stage.classList.add('fly');
+      mapT0 = performance.now() + (instant || reduce ? -9000 : 1250);       // 골목이 점으로 모인 뒤부터 불이 번짐
+      hero.classList.add('tomap'); cancelAnimationFrame(mapRaf); mapRaf = requestAnimationFrame(drawMap);
+      if (M.lit) whenEl.innerHTML = '<b>지금</b>서울 골목 ' + M.alleys + '곳 · 가게 ' + M.lit + '곳에 불이 켜졌어요';
+    });
+  }
+
+  // 장면 겹치기 판 — 그림이 다 온 뒤에 시작(늦게 온 그림이 툭 튀어나오지 않게 · 2.5초 넘으면 그냥 시작)
+  function playFrames() {
+    var c = cur; finalState(false);
+    var left = frames.filter(function (f) { return !f.complete; }).length, started = false;
+    function go() {
+      if (started || cur !== c) return; started = true;
+      c.frames.forEach(function (f, i) { if (i) timers.push(setTimeout(function () { frames[i].classList.add('show'); }, f.at * 1000)); });
+      timers.push(setTimeout(function () { hero.classList.add('on'); }, c.cues.on * 1000));
+      c.cues.doors.forEach(function (t, i) { timers.push(setTimeout(function () { if (doors[i]) doors[i].classList.add('lit-on'); }, t * 1000)); });
+      if (canMap) { loadMap(); timers.push(setTimeout(toMap, (c.frames[c.frames.length - 1].at + 2.9) * 1000)); }   // 다 켜진 골목을 잠깐 보여 준 뒤 지도로
+    }
+    if (!left) return go();
+    frames.forEach(function (f) { if (!f.complete) f.addEventListener('load', function () { if (--left <= 0) go(); }, { once: true }); });
+    setTimeout(go, 2500);
+  }
+  function play() {
+    if (frames.length) return playFrames();
+    if (vid) return playVideo();
+    finalState(false);
+    [].forEach.call(stage.querySelectorAll('.lit, .full, .bloom'), function (e) { e.style.opacity = ''; });
+    var lits = stage.querySelectorAll('.lit'), blooms = stage.querySelectorAll('.bloom'), t = 700;
+    [].forEach.call(lits, function (el, i) {
+      anims.push(el.animate(FLICK, { duration: 1150, delay: t, fill: 'forwards', easing: 'linear' }));
+      anims.push(blooms[i].animate(FLICK.map(function (k) { return { opacity: k.opacity * .55, offset: k.offset }; }), { duration: 1150, delay: t, fill: 'forwards', easing: 'linear' }));
+      (function (i, t) {
+        timers.push(setTimeout(function () { if (i === 0) hero.classList.add('on'); if (doors[i]) doors[i].classList.add('lit-on'); }, t + 420));
+      })(i, t);
+      t += (i === 0 ? 900 : 520);
+    });
+    for (var j = lits.length; j < doors.length; j++) { (function (j, t) { timers.push(setTimeout(function () { doors[j].classList.add('lit-on'); }, t)); })(j, t + 200 + (j - lits.length) * 380); }
+    if (!lits.length) timers.push(setTimeout(function () { hero.classList.add('on'); }, 900));
+    anims.push(stage.querySelector('.full').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2600, delay: t + 300, fill: 'forwards', easing: 'cubic-bezier(.3,.1,.2,1)' }));
+  }
+
+  build();
+  addEventListener('resize', build);
+  document.getElementById('replay').addEventListener('click', function () { if (vid && !vid.src && cur) { vid.src = cur.video; } play(); });
+  if (still === 'map') { finalState(true); toMap(true); }
+  else if (still) finalState(still === 'on');
+  else if (reduce || (vid && lite)) finalState(true);
+  else if (auto) play();
+})();
+</script>
+</body>
+</html>

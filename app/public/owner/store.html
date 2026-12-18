@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="ko" data-theme="night">
+<html lang="ko" data-theme="night" data-page="paper" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#f6f1e7" data-old="#06080f">
 <title>가게 설정 · 손님 카드 채우기 · 밤장사 신호등</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
+<script src="/guide.js" defer></script>   <!-- 방문 수 세기 · 사용 방법(12/18 J30 · 이 화면은 판이 저절로 안 뜸) -->
 <style>
   /* 가게 설정 — 왼쪽(넓은 화면) · 위(휴대폰) = 손님에게 이렇게 보여요 / 오른쪽 · 아래 = 4칸 + 상품권 + 닫는 시각 */
   .pv-wrap { display: grid; gap: 10px; }
@@ -15,6 +17,9 @@
   .pv-cap small { font-size: 14px; color: var(--sub); }
   .pv { position: relative; border-radius: 22px; background: #0e1322; border: 1px solid var(--line); padding: 8px 18px 16px; pointer-events: none; user-select: none; overflow: hidden; }
   .pv .grab { visibility: hidden; height: 0; margin: 0 0 8px; }
+  /* 미리 보기 카드는 폭이 좁아 두 단추를 나란히 두면 [카카오맵에서 보기]가 두 줄로 꺾임 → 한 줄씩 위아래로(12/18 J30) */
+  .pv .btnrow:not(.one) { grid-template-columns: 1fr; }
+  .pv .btnrow .btn { white-space: nowrap; }
   .pv.dim { opacity: .62; }
   .pv-note { font-size: 14px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
   .fill4 { display: grid; gap: 8px; }
@@ -43,7 +48,48 @@
     /* 넓은 화면: 물음 칸을 두 줄로 나눠 길게 내리지 않게 */
     .form .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
   }
+  /* ════ V3 가게 설정 — 통과본 문법(종이 · 줄로만 나눔 · 먹 단추 하나 · 12/18 밤) · 전부 ?skin=v2 뒤 ════ */
+  html[data-skin="v2"] body.is-owner { color-scheme: light; }
+  html[data-skin="v2"] body.is-owner, html[data-skin="v2"] .is-owner :is(.paper, [data-paper]) { --lamp-ink: var(--ink); }   /* 종이 위 강조 글 = 먹색 */
+  html[data-skin="v2"] .is-owner .doc { max-width: 1040px; gap: 0; padding: var(--sp-4) var(--pad) var(--sp-8); }
+  html[data-skin="v2"] .is-owner .doc-head { margin-bottom: var(--sp-6); }
+  html[data-skin="v2"] .is-owner .doc-head h1 { font-size: var(--fs-h1c); word-break: keep-all; }
+  html[data-skin="v2"] .is-owner .doc-head p { margin-top: var(--sp-3); font-size: var(--fs-body); color: var(--sub); }
+  html[data-skin="v2"] .is-owner .card { padding: var(--sp-6) 0 var(--sp-7); }
+  html[data-skin="v2"] .is-owner .card .h2 { margin: 0 0 var(--sp-4) !important; font-size: var(--fs-h3); }   /* !important = 줄의 inline margin-bottom */
+  html[data-skin="v2"] .is-owner :is(.doc-grid, .stack-y, .stick-col) { gap: 0; }
+  html[data-skin="v2"] .is-owner .btn.lampb { background: var(--ink); color: #fff; }
+  html[data-skin="v2"] .is-owner .chips { margin-left: calc(-1 * var(--sp-3)); }   /* 테두리 없는 고르는 글 — 글자를 제목 선에 맞춤 */
+  html[data-skin="v2"] .is-owner .result { padding: 0 0 var(--sp-4); border: 0; background: none; }
+  html[data-skin="v2"] .is-owner .result.ok::before { color: var(--text); }
+  html[data-skin="v2"] .is-owner .foot a { display: inline !important; padding: var(--sp-4) 0; }   /* !important = 줄의 inline style(inline-flex) · 누르는 곳 44px 그대로 */
+  html[data-skin="v2"] .is-owner .foot { max-width: 1040px; }
+  html[data-skin="v2"] .is-owner :focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: var(--sp-1); }
+  @media (min-width: 960px) { html[data-skin="v2"] .is-owner .doc-grid.two { column-gap: var(--sp-9); } html[data-skin="v2"] .is-owner .doc { padding-top: var(--sp-7); } }
+  html[data-skin="v2"] .is-owner :is(.fill4 b, .won::after) { font-size: var(--fs-body); }
+  html[data-skin="v2"] .is-owner :is(.field > label, .field > .lab) { font-size: var(--fs-body); font-weight: 700; }
+  html[data-skin="v2"] .is-owner .pv-wrap { gap: var(--sp-3); }
+  /* 미리 보기 = 상자 없이 위아래 선과 여백(다른 화면과 같은 문법) · 채운 칸 수는 제목 바로 아래로(아래 붙은 [저장]에 안 가리게) */
+  html[data-skin="v2"] .is-owner .pv { border: 0; border-top: var(--bw) solid var(--line); border-bottom: var(--bw) solid var(--line); border-radius: 0; background: none; padding: var(--sp-2) 0 var(--sp-4); }
+  html[data-skin="v2"] .is-owner .pv-cap { order: 0; } html[data-skin="v2"] .is-owner .pv-wrap .fill4 { order: 1; margin-bottom: var(--sp-2); } html[data-skin="v2"] .is-owner .pv { order: 2; } html[data-skin="v2"] .is-owner .pv-note { order: 3; }
+  html[data-skin="v2"] .is-owner .pv.dim { opacity: 1; } html[data-skin="v2"] .is-owner .pv.dim > * { opacity: .85; }   /* 흐리되 종이 위에서 읽히게 */
+  html[data-skin="v2"] .is-owner .pv .linkrow :is(a, button) { justify-content: flex-start; }
+  html[data-skin="v2"] .is-owner .pv .btn { min-height: var(--btn-s); font-size: var(--fs-body); }
+  html[data-skin="v2"] .is-owner .fill4 { gap: var(--sp-2); }
+  html[data-skin="v2"] .is-owner .fill4 .barx { height: var(--sp-1); border-radius: 0; background: var(--line); } html[data-skin="v2"] .is-owner .fill4 .barx i { border-radius: 0; background: var(--lamp); }
+  html[data-skin="v2"] .is-owner .won .inp { padding-right: var(--sp-8); } html[data-skin="v2"] .is-owner .won::after { right: var(--sp-4); }
+  html[data-skin="v2"] .is-owner #needReg a { padding: var(--sp-4) 0; }
+  html[data-skin="v2"] .is-owner .tiny + .morelink { margin-top: var(--sp-5); } html[data-skin="v2"] .is-owner .morelink { min-height: 60px; border-top: var(--bw) solid var(--line); font-size: var(--fs-body); } html[data-skin="v2"] .is-owner .morelink::after { font-size: var(--fs-h3); }
+  html[data-skin="v2"] .is-owner .card .sep { display: none; } html[data-skin="v2"] .is-owner #saveBtn { min-height: 60px; margin-bottom: var(--sp-5); }
+  /* 휴대폰 · 태블릿: [저장] 하나가 늘 아래에(칸을 채우다 바로 누르게) */
+  @media (max-width: 959px) {
+    html[data-skin="v2"] .is-owner #saveBtn { position: fixed; left: var(--pad); right: var(--pad); bottom: max(var(--sp-3), env(safe-area-inset-bottom)); z-index: 15; width: auto; margin: 0; }
+    html[data-skin="v2"] body.is-owner::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(60px + var(--sp-6)); background: var(--bg); border-top: var(--bw) solid var(--line); z-index: 14; }   /* 윗선 = 글이 이 아래로 지나간다는 표시 */
+    html[data-skin="v2"] .is-owner .foot { padding-bottom: 120px !important; }   /* !important = 줄의 inline 40px · 아래 붙은 단추 높이만큼 */
+  }
+  html[data-skin="v2"] .is-owner .morelink:active { opacity: .6; }
 </style>
+<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
 </head>
 <body class="is-owner">
 <div class="sky"></div>
@@ -64,10 +110,10 @@
     <div class="pv-col">
       <section class="card pv-wrap" aria-label="손님에게 이렇게 보여요">
         <div class="pv-cap"><div class="h2">손님에게 이렇게 보여요</div><small>밤 9시 30분에 본 모습</small></div>
-        <div class="pv" id="pv" inert aria-hidden="true"></div>
+        <div class="pv" id="pv" data-paper inert aria-hidden="true"></div>   <!-- data-paper = 새 판(v2)에서만 한지 판(손님 지도 아래 판과 같은 색) · 지금 판은 그대로 -->
         <p class="pv-note" id="pvNote">확인 전에는 손님 지도에 흐리게 보여요</p>
         <div class="fill4" role="status" aria-live="polite">
-          <b id="progTx">4칸만 채우면 카드가 꽉 차요(0/4)</b>
+          <b id="progTx">4칸 가운데 0칸을 채웠어요</b>
           <div class="barx" aria-hidden="true"><i id="progBar"></i></div>
         </div>
       </section>
@@ -92,7 +138,7 @@
           <div class="field">
             <div class="lab">④ 저녁엔 술 위주예요?</div>
             <div class="chips" id="cBar" role="group" aria-label="술 위주"></div>
-            <div class="hint" id="barHint">'예'면 손님 카드에 술집으로 보여요 · 청소년에게는 술을 팔지 않아요</div>
+            <div class="hint" id="barHint">'예'면 손님 카드에 술집으로 보여요. 청소년에게는 술을 팔지 않아요</div>
           </div>
           <div class="field">
             <div class="lab">평소 닫는 시각</div>
@@ -109,13 +155,14 @@
         <label class="toggle" id="dalbitTg"><span class="t"><b>달빛상품권 받아요</b><small id="dalbitSub">서울사랑상품권 가맹점(8/10판)과 맞으면 17~24시에 초승달이 붙어요</small></span><input type="checkbox" id="dalbit"><span class="switch"></span></label>
         <div class="result gift-res hidden" id="dalbitRes"></div>
         <p class="tiny" style="margin-top:8px">손님 카드에는 늘 '결제 전 가게에 확인'이 같이 적혀요</p>
+        <a class="morelink" href="/owner/platforms#giftCard"><span>상품권 받는 가게 되기<small>대상인지 보고 신청하는 곳 안내</small></span></a>
       </section>
 
       <section class="card" aria-label="저장">
         <button class="btn lampb" id="saveBtn" type="button">저장</button>
         <div class="result save-res hidden" id="saveRes" role="status" aria-live="polite"></div>
         <div class="sep"></div>
-        <a class="morelink" href="/owner/platforms"><span>내 가게 정보 고치러 가기<small>네이버 · 카카오 · 구글 · 당근 지도 영업시간</small></span></a>
+        <a class="morelink" href="/owner/platforms"><span>지도 앱 정보 고치러 가기<small>네이버, 카카오, 구글, 당근 지도의 영업시간</small></span></a>
       </section>
     </div>
   </div>

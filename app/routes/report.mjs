@@ -8,8 +8,12 @@
 //        · 화면이 본 상태와 서버가 어긋나면 맞는 쪽으로 남김: 불이 이미 켜진 가게의 lit → open_ok · 불이 없는 가게의 open_ok → lit
 //        · closed = 그날 그 불 flags.reported · 그 밤은 미션(처음 켠 불 · 켠 밤 수)에서 빠짐(결정 27)
 //        · 빼기(ex) 가게 403 · 모르는 가게 404 · 300m 안인지는 휴대폰이 셈(위치를 서버로 보내지 않음)
+//        · 12/18 보안 6번(제보 도배 막기 · REPORT_LIMIT): 같은 IP 에서 10분에 150건 · 하룻밤 전체 5,000건 → 넘으면 429 {why}(이미 알린 것을 다시 누르는 것은 그대로 200)
 import { buildStoreIndex, activeRows, bustLights } from '../lib/lights.mjs';
 import { REPORT_TYPES, reportView } from '../lib/report.mjs';
+import { limited } from '../lib/limit.mjs';
+
+export const REPORT_LIMIT = { ipNew: 150, nightAll: 5000 };
 
 const DEVICE_RE = /^[A-Za-z0-9]{22}$/;
 
@@ -18,7 +22,7 @@ export default (ctx) => {
 
   async function report(req, res) {
     const db = ctx.db;
-    if (!db) return ctx.sendJson(res, 503, { error: '앱 DB 를 못 열어 제보를 남길 수 없어요' });
+    if (!db) return ctx.sendJson(res, 503, { error: '지금 서버 기록을 열지 못했어요 · 잠시 뒤 다시 해 주세요' });
     const b = await ctx.readBody(req, 2048);
     const device = typeof b.device === 'string' ? b.device : '';
     if (!DEVICE_RE.test(device)) return bad(res, '기기 열쇠(device · 22자)가 필요해요');
@@ -37,6 +41,12 @@ export default (ctx) => {
     if (type === 'lit' && lit) type = 'open_ok';
     else if (type === 'open_ok' && !lit) type = 'lit';
 
+    // 새 제보만 한도를 봄(같은 기기가 같은 것을 다시 누르면 아래에서 dup 으로 200)
+    const had = db.prepare('SELECT 1 AS x FROM reports WHERE store = ? AND biz_date = ? AND type = ? AND device = ?').get(store, biz, type, device);
+    if (!had) {
+      if (db.prepare('SELECT COUNT(*) AS n FROM reports WHERE biz_date = ?').get(biz).n >= REPORT_LIMIT.nightAll) return ctx.sendJson(res, 429, { error: '오늘 밤 제보를 충분히 받았어요 · 고맙습니다', why: 'night_full' });
+      if (limited(ctx, res, req, 'report-new', REPORT_LIMIT.ipNew)) return;
+    }
     const r = db.prepare('INSERT OR IGNORE INTO reports (store, biz_date, type, device, at) VALUES (?, ?, ?, ?, ?)').run(store, biz, type, device, ctx.nowIso());
     const dup = !Number(r.changes);
     if (!dup) {

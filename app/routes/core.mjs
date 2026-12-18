@@ -41,15 +41,15 @@ export default (ctx) => {
     let ownerRow = null;
     const device = q.get('device');
     if (device) {
-      if (!DEVICE_RE.test(device)) return ctx.sendJson(res, 400, { error: '기기 열쇠(device · 22자) 꼴이 아니에요' });
+      if (!DEVICE_RE.test(device)) return ctx.sendJson(res, 400, { error: '이 휴대폰 기록을 알아보지 못했어요 · 새로고침해 주세요' });
       ownerRow = db ? db.prepare('SELECT * FROM owners WHERE device = ?').get(device) : null;
-      if (!ownerRow) return ctx.sendJson(res, 404, { error: '등록한 사장님 기기가 아니에요(가게 등록 먼저)' });
+      if (!ownerRow) return ctx.sendJson(res, 404, { error: '먼저 내 가게를 1분 등록해 주세요' });
     }
     const storeId = q.get('store') || ownerRow?.store || null;
     let st = null;
     if (storeId) {
       st = storeIndex().get(String(storeId)) || null;
-      if (!st) return ctx.sendJson(res, 404, { error: `모르는 가게: ${ctx.clean(storeId, 30)}` });
+      if (!st) return ctx.sendJson(res, 404, { error: '목록에서 이 가게를 찾지 못했어요' });
     }
     // 골목: 가게가 있으면 그 가게 상권 · 없으면 ?target|area · 사장님 골목
     let target = null;
@@ -67,12 +67,14 @@ export default (ctx) => {
   // GET /api/stores-all (A05) — stores-8 v3 + 온누리 · 달빛 · 응원 골목 · 착한가격 · 사장님 카드(확인된 것) · 지도 · 플랫폼 공개 정보(받은 것) · 빼기(ex) 가게 없음
   //   가게 줄 = {id, nm, br, sc, ind, t(옛 칸 = 골목 키), area, kind, bar_hint, lat, lng, onnuri:'match'|null, dalbit:'match'|null, help,
   //             goodprice:{menus}|null, card:{menus, price_band, party, src:'사장님'}|null, naver:{hours, menus(앞 3), at}|null}
-  const storesAllMemo = { idx: null, payload: null };
-  async function apiStoresAll(req, res) {
+  //   ?area=골목 키(쉼표로 여럿) = 그 골목 가게만(손님 지도 첫 화면용 · 12/17 · 공개 주소에서 154KB 를 다 기다리지 않게)
+  const storesAllMemo = { idx: null, payload: null, parts: new Map() };
+  async function apiStoresAll(req, res, q) {
     const idx = buildStoreIndex(ctx);
     // 가게 줄이 안 바뀌면(같은 idx) 같은 답 객체를 다시 보냄 → 서버가 글 · 누른 것을 기억해 그대로 보냄(1.3MB 를 요청마다 다시 만들지 않음)
     if (storesAllMemo.idx !== idx) {
       storesAllMemo.idx = idx;
+      storesAllMemo.parts.clear();
       storesAllMemo.payload = {
         ok: idx.list.length > 0, count: idx.list.length, as_of: idx.as_of, stores: idx.list,
         excluded_count: idx.excluded_count, source: SRC.stores,
@@ -80,7 +82,17 @@ export default (ctx) => {
       };
       ctx.sendJson.stable?.add(storesAllMemo.payload);
     }
-    ctx.sendJson(res, 200, storesAllMemo.payload);
+    const keys = [...new Set(String(q?.get?.('area') || '').split(',').map((x) => x.trim()).filter((x) => /^[a-z0-9_]{1,24}$/.test(x)))].sort().slice(0, 8);
+    if (!keys.length) return ctx.sendJson(res, 200, storesAllMemo.payload);
+    const known = keys.filter((k) => idx.list.some((s) => s.area === k));
+    const id = known.join(',');
+    if (!storesAllMemo.parts.has(id)) {
+      const stores = idx.list.filter((s) => known.includes(s.area));
+      const part = { ...storesAllMemo.payload, ok: stores.length > 0, count: stores.length, part: known, stores };
+      ctx.sendJson.stable?.add(part);
+      storesAllMemo.parts.set(id, part);
+    }
+    ctx.sendJson(res, 200, storesAllMemo.parts.get(id));
   }
 
   return [

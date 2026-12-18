@@ -1,13 +1,19 @@
 // 밤장사 신호등 · 운영 도구(A03 · 12/15) — .env 를 스스로 읽고, 값은 어디에도 출력하지 않는다
 // 쓰는 법: node tools/ops.mjs <명령> [인자] [--port 8766]
 //   vapid              VAPID 키 한 쌍 + 주체를 .env 에 덧붙임(이미 있으면 안 바꿈)
-//   gen-secrets        OPS_KEY(24자) · ALLEY_CODE(10자)를 무작위로 덧붙임(이미 있으면 안 바꿈)
+//   gen-secrets        OPS_KEY(24자) · ALLEY_CODE(10자) · NH_PII_KEY(번호 잠글 열쇠 · 32바이트)를 무작위로 덧붙임(이미 있으면 안 바꿈)
 //   check-env          .env 칸이 있는지 · 길이만
 //   push-test <기기>    POST /api/ops/push-now — 기기 열쇠(앞 6자 이상) 또는 all · [--title 글]
 //   status             GET /api/ops(시계 · 예약 · 알림 요약)
 //   demo on|off        POST /api/ops/demo — [--at 2026-12-18T21:30:00+09:00]
 //   demo-reset         POST /api/ops/demo-reset — 시연 다시 시작(체험 · 시연 불 지우고 시연 불 심기 · 시연 시계 12/18 21:30) · [--at 시각] · 시험 골목 약속 · 참여도 지움(cleared.promises · joins)
 //   schedule-test <초>  POST /api/ops/schedule-test — <초> 뒤 예약 알림 시험(기본 120)
+//   light-list [글자]    GET /api/ops/lights — 오늘 켜진 불 목록(불 번호 · 종류 · 가게 · 켠 기기 앞 6자) · 글자 = 가게 이름 일부 · 불 번호 · 가게 번호
+//   light-del <번호>     POST /api/ops/light-del — 장난 불 끄기 · 불 번호 = 그 불 하나 · 가게 번호 = 오늘 그 가게 불 전부(서버가 불 번호 → 가게 번호 순으로 찾음 · --store 면 가게 번호로만) · 기록은 남음
+//   sms-list            GET /api/ops/sms — 사장님 문자 최근 50줄(번호는 가린 꼴) + 요약(모드 · 허용 번호 수 · 대기 · 보냄 · 못 보냄)
+//   sms-resend <id>     POST /api/ops/sms-resend — 못 보낸(failed · expired) 문자 줄을 한 번 더(자동 재시도 없음 · 손으로)
+//   sms-signal <기기>    POST /api/ops/sms-signal — 그 사장님 오늘 밤 신호를 문자로(웹 푸시와 같은 글 + 링크 · 허용 목록 번호만 · 한도 그대로)
+//   sms-mode off|dry|main  POST /api/ops/sms-mode — 서버를 다시 켜지 않고 문자 보내기만 끄고 켬(서버를 다시 켜면 .env 의 NH_SMS_MODE 로 돌아감)
 //   verify <기기|가게> [no]  POST /api/ops/verify — 기기 열쇠(앞 6자 이상) = 사장님 확인 · --store 가게번호 = 사장님 카드 확인 · no 면 풂
 //   qr <주소> <png>     QR 그림 만들기(주소만 담김)
 //   icons              app/public/icon-192.png · icon-512.png 만들기(호박 불 원 · node:zlib)
@@ -184,6 +190,9 @@ const COMMANDS = {
     else add.push(['OPS_KEY', randomText(24, ALNUM)]);
     if (env.ALLEY_CODE) console.log(`ALLEY_CODE 이미 있음 · 안 바꿈(${env.ALLEY_CODE.length}자)`);
     else add.push(['ALLEY_CODE', randomText(10, CODE_ABC)]);
+    // 12/18 J21: 휴대폰 번호 잠글 열쇠(AES-256-GCM · 32바이트 base64url) — 한 번 정하면 바꾸지 않음(바꾸면 잠근 번호를 못 풂)
+    if (env.NH_PII_KEY) console.log(`NH_PII_KEY 이미 있음 · 안 바꿈(${env.NH_PII_KEY.length}자)`);
+    else add.push(['NH_PII_KEY', crypto.randomBytes(32).toString('base64url')]);
     if (!add.length) return;
     appendEnv(add, `ops.mjs gen-secrets ${new Date().toISOString().slice(0, 10)} · 운영 열쇠 · 상인회 코드(브라우저 · 채팅에 안 씀)`);
     console.log(`덧붙임: ${add.map(([k, v]) => `${k}(${v.length}자)`).join(' · ')} — 서버를 다시 켜야 반영`);
@@ -191,7 +200,7 @@ const COMMANDS = {
 
   async 'check-env'() {
     const env = readEnv();
-    const want = ['SEOUL_API_KEY', 'DATA_GO_KR_KEY', 'KAKAO_JS_KEY', 'KAKAO_REST_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'OPS_KEY', 'ALLEY_CODE'];
+    const want = ['SEOUL_API_KEY', 'DATA_GO_KR_KEY', 'KAKAO_JS_KEY', 'KAKAO_REST_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'OPS_KEY', 'ALLEY_CODE', 'NH_PII_KEY', 'NH_PUBLIC_URL', 'NH_SMS_MODE'];
     for (const k of want) console.log(`${k.padEnd(18)} ${env[k] ? `있음 · ${env[k].length}자` : '없음'}`);
     const extra = Object.keys(env).filter((k) => !want.includes(k));
     if (extra.length) console.log(`그 밖의 칸: ${extra.join(' · ')}`);
@@ -227,6 +236,34 @@ const COMMANDS = {
   async 'promise-del'() {
     if (!args[1]) { console.log('node tools/ops.mjs promise-del <약속 번호>'); process.exitCode = 1; return; }
     await callOps('POST', '/api/ops/promise-del', { id: args[1] });
+  },
+
+  // 오늘 켜진 불 목록(장난 불 찾기 · 12/18) — 가게 이름 일부 · 불 번호 · 가게 번호로 좁힘
+  async 'light-list'() {
+    const q = args[1] ? `?q=${encodeURIComponent(args.slice(1).join(' '))}` : '';
+    await callOps('GET', `/api/ops/lights${q}`);
+  },
+
+  // 장난 불 하나 끄기(12/18) — 불 번호(l로 시작) 또는 가게 번호 · 기록은 남음(canceled_at)
+  async 'light-del'() {
+    const v = args[1];
+    if (!v) { console.log('node tools/ops.mjs light-del <불 번호(l…) 또는 가게 번호> — 번호는 node tools/ops.mjs light-list [가게 이름 일부] 로 봐요'); process.exitCode = 1; return; }
+    await callOps('POST', '/api/ops/light-del', opts.store ? { store: v } : { id: v }); // 서버가 불 번호 → 가게 번호 순으로 찾음
+  },
+
+  // 사장님 문자(12/18 J21) — 번호는 서버가 가린 꼴로만 돌려줌
+  async 'sms-list'() { await callOps('GET', '/api/ops/sms'); },
+  async 'sms-resend'() {
+    if (!args[1]) { console.log('node tools/ops.mjs sms-resend <문자 줄 번호> — 번호는 sms-list 의 id'); process.exitCode = 1; return; }
+    await callOps('POST', '/api/ops/sms-resend', { id: Number(args[1]) });
+  },
+  async 'sms-mode'() {
+    if (!['off', 'dry', 'main'].includes(args[1])) { console.log('node tools/ops.mjs sms-mode off|dry|main — 서버를 다시 켜지 않고 문자 보내기만 끄고 켬(off = 안 보냄 · 줄에 있던 문자도 거둠 · [엽니다] 문은 저절로 열림)'); process.exitCode = 1; return; }
+    await callOps('POST', '/api/ops/sms-mode', { mode: args[1] });
+  },
+  async 'sms-signal'() {
+    if (!args[1]) { console.log('node tools/ops.mjs sms-signal <기기 열쇠 앞 6자 이상> — 그 사장님 오늘 밤 신호를 문자로(허용 목록 번호만)'); process.exitCode = 1; return; }
+    await callOps('POST', '/api/ops/sms-signal', { device: args[1] });
   },
 
   async verify() {

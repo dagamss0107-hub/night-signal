@@ -4,7 +4,7 @@
 
 import { dowOfDate, DOWS } from './clock.mjs';
 import {
-  line1, line2, line3, diffLine, eventLine, lasttrainLine, hourText, won, wonSigned, indShort,
+  line1, line2, line3, diffLine, eventLine, lasttrainLine, hourText, won, wonSigned, indShort, rateText,
 } from './reasons.mjs';
 
 // 공개 규칙(가정 값은 화면 · 발표에 그대로 밝혀요)
@@ -19,7 +19,8 @@ export const RULE = {
   cold: 0.95, // 영하 5도 이하
   coldTemp: -5,
   minStores: 3, // 점포 이보다 적으면 외식 전체 평균
-  defaults: { close_h: 22, staff: 2, wage: 25000, util: 10000, ingredient: 0.35 },
+  // 재료비 기본값 = 외식업 평균 40.7%(농림축산식품부 · 한국농촌경제연구원 「2025년 외식업체 경영실태조사」 · 2024년 실적 · 전국 외식업체 3,138곳 · 12/18 원문 확인 · 전엔 설명용 35%)
+  defaults: { close_h: 22, staff: 2, wage: 25000, util: 10000, ingredient: 0.407 },
 };
 
 // 테이블 구간 가운데 값
@@ -145,7 +146,7 @@ export function computeSignalV2(input = {}) {
     return D[k];
   };
   if (!o) {
-    assumptions.push(`사장님 숫자가 없어 예시 값으로 계산했어요: 마감 ${hourText(D.close_h)} · ${D.staff}명 × ${won(D.wage)} + 전기 · 가스 ${won(D.util)} = ${won(D.staff * D.wage + D.util)} · 재료비 ${Math.round(D.ingredient * 100)}%`);
+    assumptions.push(`사장님 숫자가 없어 예시 값으로 계산했어요: 마감 ${hourText(D.close_h)} · ${D.staff}명 × ${won(D.wage)} + 전기 · 가스 ${won(D.util)} = ${won(D.staff * D.wage + D.util)} · 재료비 ${rateText(D.ingredient)}%(외식업 평균 · 농식품부 2025 외식업체 경영실태조사)`);
   }
   const close_h = pick('close_h', '평소 닫는 시각을');
   const staff = pick('staff', '같이 남는 사람 수를');
@@ -153,10 +154,10 @@ export function computeSignalV2(input = {}) {
   const util = pick('util', '전기 · 가스 비용을');
   let ingredient = num(o?.ingredient);
   if (ingredient == null || ingredient < 0) {
-    if (o) assumptions.push('재료비 비율을 안 넣으셔서 예시 값 35%로 계산했어요');
+    if (o) assumptions.push(`재료비 비율을 안 넣으셔서 외식업 평균 ${rateText(D.ingredient)}%(농식품부 2025 외식업체 경영실태조사)로 계산했어요`);
     ingredient = D.ingredient;
   }
-  if (ingredient > 1) ingredient /= 100; // 35 처럼 넣어도 35%
+  if (ingredient > 1) ingredient /= 100; // 40.7 처럼 넣어도 40.7%
   ingredient = Math.min(0.95, Math.max(0, ingredient));
   const cost = staff * wage + util;
 
@@ -258,7 +259,7 @@ export function computeSignalV2(input = {}) {
     `이번 계산: I = ${iTxt}`,
     `이번 계산: W = ${W.value}${W.reasons.length ? `(${W.reasons.join(' · ')})` : '(보정 없음)'}`,
     `이번 계산: E = ${won(B)} × ${I.value.toFixed(2)} × ${W.value} = ${won(E)}`,
-    `이번 계산: 남는 돈 = ${won(E)} × (1 − ${Math.round(ingredient * 100)}%) − ${won(cost)}(${staff}명 × ${won(wage)} + ${won(util)}) = ${wonSigned(profit)} → ${signal === 'green' ? '초록' : signal === 'yellow' ? '노랑' : '빨강'}`,
+    `이번 계산: 남는 돈 = ${won(E)} × (1 − ${rateText(ingredient)}%) − ${won(cost)}(${staff}명 × ${won(wage)} + ${won(util)}) = ${wonSigned(profit)} → ${signal === 'green' ? '초록' : signal === 'yellow' ? '노랑' : '빨강'}`,
   );
   return out;
 }

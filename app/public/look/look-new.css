@@ -1,0 +1,153 @@
+/* 디자인 후보 new(12/18 J33) — ?look=new 일 때만(look.js 가 붙임) · 모든 규칙은 html[data-look="new"] 아래
+   신호등 화면 문법: 큰 것 하나 + 한 문장 + 단추 하나 · 빛나는 구슬 · 유리 · 그라데이션 덜기 · '골목 창문 불빛'을 얼굴로 · Pretendard 그대로 */
+html[data-look="new"] {
+  --bg: #08090c; --card: #10131a; --card2: #151924; --line: rgba(255, 255, 255, .08); --text: #f2f3f6; --sub: #9aa1b2;
+  --lamp: #ffb547; --lamp-soft: rgba(255, 181, 71, .12);
+}
+html[data-look="new"] body { background: var(--bg); }
+html[data-look="new"] .sky { display: none; }                                   /* 하늘 번짐 그라데이션 덜기 */
+html[data-look="new"] .bar { background: rgba(8, 9, 12, .92); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--line); }
+html[data-look="new"] .rise { animation: none; }
+
+/* ── 첫 화면 위: 큰 물음 하나 + 한 문장 ── */
+html[data-look="new"] .wrap.home { gap: 28px; padding-top: 18px; }
+html[data-look="new"] .lead { gap: 22px; }
+html[data-look="new"] .lead-txt { padding: 0; }
+html[data-look="new"] .lead-txt > .pill { background: none; border: 0; padding: 0; min-height: 0; color: var(--sub); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+html[data-look="new"] .lead-txt > .pill .dot { display: none; }
+html[data-look="new"] .lead h1 { margin-top: 8px; font-size: clamp(32px, 9vw, 60px); font-weight: 860; line-height: 1.12; letter-spacing: -.05em; }
+html[data-look="new"] .lead h1 em { text-shadow: none; }
+html[data-look="new"] .lead .one { margin-top: 10px; font-size: 16px; color: var(--sub); }
+html[data-look="new"] .now { display: none; }                                    /* 숫자는 창문 불빛 판으로 옮김 */
+
+/* ── 창문 불빛 판(서비스 얼굴) ── */
+html[data-look="new"] .lk-fig { position: relative; margin: 0; border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #0b0e15 0%, #0d1018 100%); border: 1px solid var(--line); aspect-ratio: 16 / 7; min-height: 150px; }
+html[data-look="new"] .lk-sky { position: absolute; inset: auto 0 0 0; width: 100%; height: 78%; }
+html[data-look="new"] .lk-b { fill: #141824; }
+html[data-look="new"] .lk-w { fill: #1d2230; transition: fill .6s; }
+html[data-look="new"] .lk-w.on { fill: var(--lamp); }
+html[data-look="new"] .lk-cap { position: absolute; left: 18px; top: 14px; display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 650; color: var(--text); }
+html[data-look="new"] .lk-n { font-size: 44px; font-weight: 880; letter-spacing: -.04em; line-height: 1; color: var(--lamp); font-variant-numeric: tabular-nums; }
+html[data-look="new"] .lk-cap > span { color: var(--sub); }
+
+/* ── 누구세요: 단추 하나(사장님) + 나머지는 줄 ── */
+html[data-look="new"] .doors { gap: 0; border-top: 1px solid var(--line); }
+html[data-look="new"] .door { grid-template-columns: 14px 1fr 18px; min-height: 64px; padding: 12px 4px; border-radius: 0; background: none; border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
+html[data-look="new"] .door:hover { background: rgba(255, 255, 255, .03); }
+html[data-look="new"] .door i { width: 10px; height: 14px; border-radius: 2px; background: #2a3040; box-shadow: none; animation: none; }   /* 빛나는 구슬 → 창문 하나 */
+html[data-look="new"] .door.o i, html[data-look="new"] .door.t i { background: var(--lamp); }
+html[data-look="new"] .door b { font-size: 19px; font-weight: 800; }
+html[data-look="new"] .door span span { font-size: 14px; }
+html[data-look="new"] .door em { color: var(--sub); }
+html[data-look="new"] .door.o { margin: 10px 0 6px; padding: 14px 18px; border: 0; border-radius: 16px; background: var(--lamp); color: #17110a; }
+html[data-look="new"] .door.o span span, html[data-look="new"] .door.o em { color: rgba(23, 17, 10, .72); }
+html[data-look="new"] .door.o i { background: #17110a; }
+html[data-look="new"] .door.t b { font-size: 16px; font-weight: 700; }
+html[data-look="new"] .door.t { min-height: 52px; border-bottom: 0; }
+
+/* ── 아래: 숫자 셋 한 줄 · 글은 눌러야 ── */
+html[data-look="new"] .below { gap: 22px; }
+html[data-look="new"] .card { background: var(--card); border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="new"] .why-card h2, html[data-look="new"] .alleys h2 { font-size: 18px; font-weight: 800; }
+html[data-look="new"] .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+html[data-look="new"] .stat { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card2); }
+html[data-look="new"] .stat:first-child { border-top: 1px solid var(--line); }
+html[data-look="new"] .stat span { font-size: 14px; line-height: 1.35; order: 2; }
+html[data-look="new"] .stat b { font-size: clamp(20px, 5.6vw, 28px); order: 1; }
+html[data-look="new"] .lk-why, html[data-look="new"] .lk-src { margin-top: 10px; }
+html[data-look="new"] .lk-why summary, html[data-look="new"] .lk-src summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--sub); list-style: none; }
+html[data-look="new"] .lk-why summary::-webkit-details-marker, html[data-look="new"] .lk-src summary::-webkit-details-marker { display: none; }
+html[data-look="new"] .lk-why summary::after, html[data-look="new"] .lk-src summary::after { content: ' ›'; white-space: pre; color: var(--lamp); }
+html[data-look="new"] .lk-why[open] summary::after, html[data-look="new"] .lk-src[open] summary::after { content: ' ⌃'; }
+html[data-look="new"] .lk-why p { margin-top: 4px; }
+
+/* ── 오늘 밤 골목: 알약 덜고 줄로 ── */
+html[data-look="new"] .agrid { gap: 0; border-top: 1px solid var(--line); }
+html[data-look="new"] .alley-c { min-height: 64px; padding: 10px 4px; border-radius: 0; background: none; border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
+html[data-look="new"] .alley-c:hover { background: rgba(255, 255, 255, .03); }
+html[data-look="new"] .alley-c .tags { gap: 4px 10px; margin-top: 2px; }
+html[data-look="new"] .alley-c .tags .pill { background: none; border: 0; padding: 0; min-height: 0; font-size: 14px; font-weight: 650; color: var(--sub); }
+html[data-look="new"] .alley-c .tags .pill.dalbit { color: #c9d4ff; }
+html[data-look="new"] .alley-c .tags .pill.lamp { color: var(--lamp); }
+html[data-look="new"] .alley-c .tags .pill.trial-t { color: #cfc4ff; }
+html[data-look="new"] .alley-c .n b { font-size: 24px; }
+html[data-look="new"] .alley-c.lit { border-color: var(--line); }
+html[data-look="new"] .alley-c.lit .n b { text-shadow: none; }
+
+/* ── 출처: 맨 아래 한 줄(눌러서 펼침 · 글은 그대로) ── */
+html[data-look="new"] .home-foot { font-size: 14px; }
+
+/* ── 넓은 화면: 왼쪽 물음 · 단추 / 오른쪽 창문 불빛 판 ── */
+@media (min-width: 960px) {
+  html[data-look="new"] .lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'txt fig' 'doors fig'; column-gap: 48px; align-items: start; }
+  html[data-look="new"] .lead-txt { grid-area: txt; }
+  html[data-look="new"] .lk-fig { grid-area: fig; aspect-ratio: auto; height: 100%; min-height: 360px; }
+  html[data-look="new"] .doors { grid-area: doors; }
+  html[data-look="new"] .lk-n { font-size: 64px; }
+}
+
+/* 휴대폰: 위 바로 가기 줄은 문(누구세요)과 겹치는 말이라 숨김(사용 방법 단추는 그대로) */
+@media (max-width: 699px) { html[data-look="new"] .hnav { display: none; } }
+html[data-look="new"] .lk-sky { height: 74%; }
+@media (min-width: 960px) { html[data-look="new"] .lk-fig { height: auto; min-height: 0; aspect-ratio: 4 / 3; align-self: start; } }
+@media (min-width: 960px) { html[data-look="new"] .agrid { grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+
+/* ════ 상인회 /alley ════ */
+html[data-look="new"] main.doc { padding-top: 14px; }
+html[data-look="new"] .doc-head > .pill { background: none; border: 0; padding: 0; min-height: 0; color: var(--sub); font-size: 14px; font-weight: 700; }
+html[data-look="new"] .doc-head > .pill .dot { display: none; }
+html[data-look="new"] .doc-head h1 { margin-top: 6px !important; font-size: clamp(26px, 7vw, 40px); }
+html[data-look="new"] .doc-head > p { display: none; }                         /* 설명 두 문장 → 화면이 말하게 */
+html[data-look="new"] .areas .chip { background: none; border-color: var(--line); }
+html[data-look="new"] .areas .chip.on { background: var(--lamp); border-color: var(--lamp); color: #17110a; }
+html[data-look="new"] .area-line .pill.dalbit { background: none; color: #c9d4ff; padding: 0; min-height: 0; border: 0; }
+html[data-look="new"] #myShop { display: none; }                                /* 이름 칸은 약속 카드 안 하나만 */
+
+/* 오늘의 약속 = 큰 숫자 하나 + 한 문장 + [참여] */
+html[data-look="new"] .proms-wrap > .h2 { display: none; }
+html[data-look="new"] .prom { background: var(--card); border: 1px solid var(--line); box-shadow: none; border-radius: 20px; padding: 18px; }
+html[data-look="new"] .prom.today { border-color: rgba(255, 181, 71, .5); }
+html[data-look="new"] .prom .head { display: grid; grid-template-columns: 1fr; gap: 6px; }
+html[data-look="new"] .prom .cnt { order: -1; text-align: left; font-size: 15px; color: var(--sub); }
+html[data-look="new"] .prom .cnt b { display: inline; font-size: 56px; font-weight: 880; letter-spacing: -.04em; line-height: 1; color: var(--lamp); text-shadow: none; margin-right: 4px; }
+html[data-look="new"] .prom h3 { font-size: 18px; }
+html[data-look="new"] .prom .names { gap: 4px 8px; margin-top: 8px; }
+html[data-look="new"] .prom .names .pill { background: none; border: 0; padding: 0; min-height: 0; font-size: 14px; color: var(--sub); }
+html[data-look="new"] .prom .names .pill:not(:last-child)::after { content: ' ·'; }
+html[data-look="new"] .prom .act { margin-top: 12px; }
+html[data-look="new"] .prom .act .btn { width: 100%; min-height: 52px; font-size: 17px; }
+
+/* 이 골목의 밤 = 작은 칸 셋 · 숫자만 크게 */
+html[data-look="new"] #demand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+html[data-look="new"] #demand.hidden { display: none; }
+html[data-look="new"] #demand p { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); font-size: 14px; line-height: 1.35; color: var(--sub); }
+html[data-look="new"] #demand p b { order: -1; font-size: clamp(18px, 5vw, 26px); font-weight: 880; letter-spacing: -.03em; color: var(--text); line-height: 1.1; }
+html[data-look="new"] .lk-dsrc ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+
+/* 같이 열기 좋은 날 = 날짜 + 점수 + 이유 한 줄 */
+html[data-look="new"] #goodCard, html[data-look="new"] #make, html[data-look="new"] #membersCard { background: var(--card); border: 1px solid var(--line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="new"] .day { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 2px; box-shadow: none; }
+html[data-look="new"] .day .top b { font-size: 18px; }
+html[data-look="new"] .day .top span { font-size: 14px; color: var(--lamp); font-weight: 750; }
+html[data-look="new"] .day p { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0 8px; font-size: 14px; color: var(--sub); }
+html[data-look="new"] .day .evs { display: none; }                               /* 행사 목록은 접음(이유 한 줄에 들어 있음) */
+
+/* 상인회 제안 = 날짜 하나 + 단추(제안하는 곳 · 한 줄 제안은 비워 둬도 되는 칸이라 숨김) */
+html[data-look="new"] #form .field:has(#by), html[data-look="new"] #form .field:has(#title) { display: none; }
+
+/* ── J38(뮤즈 심사 뒤 작은 고침) ── */
+/* ① 상인회 · 손님 · 체험 줄도 누를 곳으로 보이게: 얇은 테두리 + 아주 옅은 바탕(호박색은 사장님 단추 하나만) */
+html[data-look="new"] .doors { border-top: 0; gap: 8px; }
+html[data-look="new"] .door:not(.o) { padding: 12px 14px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; background: rgba(255, 255, 255, .025); }
+html[data-look="new"] .door:not(.o):hover { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .2); }
+html[data-look="new"] .door.o { margin: 6px 0 2px; }
+html[data-look="new"] .door.t { min-height: 56px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+/* ② 창문 불빛: 뒤 건물 한 겹 · 빈 창 두 가지 어둠 */
+html[data-look="new"] .lk-bb { fill: #0e1119; }
+html[data-look="new"] .lk-w2 { fill: #181c28; }
+html[data-look="new"] .lk-w.on, html[data-look="new"] .lk-w2.on { fill: var(--lamp); }
+/* ③ 상인회 숫자 셋 = 칸 없이 '굵은 숫자 + 작은 회색 한 줄'(12/18 J38) */
+html[data-look="new"] #demand { gap: 12px; }
+html[data-look="new"] #demand p { padding: 2px 0; border: 0; border-radius: 0; background: none; gap: 4px; }
+html[data-look="new"] #demand p b { font-size: clamp(22px, 6vw, 30px); }
+html[data-look="new"] #demand .lk-lab { font-size: 14px; line-height: 1.35; color: var(--sub); }

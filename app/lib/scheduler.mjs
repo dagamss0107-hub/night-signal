@@ -7,10 +7,11 @@
 //       ② 18:00 뒤이고 kv fix_18 ≠ 오늘 → 체험 후보(trial-pool) 가게 신호도 signal_fix 로 저장(12/19 시연이 12/18 값을 쓰게 · 알림 없음)
 //          — 18:10 을 넘겨 켜져도 고정값은 남김(알림만 안 보냄)
 //       ③ 시연 시계가 켜져 있고 그 밤 22:30 을 넘으면 앵커를 60분 되감고 demo=1 불의 lit_at 도 −60분 · kv demo_rewinds +1
-//       ④ 2026-12-19 13:00 이 지나면 체험 · 시연 · demo 줄을 한 번 지움(kv purged=1)
+//       ④ 2026-12-19 13:00 이 지나면 체험 · 시연 · demo 줄 · 문자 번호 · 문자 줄 · 손님 고리 줄을 한 번 지움(kv purged=1)
 //       ⑤ schedule-test 로 잡아 둔 시각이 되면 시험 알림(조용한 시간 · 하루 3번 · 규칙을 건너뜀 · 제목 앞 '[시연]')
 //   · 알림 글 = reasons.mjs signalPush(문장 틀) · 보내기 = push.mjs sendTo(구독이 있는 기기만 · 실패해도 던지지 않음)
 import { runSignal, targetOfStore } from './signal-run.mjs';
+import { purgeSms } from './sms.mjs';
 import { buildStoreIndex, activeRows, bustLights } from './lights.mjs';
 import { shouldSend18, inQuiet, underCap } from './alert-rules.mjs';
 import { signalPush } from './reasons.mjs';
@@ -24,6 +25,8 @@ export const SCHED = {
   rewindAt: '22:30', rewindMin: 60,
   purgeAt: '2026-12-19T13:00:00+09:00',
 };
+// 손님 고리(routes/guest-loop.mjs · J51) 표 — 스위치 NH_GUEST_LOOP 가 한 번도 안 켜졌으면 표가 없음
+const GUEST_TABLES = ['guest_alley', 'guest_visits', 'guest_alert_log', 'guest_looks'];
 const kstMin = (ms) => { const k = new Date(ms + 9 * 3600 * 1000); return k.getUTCHours() * 60 + k.getUTCMinutes(); };
 
 export function createScheduler(ctx, { send = sendTo, realNow = () => Date.now(), ready = pushReady } = {}) {
@@ -103,7 +106,7 @@ export function createScheduler(ctx, { send = sendTo, realNow = () => Date.now()
     const c = ctx.clock;
     if (!c?.on || !needRewind(c.now(), SCHED.rewindAt)) return false;
     const a = c.anchor;
-    c.setAnchor(a.real, shiftIso(a.demo, -SCHED.rewindMin));
+    c.setAnchor(a.real + SCHED.rewindMin * 60000, a.demo);   // 실제 쪽을 밀어 되감음 — 시연 시작 시각(21:30)은 그대로 둬야 화면의 '밤 9:30부터' 글이 안 밀림
     let moved = 0;
     try {
       const rows = db().prepare('SELECT id, lit_at FROM lights WHERE demo = 1 AND canceled_at IS NULL').all();
@@ -127,12 +130,18 @@ export function createScheduler(ctx, { send = sendTo, realNow = () => Date.now()
       n.holds = Number(d.prepare('DELETE FROM try_holds').run().changes);
       for (const dev of devs) d.prepare('DELETE FROM nights WHERE device = ?').run(dev);
       n.owners = Number(d.prepare('DELETE FROM owners WHERE demo = 1').run().changes);
+      // 12/18 J21: 문자 받을 번호 · 문자 줄 지움('12/19 13:00 에 지워요'라고 화면 · 문자에 적은 약속)
+      const sm = purgeSms(d); n.phones = sm.phones; n.sms = sm.rows;
+      // 12/18 J51: 손님 고리(알림 켠 골목 · 지금 갈게요 · 알림 기록 · 지도를 연 기기 수) — 있는 표만 지움(없는 표는 넘김 · 표 이름은 위에 적은 넷뿐)
+      const has = d.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?");
+      n.guest = 0;
+      for (const t of GUEST_TABLES) if (has.get(t)) n.guest += Number(d.prepare(`DELETE FROM ${t}`).run().changes);
       kvSet(d, 'purged', '1');
       kvSet(d, 'purged_at', iso(realNow()));
       d.exec('COMMIT');
     } catch (e) { d.exec('ROLLBACK'); throw e; }
     bustLights(ctx);
-    ctx.log(`12/19 13:00 정리 — 체험 · 시연 불 ${n.lights} · 맡김 ${n.holds} · 시연 중 등록 ${n.owners}`);
+    ctx.log(`12/19 13:00 정리 — 체험 · 시연 불 ${n.lights} · 맡김 ${n.holds} · 시연 중 등록 ${n.owners} · 문자 번호 ${n.phones} · 문자 줄 ${n.sms} · 손님 고리 줄 ${n.guest}`);
     return n;
   }
 

@@ -24,6 +24,9 @@ export const DEFAULT_RULES = {
   },
   states: [],
   limits: { maxFlashPerSec: 2, maxBreathing: 60, noRed: true, maxStack: 3 },
+  // 골목 빛(J9 · 12/18): 같이 켠 가게 수(지도에 보이는 불 · 제보 빼고)와 오늘 약속 참여 수 중 큰 쪽이 steps 이상이면 한 단계씩
+  // radius = 골목 사각형 반폭의 몇 배(1.2 넘지 않음) · opacity = 진하기(0.45 넘지 않음) · on:false 면 골목 빛만 꺼짐
+  areaGlow: { on: true, steps: [3, 5, 10], radius: [0.9, 1.05, 1.2], opacity: [0.2, 0.32, 0.45], pulseSec: 1.2 },
 };
 
 // 상태별 숫자(규칙 파일 states[].params 가 있으면 그 값이 이김)
@@ -54,6 +57,7 @@ function merged(rules) {
     zoom: { ...D.zoom, ...(r.zoom || {}) },
     priority: { ...D.priority, ...(r.priority || {}) },
     limits: { ...D.limits, ...(r.limits || {}) },
+    areaGlow: { ...D.areaGlow, ...(r.areaGlow || {}) },
     states: Array.isArray(r.states) ? r.states : [],
   };
 }
@@ -163,7 +167,10 @@ export function ensureDefs(doc = document, rules) {
   glowW.append(stop(doc, 0, '#FFFFFF', 0.95), stop(doc, 0.4, '#EAF0FF', 0.45), stop(doc, 1, '#EAF0FF', 0));
   const hazeW = el(doc, 'radialGradient', { id: 'lt-haze-w' });
   hazeW.append(stop(doc, 0, '#EEF2FF', 0.22), stop(doc, 0.5, '#C9D6FF', 0.06), stop(doc, 1, '#C9D6FF', 0));
-  defs.append(glow, haze, glowW, hazeW);
+  // 골목 빛 — 골목 하나를 덮는 아주 큰 호박빛 번짐(색은 불과 같은 등불색 · 밝기 · 크기로만 단계)
+  const area = el(doc, 'radialGradient', { id: 'lt-area' });
+  area.append(stop(doc, 0, '#FFC979', 0.9), stop(doc, 0.35, C.lamp, 0.5), stop(doc, 0.7, '#FF8A1F', 0.16), stop(doc, 1, '#FF7A1A', 0));
+  defs.append(glow, haze, glowW, hazeW, area);
   svg.append(defs);
   (doc.body || doc.documentElement).append(svg);
 }
@@ -203,8 +210,9 @@ export function drawLight(svgG, x, y, layers, opts = {}) {
     transform: `translate(${x} ${y}) scale(${k})`,
     'data-motion': motion,
     'data-states': (L.states || []).join(' '),
-    role: 'img',
+    role: opts.label ? 'img' : null,                 // 이름이 있을 때만 그림으로 읽힘 · 없으면 꾸밈(옆 글이 설명) — 12/18 접근성 점검
     'aria-label': opts.label || null,
+    'aria-hidden': opts.label ? null : 'true',
     tabindex: opts.focusable ? 0 : null,
   });
   const phase = opts.phase ?? 0;
@@ -328,6 +336,21 @@ export function isReduced() {
     if (typeof location !== 'undefined' && /[?&]still=1\b/.test(location.search)) return true;
     return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch { return false; }
+}
+
+/**
+ * 골목 빛 단계 — n = 같이 켠 가게 수(지도에 보이는 불 · 제보 빼고)와 오늘 약속 참여 수 중 큰 쪽
+ * 반환 = {step(0~3), r(골목 반폭 배수), opacity, next(다음 단계까지 남은 곳 · 마지막이면 0)} · 꺼져 있으면 step 0
+ */
+export function areaGlowStep(n, rules) {
+  const G = merged(rules).areaGlow || {};
+  const steps = Array.isArray(G.steps) ? G.steps : [];
+  const v = Number(n) || 0;
+  let step = 0;
+  if (G.on !== false) for (let i = 0; i < steps.length; i++) if (v >= steps[i]) step = i + 1;
+  const at = (arr, d) => (Array.isArray(arr) && arr[step - 1] != null ? arr[step - 1] : d);
+  const next = G.on === false ? 0 : steps[step] != null ? steps[step] - v : 0;
+  return { step, r: Math.min(1.2, at(G.radius, 1)), opacity: Math.min(0.45, at(G.opacity, 0.3)), next, pulseSec: G.pulseSec || 1.2 };
 }
 
 /** /api/legend 응답({rules, onnuri}) 이든 light-rules.json 이든 규칙 객체로 */

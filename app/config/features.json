@@ -18,11 +18,11 @@
   "name": "불 켜진 골목 지도",
   "grade": "live",
   "where": "/near",
-  "note": "연장을 누른 가게만 불 · 같이 여는 날 표시 · 덜 붐비는 골목부터"
+  "note": "불을 켠 가게만 보임 · 같이 여는 날 표시 · 덜 붐비는 골목부터"
  },
  {
   "id": "stage",
-  "name": "큰 화면 밤 지도",
+  "name": "무대 화면",
   "grade": "live",
   "where": "/stage",
   "note": "서울 밤 지도에 불 켜진 가게가 쌓이는 화면"
@@ -50,14 +50,14 @@
  },
  {
   "id": "owner_store",
-  "name": "내 가게 카드 고치기",
+  "name": "가게 설정",
   "grade": "live",
   "where": "/owner/store",
   "note": "사장님이 넣은 값이 공개 값보다 먼저"
  },
  {
   "id": "platforms",
-  "name": "플랫폼 영업시간 고치러 가기",
+  "name": "지도 앱 정보 고치러 가기",
   "grade": "live",
   "where": "/owner/platforms",
   "note": "지도 4 · 배달 3 바로 가기 · 오늘 닫는 시각 복사"
@@ -67,7 +67,7 @@
   "name": "손님 제보",
   "grade": "live",
   "where": "/near",
-  "note": "불 켜져 있어요 · 닫혀 있었어요 · 정보가 달라요"
+  "note": "불 켜졌어요 제보 · 가 보니 닫혀 있었어요 · 정보가 달라요"
  },
  {
   "id": "walk",
@@ -81,7 +81,7 @@
   "name": "사장님 불 켜기 미션",
   "grade": "live",
   "where": "/owner",
-  "note": "처음 3번은 더 밝게 · 주 5밤이면 주말에 반짝"
+  "note": "처음 3번은 더 밝게 · 주 5밤 이상이면 금 · 토 밤에 반짝"
  },
  {
   "id": "night_report",

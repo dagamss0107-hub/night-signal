@@ -93,6 +93,17 @@ CREATE TABLE IF NOT EXISTS lasttrain_alerts (
   device TEXT PRIMARY KEY,
   notify_at TEXT, title TEXT
 );
+-- 12/18 J21 시연 문자 대기열 — 번호 원문 없음(phone_enc = AES-256-GCM 잠근 값 · phone_h = HMAC · phone_mask = 010-****-5678 · ip_h = 손님 IP 의 HMAC)
+--   12/19 13:00 정리 때 지움 · 같은 번호 · 종류 · 날 · 글은 한 번(UNIQUE)
+CREATE TABLE IF NOT EXISTS sms_queue (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device TEXT, phone_enc TEXT, phone_h TEXT, phone_mask TEXT, ip_h TEXT,
+  kind TEXT, biz_date TEXT, area TEXT, due_at TEXT, code_enc TEXT,
+  text TEXT, text_hash TEXT,
+  status TEXT, why TEXT, ms INTEGER,
+  created_at TEXT, sent_at TEXT,
+  UNIQUE(phone_h, kind, biz_date, text_hash)
+);
 `;
 
 // 예전에 만든 DB 에 나중에 더한 칸이 없으면 붙인다(칸 더하기만 · 지우지 않음)
@@ -102,6 +113,24 @@ const ADDED_COLUMNS = [
   ['lights', 'shop', 'TEXT'],
   ['lights', 'lat', 'REAL'],
   ['lights', 'lng', 'REAL'],
+  // 12/18 J21: 직접 적은 가게 이름 · 문자 받을 번호(phone = AES-256-GCM 잠근 값 · 원문 아님) · 가린 꼴 · 받기 동의 · 넣은 시각
+  ['owners', 'shop', 'TEXT'],
+  ['owners', 'phone', 'TEXT'],
+  ['owners', 'phone_mask', 'TEXT'],
+  ['owners', 'phone_ok', 'INTEGER'],
+  ['owners', 'phone_at', 'TEXT'],
+  // 12/18 J21: 휴대폰 번호 확인(인증번호는 HMAC · 만료 · 틀린 횟수만 · 원문 없음)
+  ['owners', 'code_h', 'TEXT'],
+  ['owners', 'code_exp', 'TEXT'],
+  ['owners', 'code_fail', 'INTEGER'],
+  ['owners', 'phone_verified_at', 'TEXT'],
+  ['sms_queue', 'code_enc', 'TEXT'],
+  // 12/18 J21: 사업자등록 확인(국세청 진위확인) — 번호는 HMAC · 가린 꼴만 · 대표자 이름 · 개업일은 저장 안 함 · 하루 횟수
+  ['owners', 'biz_h', 'TEXT'],
+  ['owners', 'biz_mask', 'TEXT'],
+  ['owners', 'biz_verified_at', 'TEXT'],
+  ['owners', 'biz_day', 'TEXT'],
+  ['owners', 'biz_n', 'INTEGER'],
 ];
 
 export function openDb(file) {

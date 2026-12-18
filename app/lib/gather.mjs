@@ -10,6 +10,7 @@
 //   night06share = share 00_06 ÷ share 21_24 · events = events-8.json 그 상권 · 그 날
 //   lasttrain   = lasttrain-8.json areas[골목].band_default[평일|토|휴일] → {station, hub, t, sat}(A08 · 호선 이름은 줄에 안 넣음)
 import fs from 'node:fs';
+import { safeEvents } from './text-guard.mjs';
 import path from 'node:path';
 import { bizDate, addDays, dowOfDate, DOWS } from './clock.mjs';
 import { dayType as trainDayType } from '../public/lib/shared/lasttrain.mjs';
@@ -225,7 +226,8 @@ export function gatherSignalInput({ target, store, owner, date, ctx }) {
   }
 
   // ─ 행사(곱하지 않음 · 근거 줄) ─
-  const evAll = ctx.buildFile('events-8.json')?.events || [];
+  // 문화행사(서울 열린데이터) + 공연(KOPIS · 12/18 · 같은 칸) — 곱하지 않고 근거 줄로만
+  const evAll = safeEvents([...(ctx.buildFile('events-8.json')?.events || []), ...(ctx.buildFile('shows-kopis.json')?.events || [])]);   // 제목 지킴(lib/text-guard.mjs)
   const events = evAll.filter((e) => String(e.cd) === trdarOf(target) && e.start <= ymd && ymd <= e.end)
     .map((e) => ({ title: e.title, end_hm: e.end_time || null, dist_km: num(e.dist_m) == null ? null : num(e.dist_m) / 1000, place: e.place }));
 

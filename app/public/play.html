@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
+<style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>골목 불 켜기 20초 · 게임 · 밤장사 신호등</title>
+<meta name="description" content="손님 미니게임 — 깜빡이는 가게를 눌러 불을 켜면 골목 빛이 한 단계씩 밝아져요(게임 · 실제 영업과 상관없음)">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui.css">
+<style>
+/* 손님 미니게임(/play · J16 12/18) — 실제 골목 가게 자리 위에서 20초 동안 '망설이는 불'을 눌러 켜기 · 같이 켤수록 골목 빛 1 · 2 · 3단계
+   게임 불은 이 휴대폰 화면에만(서버로 보내지 않음 · 가게 이름 안 보임) · 스위치 = light-rules.json "game": {"on": true|false} */
+html, body { height: 100%; overflow: hidden; background: #05070d; }
+#map { position: absolute; inset: 0; }
+#map canvas.nm-dust { opacity: .3; filter: saturate(.55); }
+#map .nm-shop { fill-opacity: .42; }
+.hud { position: absolute; left: 0; right: 0; top: 0; z-index: 5; padding-top: env(safe-area-inset-top); background: linear-gradient(180deg, rgba(5,7,13,.92), rgba(5,7,13,.6) 70%, transparent); pointer-events: none; }
+.hud .gband { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: #ffe6b8; background: rgba(40, 26, 6, .82); border-bottom: 1px solid rgba(255, 181, 71, .35); text-align: center; word-break: keep-all; }
+.hud .gband::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px var(--lamp); flex: none; }
+.hud .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 4px; max-width: 720px; margin: 0 auto; }
+.hud .score { font-size: 22px; font-weight: 850; letter-spacing: -.03em; }
+.hud .score b { color: var(--lamp); }
+.hud .step { font-size: 15px; font-weight: 750; color: var(--sub); white-space: nowrap; }
+.hud .step.on { color: var(--lamp2); }
+.hud .left { font-size: 16px; font-weight: 800; color: var(--text); min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.hud .tbar { height: 6px; margin: 4px 14px 10px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; max-width: 692px; }
+@media (min-width: 720px) { .hud .tbar { margin-left: auto; margin-right: auto; } }
+.hud .tbar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff8a1f, var(--lamp)); transform-origin: left; }
+.hud .area { padding: 0 14px 8px; font-size: 14px; font-weight: 650; color: var(--sub); text-align: center; }
+/* 판 위 카드(시작 · 끝 · 쉼) */
+.veil { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 20px; background: rgba(3, 5, 10, .58); }
+.veil.hidden { display: none; }
+.gcard { width: min(440px, 100%); padding: 22px 22px 18px; border-radius: var(--r); background: var(--card-solid); border: 1px solid rgba(255,255,255,.12); box-shadow: var(--shadow); text-align: center; word-break: keep-all; }
+.gcard h1 { font-size: 26px; font-weight: 850; letter-spacing: -.035em; line-height: 1.25; }
+.gcard .big { font-size: 44px; font-weight: 900; letter-spacing: -.04em; color: var(--lamp); line-height: 1.15; margin-top: 6px; }
+.gcard .big small { font-size: 22px; color: var(--text); font-weight: 800; }
+.gcard p { font-size: 16px; color: var(--sub); line-height: 1.55; margin-top: 10px; }
+.gcard p b { color: var(--text); }
+.gcard .how { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+.gcard .how svg { width: 44px; height: 44px; overflow: visible; }
+.gcard .btns { display: grid; gap: 8px; margin-top: 16px; }
+.gcard .tiny { font-size: 14px; color: var(--sub); margin-top: 12px; line-height: 1.5; }
+.count3 { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; font-size: 96px; font-weight: 900; color: var(--lamp); text-shadow: 0 0 40px rgba(255,181,71,.6); pointer-events: none; }
+.count3.hidden { display: none; }
+.gtoast { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 7; transform: translateX(-50%); padding: 12px 18px; border-radius: 16px; background: rgba(40, 26, 6, .92); border: 1px solid rgba(255, 213, 138, .5); color: #ffe6b8; font-size: 18px; font-weight: 850; white-space: nowrap; box-shadow: 0 12px 40px rgba(0,0,0,.45); transition: opacity .3s; }
+.gtoast.hidden { opacity: 0; pointer-events: none; }
+/* 망설이는 불: 고리가 1초에 한 번 숨 쉼(1초 3번 넘는 깜빡임 0) · 누르는 칸 지름 44px 이상 */
+.g-cand { cursor: pointer; outline: none; }
+.g-cand .ring { fill: none; stroke: #ffd58a; stroke-width: 2.2; transform-box: fill-box; transform-origin: center; animation: candPulse 1s ease-in-out infinite; }
+.g-cand .dot { fill: #ffb547; opacity: .6; }
+.g-cand .hit { fill: transparent; }
+.g-cand:focus-visible .ring { stroke: #fff; stroke-width: 3; }
+.g-cand.out { opacity: 0; transition: opacity .25s; pointer-events: none; }
+@keyframes candPulse { 0%, 100% { opacity: .45; transform: scale(.82); } 50% { opacity: 1; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .g-cand .ring { animation: none; opacity: .95; } }
+.reduced .g-cand .ring { animation: none; opacity: .95; }
+
+  /* ═══ V2 '등불 골목' — 미니게임(12/18 21:3x · ?skin=v2 일 때만) */
+  html[data-skin="v2"], html[data-skin="v2"] body { background: var(--night2); }
+  html[data-skin="v2"] .hud { background: var(--night2); }
+  html[data-skin="v2"] .hud .gband { background: none; border-bottom: 0; color: var(--sub); }
+  html[data-skin="v2"] .hud .gband::before { box-shadow: none; }
+  html[data-skin="v2"] .hud .score { font-family: var(--disp); font-weight: var(--fw-disp); }
+  html[data-skin="v2"] .hud .tbar { border-radius: 0; background: var(--line); }
+  html[data-skin="v2"] .hud .tbar i { background: var(--lamp); border-radius: 0; }
+  html[data-skin="v2"] .veil { background: var(--night2); }
+  html[data-skin="v2"] .gcard { border-radius: 0; background: none; color: var(--text); border: 0; box-shadow: none; }
+  html[data-skin="v2"] .gcard h1 { font-family: var(--disp); font-weight: var(--fw-disp); font-size: var(--fs-h1c); line-height: var(--lh-snug); letter-spacing: var(--ls-disp); word-break: keep-all; }
+  html[data-skin="v2"] .gcard .big { display: block; min-height: 0; padding: 0; background: none; border-radius: 0; font-family: var(--numf); color: var(--lamp); }   /* 여기 .big 은 결과 숫자(공통 큰 단추 이름과 겹쳐 되돌림) */
+  html[data-skin="v2"] .gcard .big small { color: var(--text); }
+  html[data-skin="v2"] .gcard p, html[data-skin="v2"] .gcard .tiny { color: var(--sub); }
+  html[data-skin="v2"] .gcard p b, html[data-skin="v2"] .gcard .how { color: var(--text); }
+  html[data-skin="v2"] .count3 { font-family: var(--numf); font-weight: 400; text-shadow: none; }
+  html[data-skin="v2"] .gtoast { border-radius: var(--r); background: var(--night4); border: 0; color: var(--text); box-shadow: none; }
+</style>
+<link rel="modulepreload" href="/lib/svgmap.js">
+<link rel="modulepreload" href="/lib/light.js">
+<link rel="stylesheet" href="/theme.css?v=1">
+</head>
+<body>
+<div id="map"></div>
+
+<div class="hud" aria-hidden="false">
+  <div class="gband">게임 · 실제 영업과 상관없어요 · 점 = 실제 가게 자리</div>
+  <div class="row">
+    <div class="score" aria-live="polite">불 <b id="nLit">0</b>개</div>
+    <div class="step" id="stepTx">골목 빛 아직</div>
+    <div class="left" id="leftTx">20초</div>
+  </div>
+  <div class="tbar"><i id="tbar"></i></div>
+  <div class="area" id="areaTx"></div>
+</div>
+
+<div class="gtoast hidden" id="toast" role="status" aria-live="polite"></div>
+<div class="count3 hidden" id="count3" aria-hidden="true"></div>
+
+<div class="veil" id="veil">
+  <div class="gcard" id="gcard" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h1 id="gTitle">골목 불 켜기 20초</h1>
+    <p>준비 중이에요…</p>
+  </div>
+</div>
+
+<noscript><p style="padding:2rem">이 화면은 자바스크립트가 필요해요 · <a href="/near">손님 지도</a></p></noscript>
+<script src="/common.js"></script>
+<script type="module" src="/play.js"></script>
+</body>
+</html>

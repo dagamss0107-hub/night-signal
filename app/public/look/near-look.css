@@ -1,0 +1,78 @@
+/* 손님 지도(/near) 디자인 후보 A · B · C(J33 · 12/18) — /near?look=a|b|c 일 때만 near.js 가 붙임 · near-look.js 가 <body class="lk lk-a|b|c"> 를 붙였을 때만 움직임(8765 기본 화면 그대로) */
+
+/* 12/18 20:00 디자인 창 · 뮤즈 '빛 번짐 없이 납작하게' → 번짐 반지름 · 세기 절반(켜진 가게 점이 주인공) */
+/* ── 셋 다: 빛가루는 거의 없앰(멘토님 'AI 느낌') · 불 켠 가게 = 크고 밝은 점 · 안 켠 가게 = 아주 흐리게 · 골목 테두리는 가늘고 흐리게 · 이름은 큰 것 몇 개만 16px ── */
+.lk #map canvas.nm-dust { opacity: .04; }
+.lk #map .nm-shop { fill-opacity: .1; }
+.lk #map .lt-body { r: 10px; }
+.lk #map .lt-core { r: 3.6px; }
+.lk #map .lt-glow { r: 16px; }
+.lk #map .lt-haze { r: 30px; opacity: .55; }
+.lk #map .nm-glow { opacity: .22; }
+.lk #map .st-M { stroke: #5a6b94; stroke-opacity: .9; }
+.lk #map .st-m { stroke: #34405f; stroke-opacity: .75; }
+.lk #map .st-n { font-size: 16px; font-weight: 750; fill: #c9d2ea; stroke-width: 4px; }
+.lk .nm-poi { font-size: 16px; color: #d6ddf0; }
+.lk .nm-stn { font-size: 16px; font-weight: 800; color: #fff; }
+.lk #map .together, .lk #map .road.main { stroke: var(--lamp2); stroke-width: 1.3; stroke-opacity: .42; fill: rgba(255, 213, 138, .02); }
+/* 겹친 불 = 숫자 묶음 */
+.lk-clu { position: absolute; z-index: 3; transform: translate(-50%, -50%); min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #1b1203; background: var(--lamp); box-shadow: 0 0 0 3px rgba(5, 7, 13, .85), 0 0 18px rgba(255, 181, 71, .7); pointer-events: none; }
+
+/* 설명 셋 → 머리 아래 한 줄 요약(누르면 펼침) · 첫 카드는 가장 가까운 불 켜진 가게 그대로 */
+.lk #glowTx, .lk #calmBtn, .lk #prom, .lk #dal { display: none !important; }
+.lk .lk-sum { display: flex; align-items: center; gap: 6px; width: calc(100% - 28px); min-height: 44px; margin: 2px 14px 0; padding: 0; text-align: left; font-size: 15px; font-weight: 750; color: var(--lamp2); word-break: keep-all; }
+.lk .lk-sum::after { content: ''; flex: none; width: 7px; height: 7px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: .7; }
+.lk .lk-sum[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-1px); }
+.lk .lk-sum[hidden] { display: none; }
+.lk .lk-detail { margin: 2px 14px 4px; padding: 10px 14px; border-radius: 16px; background: rgba(14, 19, 34, .94); border: 1px solid rgba(255, 255, 255, .1); display: grid; gap: 4px; }
+.lk .lk-detail.hidden { display: none; }
+.lk .lk-l { font-size: 14px; font-weight: 600; color: var(--sub); line-height: 1.45; word-break: keep-all; }
+.lk .lk-calm { min-height: 44px; text-align: left; font-size: 14px; font-weight: 750; color: var(--lamp2); padding: 0; word-break: keep-all; }
+.lk .cards { overflow-anchor: none; }
+
+/* 목록 머리(A · B): 골목 이름 · 불 켜진 가게 수 · 친구에게 보내기 한 줄 */
+.lk-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; padding: 2px 14px 0; font-size: 18px; font-weight: 850; letter-spacing: -.02em; }
+.lk-head span { font-size: 16px; font-weight: 700; color: var(--lamp); }
+.lk-head .lk-share { margin-left: auto; min-height: 44px; font-size: 14px; font-weight: 750; color: var(--lamp2); text-decoration: underline; text-underline-offset: 3px; }
+.lk-a .strip h2, .lk-b .strip h2 { display: none; }
+
+/* ── A 지도 앱형: 칩 넷 + 더 보기 · 지도 크게 · 아래 끌어올리는 목록 ── */
+.lk-a #tband, .lk-a #row1, .lk-a #row2 { display: none !important; }
+.lk-a .top { background: linear-gradient(180deg, rgba(5, 7, 13, .9), rgba(5, 7, 13, 0)); padding-bottom: 14px; }
+.lk-a .lk-row { padding-top: 10px; }
+.lk-a .lk-more::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: .7; }
+.lk-a .lk-panel { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 12px 0; padding: 10px; border-radius: 18px; background: rgba(12, 16, 28, .96); border: 1px solid rgba(255, 255, 255, .12); }
+.lk-a .lk-panel.hidden { display: none; }
+/* 판 위 20px 는 투명(지도 맞추기가 목록 위 20px 를 번지는 띠로 셈) · 그 아래가 끌어올리는 판 */
+.lk-a .strip { padding-top: 22px; background: none; }
+.lk-a .strip::before { content: ''; position: absolute; inset: 20px 0 0 0; z-index: -1; background: #070a13; border-radius: 24px 24px 0 0; border-top: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 -14px 40px rgba(0, 0, 0, .5); }
+.lk-grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .25); margin: 6px auto 8px; }
+
+/* ── B 지도 60% + 아래 큰 가로 카드(이름 · 닫는 시각 · 거리 크게) ── */
+.lk-b #tband, .lk-b #row1, .lk-b #row2 { display: none !important; }
+.lk-b .lk-row { padding-top: 10px; }
+.lk-b .lk-caret { opacity: .7; font-weight: 700; }
+.lk-b .strip { padding-top: 18px; background: linear-gradient(180deg, transparent, #070a13 20px); }
+.lk-b .cards { gap: 12px; padding-top: 14px; padding-bottom: 10px; }
+.lk-b .ncard { width: min(78vw, 320px); min-height: 176px; padding: 18px 20px; gap: 8px; border-radius: 22px; align-content: start; background: #0e1424; border-color: rgba(255, 255, 255, .14); }
+.lk-b .ncard .n { order: 0; font-size: 22px; white-space: normal; line-height: 1.25; }
+.lk-b .ncard .t { order: 1; font-size: 21px; font-weight: 850; white-space: normal; line-height: 1.3; word-break: keep-all; }
+.lk-b .ncard .k { order: 2; font-size: 16px; white-space: normal; }
+
+/* ── C 지금 판 손질만: 글씨 키우기 · 칩 줄이기 ── */
+.lk-c .train-band .tx b { font-size: 16px; }
+.lk-c .rowx { gap: 6px; }
+.lk-c .rowx .mchip { padding: 0 11px; font-size: 14px; }
+.lk-c .strip h2 { font-size: 19px; }
+.lk-c .strip h2 small { font-size: 14px; }
+.lk-c .ncard .n { font-size: 17px; }
+.lk-c .ncard .t { font-size: 15px; }
+
+/* ── 넓은 화면 · 휴대폰 가로(왼쪽 칸 판) ── */
+@media (min-width: 960px), (orientation: landscape) and (max-height: 520px) and (min-width: 640px) {
+  .lk-a .lk-row { flex-wrap: nowrap; overflow-x: auto; }
+  .lk-a .strip { padding-top: 14px; }
+  .lk-a .strip::before { display: none; }
+  .lk-grab { display: none; }
+  .lk-b .ncard { width: auto; min-height: 0; }
+}

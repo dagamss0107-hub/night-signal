@@ -4,7 +4,7 @@
 // 오른쪽 = 휴대폰 틀(/near?at=venue&auto=1) + 큰 QR / 아래 = 범례 · 출처 · 기준 시각 · 흐르는 줄
 // 주소: ?intro=1 오프닝(MM10 이야기 · S 로 건너뜀) · ?legend=1 불빛 상태 한 판 · ?still=1 움직임 줄이기 강제
 // 키: F · PageDown = 휴대폰 틀 2초 가운데(틀 안에 초점이 있어도 near.js 가 보내는 {type:'nh-key', key:'f'} 로 받음)
-import { lightLayers, drawLight, drawDust, isReduced, rulesOf, kst } from '/lib/light.js';
+import { lightLayers, drawLight, drawDust, isReduced, rulesOf, kst, ensureDefs, areaGlowStep } from '/lib/light.js';
 import { createSvgMap, boundsOf } from '/lib/svgmap.js';
 import { renderLegend } from '/lib/legend.js';
 import { timeWords } from '/lib/card.js';
@@ -100,8 +100,13 @@ function drawSky(stars, base) {
 }
 
 // 서울 위 골목 표시(8곳 · 성수 두 곳은 하나로) + 확대 창 잇는 선
+// 골목 빛(J9 · 12/18): 같이 켠 수(시연 불 포함 · 제보 빼고)와 오늘 약속 참여 수 중 큰 쪽이 3 · 5 · 10곳이면 골목 표시 뒤 번짐이 한 단계씩 커짐
 let areaGeo = null;
-function drawLinks(byArea) {
+let promByArea = {};          // 골목키 → 오늘 약속 참여 수(/api/lights areas[].promise_today.count)
+let rulesNow = null;          // 골목 빛 단계 기준(light-rules areaGlow)
+const linkStep = new Map();   // 골목 묶음 → 지난 단계(오를 때만 한 번 부풂)
+const GLOW_R = [0, 30, 44, 60];
+function drawLinks(byArea, initial) {
   const svg = $('link');
   svg.textContent = '';
   if (!areaGeo) return;
@@ -119,14 +124,24 @@ function drawLinks(byArea) {
   for (const f of areaGeo.features) {
     const k = f.properties.key.startsWith('seongsu') ? 'seongsu' : f.properties.key;
     const b = boundsOf(areaGeo, f.properties.key);
-    (groups[k] ||= { lat: [], lng: [], n: 0 });
+    (groups[k] ||= { lat: [], lng: [], n: 0, step: 0, op: 0 });
     groups[k].lat.push((b.s + b.n) / 2); groups[k].lng.push((b.w + b.e) / 2);
-    groups[k].n += byArea[f.properties.key] ? byArea[f.properties.key].all : 0;
+    const nKey = byArea[f.properties.key] ? byArea[f.properties.key].all : 0;
+    groups[k].n += nKey;
+    const g = areaGlowStep(Math.max(nKey, Number(promByArea[f.properties.key]) || 0), rulesNow);
+    if (g.step > groups[k].step) { groups[k].step = g.step; groups[k].op = g.opacity; }
   }
+  ensureDefs(document, rulesNow);
   for (const [k, gp] of Object.entries(groups)) {
     const lat = gp.lat.reduce((a, b) => a + b) / gp.lat.length, lng = gp.lng.reduce((a, b) => a + b) / gp.lng.length;
     const [x, y] = P(lat, lng);
     const r = 5 + Math.min(10, Math.sqrt(gp.n) * 2);
+    const prev = linkStep.get(k);
+    if (!initial) linkStep.set(k, gp.step);   // 자료 받기 전 빈 판은 기록하지 않음(처음 받은 단계는 부풀지 않게)
+    if (gp.step) {
+      const up = prev !== undefined && gp.step > prev && !reduced;
+      mk('circle', { class: 'sg-glow' + (up ? ' up' : ''), cx: x, cy: y, r: GLOW_R[gp.step] || 60, fill: 'url(#lt-area)', opacity: Math.min(0.6, gp.op + 0.15), 'data-step': gp.step });
+    }
     mk('circle', { cx: x, cy: y, r: r + 5, fill: 'none', stroke: '#ffb547', 'stroke-opacity': gp.n ? 0.75 : 0.3, 'stroke-width': 1.5 });
     if (gp.n) mk('circle', { cx: x, cy: y, r: 3.5, fill: '#ffb547' });
     const left = k === 'sinsa' || k === 'sadang_ogak' || k === 'seongsu';
@@ -160,6 +175,8 @@ function render(j) {
   const lights = (j.lights || []).filter((l) => l.kind !== 'tip');
   const byArea = {};
   for (const l of lights) { const a = (byArea[l.area || l.target] ||= { all: 0, seed: 0 }); a.all++; if (l.kind === 'seed') a.seed++; }
+  promByArea = {};
+  for (const a of j.areas || []) if (a && a.promise_today && a.promise_today.count) promByArea[a.key] = Number(a.promise_today.count) || 0;
   const all = c.all ?? lights.length;
   const seed = c.seed ?? lights.filter((l) => l.kind === 'seed').length;
   const fresh = (c.real ?? 0) + (c.trial ?? 0);
@@ -192,7 +209,7 @@ function render(j) {
   }
 
   // 확대 창
-  if (zmap) zmap.update({ lights: lights.filter((l) => ZOOM_AREAS.includes(l.area || l.target)) });
+  if (zmap) zmap.update({ lights: lights.filter((l) => ZOOM_AREAS.includes(l.area || l.target)), promiseCounts: promByArea });
 
   // 서울 위 골목 표시
   drawLinks(byArea);
@@ -202,7 +219,7 @@ function render(j) {
   const tk = items.join('');
   if (tk !== lastTicker) {
     lastTicker = tk;
-    $('run').innerHTML = items.length ? tk + tk : '<span>아직 켠 불이 없어요 · QR을 찍고 [엽니다]를 눌러 첫 불을 켜 보세요</span>';
+    $('run').innerHTML = items.length ? tk + tk : '<span>아직 켠 불이 없어요 · QR을 찍고 [오늘 밤 열게요]를 눌러 첫 불을 켜 보세요</span>';
     $('pList').innerHTML = (j.ticker || []).map((t) => `<li><i>${esc(t.t)}</i><b>${esc(t.nm)}</b> · ${esc(t.area_label || '')} · ${esc(timeWords(t.until))}까지${t.kind === 'seed' ? ' · 시연' : t.kind === 'trial' ? ' · 체험' : ''}</li>`).join('');
   }
 }
@@ -305,9 +322,10 @@ async function main() {
     $('band').textContent = txt; $('pBand').textContent = txt;
   }
   areaGeo = geo;
+  rulesNow = rules;
   if (geo) for (const f of geo.features) labels[f.properties.key] = f.properties.label;
   drawSky(stars && stars.stars, await loadSeoulBase());
-  drawLinks({});
+  drawLinks({}, true);
 
   // 범례 한 줄 · 왼쪽 작은 그림
   if (rules) renderLegend($('legend'), rules, { stage: true });

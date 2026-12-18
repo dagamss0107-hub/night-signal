@@ -11,7 +11,7 @@ const input = (over = {}) => ({
   ...FRI, ...over,
 });
 
-test('성수역 호프 · 골목 평균 · I 1.00 · 기본 비용 → +81,805 초록', () => {
+test('성수역 호프 · 골목 평균 · I 1.00 · 기본 비용(재료비 40.7%) → +69,369 초록', () => {
   const r = computeSignalV2(input());
   assert.equal(r.ok, true);
   assert.equal(r.B.value, 218161);
@@ -20,27 +20,27 @@ test('성수역 호프 · 골목 평균 · I 1.00 · 기본 비용 → +81,805 �
   assert.equal(r.I.grey, true);
   assert.equal(r.I.mode, 'weekday_fallback');
   assert.equal(r.cost, 60000);
-  assert.equal(r.profit, 81805);
+  assert.equal(r.profit, 69369);
   assert.equal(r.signal, 'green');
   assert.equal(r.headline, '오늘은 밤 11시까지 여세요');
   assert.equal(r.lines.length, 3);
   assert.equal(r.lines[0], '성수역 호프 평소 금요일 밤 한 시간 21.8만 원(골목 평균 · 2025)');
-  assert.equal(r.lines[2], '21.8만 원 × (1 − 재료비 35%) − 연장 비용 6만 원 = +8.2만 원');
+  assert.equal(r.lines[2], '21.8만 원 × (1 − 재료비 40.7%) − 연장 비용 6만 원 = +6.9만 원');
   assert.equal(r.diff_line, '평소 금요일 기준');
   assert.ok(r.formula.length >= 6);
 });
 
-test('성수역 한식 67,500 · 기본 비용 → −16,125 빨강', () => {
+test('성수역 한식 67,500 · 기본 비용 → −19,972 빨강', () => {
   const r = computeSignalV2(input({ store: fx.stores.hansik, base: fx.base.hansik_fri, r: 1.09 }));
-  assert.equal(r.profit, -16125);
+  assert.equal(r.profit, -19972);
   assert.equal(r.signal, 'red');
   assert.equal(r.headline, '오늘은 연장하지 마세요');
 });
 
-test('같은 한식 · 1명만 남음 → +8,875 노랑', () => {
+test('같은 한식 · 1명만 남음 → +5,028 노랑', () => {
   const r = computeSignalV2(input({ store: fx.stores.hansik, base: fx.base.hansik_fri, r: 1.09, owner: { staff: 1 } }));
   assert.equal(r.cost, 35000);
-  assert.equal(r.profit, 8875);
+  assert.equal(r.profit, 5028);
   assert.equal(r.signal, 'yellow');
   assert.equal(r.headline, '평소대로 밤 10시에 닫으세요');
 });
@@ -102,9 +102,9 @@ test('평일 2밤 · 오늘 많음 → forecast · 자르기 전 +10% · 날씨 
   assert.deepEqual(r.W.reasons, ['비 · 눈 예보 ×0.9', '영하 5도 이하 ×0.95']);
   assert.equal(r.diff_line, '골목 사람이 평소 금요일보다 +10%');
   assert.equal(r.lines[1], '오늘 밤 사람 +10% · 비 · 눈 예보 ×0.9 · 영하 5도 이하 ×0.95');
-  // E = 218,161 × 1.10 × 0.855 = 205,180.4 → 남는 돈 = 133,367.3 − 60,000
+  // E = 218,161 × 1.10 × 0.855 = 205,180.4 → 남는 돈 = 205,180 × (1 − 0.407) − 60,000
   assert.equal(r.E, 205180);
-  assert.equal(r.profit, 73367);
+  assert.equal(r.profit, 61672);
 });
 
 test('0.95~1.05 는 1.00 · 평소와 비슷', () => {
@@ -140,7 +140,7 @@ test('행사는 곱하지 않고 줄만', () => {
   const a = computeSignalV2(input());
   const b = computeSignalV2(input({ events: ev }));
   assert.equal(a.profit, b.profit);
-  assert.match(b.event_line, /^한강플플 크리스마스 캔디케인 밤 10시 끝 · 2km 안\(1\.7km · 걸어서 약 \d+분\) · 곱하지 않아요$/);
+  assert.equal(b.event_line, '한강플플 크리스마스 캔디케인 밤 10시 끝 · 1.7km 거리 · 계산에는 안 넣어요');
 });
 
 test('요일 숫자(0=월) · 재료비 35 로 넣어도 같음', () => {

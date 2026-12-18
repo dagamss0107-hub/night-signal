@@ -567,3 +567,11 @@ details.formula[open] summary::after { content: '닫기'; }
 /* 큰 모니터(1700px~): 글 · 단추가 멀리서도 읽히게 화면 전체를 비례로 키움(한 판 그대로) · 지도(/near) · 무대(/stage) · 오프닝은 이미 화면을 채워서 빼고 */
 @media (min-width: 1700px) { main.wrap, main.doc, main ~ footer, header.bar { zoom: 1.18; } }
 @media (min-width: 2300px) { main.wrap, main.doc, main ~ footer, header.bar { zoom: 1.45; } }
+
+/* 화면 넘어갈 때 부드럽게(12/18 · 같은 사이트 안 이동만 · 0.22초 겹쳐 바뀜) — 움직임 줄이기를 켠 기기 · 지원 안 하는 브라우저는 그냥 바로 바뀜(안드로이드 크롬 126+ · iOS 사파리 18.2+)
+   주 화면 6개(첫 화면 · 사장님 · 상인회 · 손님 지도 · 체험 · 식과 출처)와 오프닝은 같은 줄을 html 맨 위 <style> 에도 둠 — 이 파일에만 두면 새 화면이 이 파일을 다 읽기 전에 전환 여부를 정해 자주 빠짐(12/18 시험: 이 파일만 2~3/10 · 맨 위 인라인 20/20)
+   여기 줄은 나머지 화면(개인정보 · 플랫폼 · 가게 · 무대)의 예비 — 그 화면으로 들어갈 때는 전환이 빠질 수 있음(빠지면 그냥 바로 바뀜) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+}

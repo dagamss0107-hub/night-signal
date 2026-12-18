@@ -8,6 +8,35 @@
 //   signalColor(ctx, …) → 'green|yellow|red|grey' | null(계산 못 함)
 import { computeSignalV2 } from './signal.mjs';
 import { gatherSignalInput, mapIndustry, trdarOf, ownerFromRow } from './gather.mjs';
+import { tsText, hourText } from './reasons.mjs';
+
+// 화면 근거 줄의 '오늘 밤 사람' 출처 글 — 18:00 기록 = '사당역 저녁 6시 예측(12/18)' · 그 전 = '사당역 가장 최근 예측(12/18 오후 4시)'
+export function todayFromText(meta) {
+  if (!meta?.today_from) return null;
+  if (meta.today_from === 'latest') return `${meta.place} 가장 최근 예측(${tsText(meta.today_ts)})`;
+  const m = String(meta.today_ts ?? '').match(/^\d{4}-(\d{2})-(\d{2})/);
+  return `${meta.place} 저녁 6시 예측${m ? `(${Number(m[1])}/${Number(m[2])})` : ''}`;
+}
+
+// 12/18 전 꼴로 저장된 18:00 고정값(signal_fix json)의 글을 새 꼴로 — 고정값은 만든 때의 json 을 그대로 돌려주므로
+const OLD_TODAY = /^(.*) (가장 최근 예측|저녁 6시 예측)\((\d{2})-(\d{2}) (\d{2}):(\d{2})\)$/;
+const OLD_EVENT = / · 2km 안\(([\d.]+k?m)(?: · 걸어서 약 \d+분)?\) · 곱하지 않아요$/;
+export function refreshText(j) {
+  if (!j || typeof j !== 'object') return j;
+  const out = { ...j };
+  const t = j.inputs_from?.today;
+  const m = typeof t === 'string' ? t.match(OLD_TODAY) : null;
+  if (m) {
+    const md = `${Number(m[3])}/${Number(m[4])}`;
+    const today = m[2] === '가장 최근 예측' ? `${m[1]} 가장 최근 예측(${md} ${hourText(Number(m[5]) + Number(m[6]) / 60)})` : `${m[1]} 저녁 6시 예측(${md})`;
+    out.inputs_from = { ...j.inputs_from, today };
+  }
+  if (typeof j.event_line === 'string') out.event_line = j.event_line.replace(OLD_EVENT, ' · $1 거리 · 계산에는 안 넣어요');
+  return out;
+}
+
+// 외식 10업종(서울 상권 추정매출 업종 키 · core.mjs · server.mjs 와 같은 목록)
+export const INDUSTRIES = ['한식음식점', '중식음식점', '일식음식점', '양식음식점', '제과점', '패스트푸드점', '치킨전문점', '분식전문점', '호프-간이주점', '커피-음료'];
 
 export const SRC = {
   selng: '서울 열린데이터광장 · 서울시 상권분석서비스 추정매출-상권(OA-15572) · 점포-상권(OA-15577)',
@@ -37,12 +66,13 @@ export function runSignal(ctx, { st = null, target, ownerRow = null, qOwner = nu
         const { fixed_for: forDev = null, ...j } = JSON.parse(fix.json);
         // 사장님 숫자로 고정한 값은 그 사장님 기기에게만(숫자를 고친 뒤엔 새로 계산) · 예시 값으로 고정한 값은 사장님 없는 요청에만
         const mine = ownerRow ? forDev === ownerRow.device && String(ownerRow.updated_at || '') <= String(fix.fixed_at) : forDev == null;
-        if (mine) return { ...j, fixed_at: fix.fixed_at, now: nowIso };
+        if (mine) return { ...refreshText(j), fixed_at: fix.fixed_at, now: nowIso };
       } catch { /* 깨졌으면 새로 계산 */ }
     }
   }
 
-  const ind = st ? mapIndustry(st.mc, st.sc) : industry;
+  // 업종: 목록 가게면 그 가게 업종 · 없으면 주소로 넘긴 업종 → 사장님이 등록 때 고른 업종(owners.ind · 직접 적은 가게 · 12/18 J12)
+  const ind = st ? mapIndustry(st.mc, st.sc) : (industry || (INDUSTRIES.includes(ownerRow?.ind) ? ownerRow.ind : null));
   const store = st ? { id: String(st.id), nm: st.br ? `${st.nm} ${st.br}` : st.nm, ind, kind: st.kind || null } : { id: null, nm: null, ind, kind: null };
   const { input, meta } = gatherSignalInput({ target, store, owner, date: ymd, ctx });
   const r = computeSignalV2(input);
@@ -63,7 +93,9 @@ export function runSignal(ctx, { st = null, target, ownerRow = null, qOwner = nu
     sources,
     now: nowIso,
     inputs_from: {
-      today: meta.today_from ? `${meta.place} ${meta.today_from}(${String(meta.today_ts).slice(5, 16).replace('T', ' ')})` : null,
+      // 화면 근거 줄에 그대로 나오는 글 — 'latest' 같은 코드 낱말 대신 우리말(12/18 시험 촬영에서 보임)
+      // 12/18 점검: '(12-18 16:00)' → '(12/18 오후 4시)' · 18:00 기록은 '저녁 6시 예측(12/18)'
+      today: todayFromText(meta),
       past_nights: meta.past_dates, weather: meta.weather_from, livepop_dong: meta.livepop_dong,
       demo: !!ctx.clock?.on,
     },

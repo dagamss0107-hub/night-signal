@@ -1,14 +1,31 @@
 <!doctype html>
-<html lang="ko" data-theme="night">
+<html lang="ko" data-theme="night" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
+<style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#0d0f13" data-old="#06080f">
 <title>골목 약속 · 같이 여는 날 · 밤장사 신호등</title>
+<!-- 링크 미리보기(카톡 · 문자 · SNS) — 그림 바꾸면 ?v= 숫자를 올림(카카오가 옛 그림을 기억함) · 12/18 -->
+<meta name="description" content="상인회 골목 약속 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤장사 신호등">
+<meta property="og:title" content="밤장사 신호등 · 불켜는골목">
+<meta property="og:description" content="상인회 골목 약속 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:url" content="https://desktop-ns2ti4d.taile869cc.ts.net/alley">
+<meta property="og:image" content="https://desktop-ns2ti4d.taile869cc.ts.net/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="서울 밤 지도 위 불빛과 밤장사 신호등 이름">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
+<!--flip:look-->   <!-- 디자인 후보 스위치(?look=new 일 때만 · 없으면 아무것도 안 함 · 12/18 J33) -->
+<script src="/guide.js" defer></script>   <!-- 사용 방법 팝업(12/18 J22) -->
 <style>
   /* 상인회 골목 약속(/alley · /alley/{골목키}) — ui.css 토큰 · 부품 그대로(새 색 · 새 글꼴 없음)
      휴대폰 한 줄 → 960px 부터 두 칸(왼쪽 = 좋은 날 · 제안 넣기 / 오른쪽 = 제안된 날 · 내 가게 · 이 골목 가게) */
@@ -18,6 +35,10 @@
   .areas::-webkit-scrollbar { display: none; }
   .areas .chip { flex: none; white-space: nowrap; font-size: 15px; }
   @media (min-width: 960px) { .areas { flex-wrap: wrap; overflow: visible; } }
+  .demand { margin: 2px 4px 14px; display: grid; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
+  .demand p { margin: 0; }
+  .demand b { color: var(--text); }
+  .demand small { display: block; font-size: 14px; }
   .area-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; color: var(--sub); word-break: keep-all; }
   .area-line b { color: var(--text); font-size: 17px; font-weight: 800; }
   .area-line .tick { margin-left: auto; font-size: 14px; white-space: nowrap; }
@@ -81,7 +102,132 @@
   .mem.wait b { color: var(--sub); }
   .mem .lit { color: var(--lamp-ink); border-color: rgba(255, 181, 71, .4); background: rgba(255, 181, 71, .1); }
   .alley-foot { max-width: 1560px; padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+
+  /* ═══ V2 '등불 골목' — 상인회(12/18 22:4x 다시 짬 · 다감님이 뮤즈에서 통과시킨 골목 그림 inbox/muse/design-review/03-alley.html · ?skin=v2 일 때만 · 값은 theme.css 표 변수만)
+     꼴: 골목 이름 줄 → 큰 한 문장 → 몇 곳 켜기로 했는지 → 골목길 양쪽 간판(켜기로 한 가게 = 등불색 · 미정 = 어둡게 · 맨 아래 어두운 간판 하나 = 우리 가게) → 흰 한 줄 → 단추 하나
+         나머지(골목 정보 · 밤 숫자 · 좋은 날 · 제안 넣기)는 그 아래에 칸 없이 줄로. 신호등 색(초록 · 노랑 · 빨강)은 쓰지 않음 · 글 · 숫자 · 출처 · 도구가 잡는 자리는 그대로 */
+  html[data-skin="v2"] main.doc { padding-top: 0; gap: 0; }
+  html[data-skin="v2"] main.doc .doc-grid { margin: 0; }
+  html[data-skin="v2"] .demo-band { position: static; min-height: 0; padding: 0 var(--pad) var(--sp-7); justify-content: flex-start; font-size: var(--fs-cap); font-weight: var(--fw-body); }   /* 시연 표시 = 맨 아래 가장 작은 글 한 줄(alley.js 가 자리를 옮김) */
+  html[data-skin="v2"] .doc-head, html[data-skin="v2"] .proms-wrap > .h2 { position: absolute; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); }   /* 눈에는 안 보이고 화면 읽기에는 읽힘 — 큰 글은 약속 한 문장 하나(약속이 없을 때는 h1 문장이 큰 글로 나옴 · alley.js) */
+  html[data-skin="v2"] .doc-head > .pill { display: none; }
+  html[data-skin="v2"] .v2-pick > summary { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); list-style: none; cursor: pointer; font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--sub); }   /* 골목 고르기 = 글 한 줄 · 누르면 골목 이름들이 펼쳐짐 */
+  html[data-skin="v2"] .v2-pick > summary::-webkit-details-marker { display: none; }
+  html[data-skin="v2"] .v2-pick > summary::after { content: ''; width: var(--sp-2); height: var(--sp-2); margin: 0 0 var(--sp-1) var(--sp-1); border: solid currentColor; border-width: 0 var(--stroke) var(--stroke) 0; transform: rotate(45deg); }
+  html[data-skin="v2"] .v2-pick[open] > summary::after { margin-bottom: calc(-1 * var(--sp-1)); transform: rotate(225deg); }
+  html[data-skin="v2"] .areas { flex-wrap: wrap; gap: 0 var(--sp-5); margin-bottom: var(--sp-4); }
+  html[data-skin="v2"] nav.areas .chip { padding: 0; font-size: var(--fs-body); }   /* 고른 골목 이름이 아래 문장과 같은 왼쪽 선에서 시작하게 */
+  html[data-skin="v2"] .bar .links { gap: var(--sp-4); }
+  html[data-skin="v2"] .bar .links .back { margin: 0 !important; }   /* !important = HTML 에 박힌 여백을 넘기려고 */
+  html[data-skin="v2"] .area-line { gap: var(--sp-1) var(--sp-3); margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: var(--bw) solid var(--line); font-size: var(--fs-cap); }
+  html[data-skin="v2"] .area-line b { font-family: var(--disp); font-weight: var(--fw-disp); font-size: var(--fs-h3); letter-spacing: var(--ls-h3); }
+  html[data-skin="v2"] .area-line .tick { margin-left: 0; font-size: var(--fs-cap); }
+  /* 약속 = 골목 그림(칸 없음) */
+  html[data-skin="v2"] .proms { gap: var(--sp-6); }
+  html[data-skin="v2"] .prom { gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  html[data-skin="v2"] .prom.past { opacity: .7; }
+  html[data-skin="v2"] .prom h3 { font-family: var(--disp); font-weight: var(--fw-disp); font-size: var(--fs-h1c); line-height: var(--lh-snug); letter-spacing: var(--ls-disp); color: var(--text); text-wrap: balance; }
+  @media (min-width: 900px) { html[data-skin="v2"] .prom h3 { font-size: var(--fs-h2); } }   /* 넓은 화면은 두 칸이라 한 단계 작게 — 단추까지 한 화면에 */
+  html[data-skin="v2"] .prom.past h3 { font-size: var(--fs-h3); }
+  html[data-skin="v2"] .prom .when { margin-top: 0; text-align: center; font-size: var(--fs-cap); font-weight: var(--fw-body); color: var(--sub); }
+  html[data-skin="v2"] .prom .cnt { margin-top: var(--sp-2); text-align: left; white-space: normal; font-size: var(--fs-body); font-weight: var(--fw-strong); color: var(--lamp); }
+  html[data-skin="v2"] .prom .cnt b { display: inline-block; margin: 0; font-family: inherit; font-weight: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; text-shadow: none; }
+  html[data-skin="v2"] .prom .when .pill { margin: 0; padding: 0; border: 0; background: none; font-size: inherit; font-weight: inherit; color: var(--trial); }
+  html[data-skin="v2"] .prom .when .pill .dot, html[data-skin="v2"] .prom .when .pill::before { display: none; }
+  html[data-skin="v2"] .prom .cnt b.zero { position: absolute; opacity: 0; pointer-events: none; }   /* 아무도 없을 땐 0 대신 문장만 */
+  html[data-skin="v2"] .prom .cnt .dim { color: var(--sub); font-weight: var(--fw-body); }
+  html[data-skin="v2"] .prom .cnt b.bump { animation: v2bump .6s cubic-bezier(.2, .9, .2, 1.2) 1; }
+  @keyframes v2bump { 0% { transform: scale(1); } 35% { transform: scale(1.4); } 100% { transform: scale(1); } }
+  html[data-skin="v2"] .prom.flash { animation: none; }   /* 판 테두리 대신 간판 하나가 켜짐(아래 v2on) */
+  html[data-skin="v2"] .v2-road { --road: 44px; position: relative; list-style: none; margin: var(--sp-5) 0 0; padding: var(--sp-2) 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--road) minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); }   /* 길 폭 44px = 그림 치수(표 밖) */
+  html[data-skin="v2"] .v2-road::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--road); transform: translateX(-50%); background: var(--bg2); border: solid var(--line); border-width: 0 var(--bw); }
+  html[data-skin="v2"] .v2-road::after { content: ''; position: absolute; top: var(--sp-2); bottom: var(--sp-2); left: 50%; width: var(--stroke); transform: translateX(-50%); background: repeating-linear-gradient(to bottom, var(--lamp) 0 var(--sp-3), transparent var(--sp-3) var(--sp-6)); opacity: .6; }   /* 가운데 점선 */
+  html[data-skin="v2"] .v2-sign { grid-column: 3; display: grid; align-content: start; min-width: 0; min-height: 44px; text-align: left; color: var(--lamp-hot); }   /* 44px = 간판 하나의 세로 자리 */
+  html[data-skin="v2"] .v2-sign:nth-child(odd) { grid-column: 1; text-align: right; }
+  html[data-skin="v2"] .v2-sign:nth-child(even) { margin-top: var(--sp-4); }   /* 양쪽 간판을 엇갈리게 */
+  html[data-skin="v2"] .v2-sign b { line-height: var(--lh-snug); word-break: keep-all; overflow-wrap: anywhere; }
+  html[data-skin="v2"] .v2-sign:nth-child(3n + 2) b { font-size: var(--fs-lead); }   /* 간판 크기가 다 같으면 표처럼 보여서 하나 걸러 한 단계 작게 */
+  html[data-skin="v2"] .v2-sign .sign-sub { line-height: var(--lh-snug); color: var(--sub); }
+  html[data-skin="v2"] .v2-sign .sign-off + .sign-sub, html[data-skin="v2"] .v2-sign .shop-in + .sign-sub { color: var(--mute); }
+  html[data-skin="v2"] .v2-sign button { display: grid; width: 100%; min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+  html[data-skin="v2"] .v2-sign button .sign-off { color: var(--mute); text-decoration: underline dashed var(--lamp); text-decoration-thickness: var(--bw); text-underline-offset: var(--sp-1); }
+  html[data-skin="v2"] .v2-sign .shop-in { width: 100%; min-height: var(--tap); padding: 0; border: 0; border-bottom: var(--stroke) dashed var(--lamp); border-radius: 0; background: none; text-align: inherit; font-size: var(--fs-lead); font-weight: var(--fw-heavy); color: var(--lamp-hot); }
+  html[data-skin="v2"] .v2-sign .shop-in::placeholder { color: var(--mute); opacity: 1; }
+  html[data-skin="v2"] .v2-sign.new { animation: v2on 1s steps(1, end) 1; }
+  @keyframes v2on { 0%, 18%, 36% { color: var(--mute); opacity: .45; } 10%, 28% { color: var(--lamp-hot); opacity: 1; } 50% { color: var(--lamp-hot); opacity: 1; } }   /* 형광등이 깜빡깜빡하다 켜지는 1초 */
+  html[data-skin="v2"] .prom .act { margin-top: var(--sp-3); gap: var(--sp-2); justify-content: center; }
+  html[data-skin="v2"] .prom .hook { margin-top: var(--sp-5); margin-bottom: 0; }
+  html[data-skin="v2"] .prom .under { width: 100%; }
+  html[data-skin="v2"] .prom .msg + .hook { margin-top: var(--sp-2); }
+  html[data-skin="v2"] .prom .under .v2-go { color: var(--text); }
+  html[data-skin="v2"] .prom .act .joined { width: 100%; justify-content: center; font-size: var(--fs-lead); color: var(--lamp); }
+  html[data-skin="v2"] .prom .act .joined::before { display: none; }   /* 초록 동그라미는 사장님 신호에만 */
+  html[data-skin="v2"] .prom .msg { color: var(--sub); text-align: center; }
+  html[data-skin="v2"] .prom .act .msg { width: 100%; }
+  html[data-skin="v2"] .prom .act .msg:empty { display: none; }
+  html[data-skin="v2"] .prom .msg.bad { color: var(--text); font-weight: var(--fw-strong); }
+  html[data-skin="v2"] .empty-box { padding: var(--sp-5) 0; border: 0; border-radius: 0; background: none; }
+  html[data-skin="v2"] .empty-box b { font-family: var(--disp); font-weight: var(--fw-disp); font-size: var(--fs-h1c); line-height: var(--lh-snug); letter-spacing: var(--ls-disp); margin-bottom: var(--sp-3); text-wrap: balance; }
+  html[data-skin="v2"] .prom .act:not(:has(.under)) + .when { margin-top: var(--sp-3); }
+  html[data-skin="v2"] .empty-box + .big { margin-top: 0; }
+  html[data-skin="v2"] .prom.v2-more { padding-top: var(--sp-5); border-top: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .prom.v2-more h3 { font-size: var(--fs-h3); letter-spacing: var(--ls-h3); }
+  html[data-skin="v2"] .v2-names { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin-top: var(--sp-2); }
+  html[data-skin="v2"] .v2-names .sign-on { font-size: var(--fs-body); }
+  html[data-skin="v2"] .v2-join { display: flex; align-items: center; gap: var(--sp-4); width: 100%; }
+  html[data-skin="v2"] .v2-join .shop-in { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 0; border: 0; border-bottom: var(--bw) dashed var(--sub); border-radius: 0; background: none; font: inherit; font-size: var(--fs-body); color: var(--text); }
+  html[data-skin="v2"] .v2-join button { flex: none; min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--fs-body); font-weight: var(--fw-heavy); color: var(--text); text-decoration: underline; text-decoration-color: var(--lamp); text-decoration-thickness: var(--stroke); text-underline-offset: var(--sp-1); }
+  html[data-skin="v2"] .prom.v2-more .under { justify-content: flex-start; }
+  html[data-skin="v2"] .prom.v2-more .joined { width: auto; min-height: 0; font-size: var(--fs-body); }
+  html[data-skin="v2"] .prom.v2-more .msg { text-align: left; }
+  html[data-skin="v2"] .v2-wait { margin: 0; padding: var(--sp-5) 0; font-size: var(--fs-lead); font-weight: var(--fw-strong); color: var(--sub); }
+  html[data-skin="v2"] #proms .skel { display: none; }
+  @media (prefers-reduced-motion: reduce) { html[data-skin="v2"] :is(.v2-sign.new, .prom .cnt b.bump) { animation: none; } }
+  /* 나머지 = 칸 없이 줄 하나로 나눔 */
+  html[data-skin="v2"] .doc-grid .card { padding: var(--sp-5) 0 0; border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  html[data-skin="v2"] .doc-grid .card > .h2 { margin-bottom: var(--sp-2); }
+  /* 밤 숫자 = 왼쪽 이름 · 오른쪽 숫자 한 줄씩(alley.js v2Shape 가 약속 아래로 옮기고 출처를 접음) */
+  html[data-skin="v2"] #demand { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: var(--sp-3) 0 0; }
+  html[data-skin="v2"] #demand.hidden { display: none; }
+  html[data-skin="v2"] #demand p { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: var(--sp-3); min-width: 0; min-height: var(--tap); border-bottom: var(--bw) solid var(--line); }
+  html[data-skin="v2"] #demand p:last-child { border-bottom: 0; }
+  html[data-skin="v2"] #demand p b { font-size: var(--fs-lead); font-weight: var(--fw-heavy); white-space: nowrap; color: var(--text); }
+  html[data-skin="v2"] #demand .v2-lab { font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--sub); word-break: keep-all; }
+  html[data-skin="v2"] .v2-src { margin: 0; font-size: var(--fs-cap); color: var(--sub); }
+  html[data-skin="v2"] .v2-src.hidden { display: none; }
+  html[data-skin="v2"] .v2-src > summary { min-height: var(--tap); display: inline-flex; align-items: center; cursor: pointer; list-style: none; font-weight: var(--fw-body); text-decoration: underline; text-decoration-thickness: var(--bw); text-underline-offset: var(--sp-1); }
+  html[data-skin="v2"] .v2-src > summary::-webkit-details-marker { display: none; }
+  html[data-skin="v2"] .v2-src ul { margin: var(--sp-2) 0 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-2); line-height: var(--lh-body); word-break: keep-all; }
+  html[data-skin="v2"] #myShop:has(#shop) { display: none; }   /* 이름을 모를 땐 간판 위 이름 칸 하나만(J25) */
+  /* 좋은 날 = 날짜 + 점수 + 이유 한 줄 */
+  html[data-skin="v2"] .days { gap: 0; }
+  html[data-skin="v2"] .day { gap: var(--sp-1); padding: var(--sp-4) 0; border: 0; border-bottom: var(--bw) solid var(--line); border-radius: 0; background: none; }
+  html[data-skin="v2"] .day:last-child { border-bottom: 0; }
+  html[data-skin="v2"] .day .top b { font-family: var(--disp); font-weight: var(--fw-disp); font-size: var(--fs-h3); letter-spacing: var(--ls-h3); color: var(--text); }
+  html[data-skin="v2"] .day .top span { font-size: var(--fs-cap); font-weight: var(--fw-body); color: var(--sub); }
+  html[data-skin="v2"] .day p { font-size: var(--fs-body) !important; line-height: var(--lh-snug) !important; color: var(--sub); }   /* !important = 위 원래 칸의 !important 를 넘기려고 */
+  html[data-skin="v2"] .day .v2-src .evs { margin: var(--sp-2) 0; gap: var(--sp-2); }
+  html[data-skin="v2"] .day .evs .pill { border-radius: var(--r); }
+  html[data-skin="v2"] .day { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-4); }
+  html[data-skin="v2"] .day > .top, html[data-skin="v2"] .day > p, html[data-skin="v2"] .day > .v2-src[open] { flex: 1 0 100%; }
+  html[data-skin="v2"] .days .day > .btn { min-height: var(--tap); padding: 0; border: 0; background: none; font-size: var(--fs-body); font-weight: var(--fw-heavy); color: var(--text); text-decoration: underline; text-decoration-color: var(--lamp); text-decoration-thickness: var(--stroke); text-underline-offset: var(--sp-1); }   /* 둘째 행동은 상자 없이 글로 */
+  html[data-skin="v2"] .day > .btn, html[data-skin="v2"] .day > .pill { order: 1; margin-top: var(--sp-1); }
+  html[data-skin="v2"] .days .day > .pill .dot { display: none; }
+  html[data-skin="v2"] .day > .v2-src { order: 2; }
+  /* 제안 넣기 = 날짜 + 단추 */
+  html[data-skin="v2"] #make .field:has(#by), html[data-skin="v2"] #make .field:has(#title) { display: none; }   /* 제안하는 곳 · 한 줄 제안은 기억한 값 · 빈 값 기본 글을 씀 */
+  html[data-skin="v2"] #make .form2 { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  html[data-skin="v2"] #make .field { margin-bottom: 0; }
+  html[data-skin="v2"] #make .btn { width: 100%; background: var(--card2); color: var(--text); border: 0; }   /* 크게 칠한 단추는 화면에 하나(우리 가게도 켜기) */
+  /* 이 골목 가게 */
+  html[data-skin="v2"] .mem { border-bottom: var(--bw) solid var(--line); }
+  html[data-skin="v2"] .mem .lit { background: none; border-color: var(--lamp); color: var(--lamp); }
+  html[data-skin="v2"] .inl { color: var(--lamp-ink); }
+  html[data-skin="v2"] .formula > summary { font-weight: var(--fw-strong); }
+  html[data-skin="v2"] .alley-foot { padding-bottom: var(--sp-4); line-height: var(--lh-body); word-break: keep-all; }
+  @media (min-width: 960px) { html[data-skin="v2"] .doc-grid.two { gap: var(--sp-9); } html[data-skin="v2"] .doc-grid .stack-y:last-child > .card:first-child, html[data-skin="v2"] .doc-grid .stack-y:last-child > .card.hidden + .card { border-top: 0; padding-top: 0; } }
 </style>
+<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
 </head>
 <body>
 <div class="sky"></div>
@@ -89,20 +235,21 @@
 <header class="bar">
   <a class="brand" href="/?nointro"><span class="mark lampmark"><i></i><i class="on"></i><i></i></span>밤장사 신호등</a>
   <nav class="links" aria-label="돌아가기">
-    <a class="back" href="/owner" id="backOwner">사장님 화면</a>
+    <a class="back" href="/owner" id="backOwner">‹ 오늘 밤 신호</a>
     <a class="back" href="/?nointro" id="back">‹ 처음으로</a>
   </nav>
 </header>
 
 <main class="doc wide">
   <div class="doc-head">
-    <span class="pill lamp"><span class="dot"></span>상인회 · 골목 약속</span>
+    <span class="pill lamp"><span class="dot"></span>상인회 · 골목 약속</span> <button class="back nh-guide-btn" type="button" style="margin-left:6px;vertical-align:middle" data-guide="here" aria-haspopup="dialog">사용 방법</button>
     <h1 style="margin-top:12px">혼자 켜면 한 집, 같이 켜면 골목이에요</h1>
-    <p>상인회가 '같이 여는 날'을 제안하면 가게가 [참여]를 눌러요. 몇 곳이 같이 여는지 이 화면에서 바로 보여요.</p>
+    <p>상인회가 '같이 여는 날'을 제안하면 가게가 [우리 가게도 참여]를 눌러요. 몇 곳이 같이 여는지 이 화면에서 바로 보여요.</p>
   </div>
 
   <nav class="areas" id="areas" aria-label="골목 고르기"><span class="skel" style="width:60%;height:44px"></span></nav>
   <div class="area-line" id="areaLine" aria-live="polite"></div>
+  <div class="demand hidden" id="demand" aria-label="이 골목의 밤"></div>
 
   <div class="doc-grid two">
     <div class="stack-y">
@@ -148,7 +295,7 @@
 </main>
 
 <p class="foot alley-foot">출처: 좋은 날 = 서울 열린데이터광장(서울시 상권분석서비스 추정매출-상권 요일별 21~24시 외식 매출 · 서울시 문화행사 정보) · 가게 = 공공데이터포털(소상공인 상가(상권)정보) · 참여 = 사장님이 누른 기록<br>
-추천은 공개된 점수 식으로 고르고 생성형 AI 로 숫자를 만들지 않아요 · '내 가게 매출 예측'이 아니라 '이 골목 평소 밤 대비' 어림이에요 · Claude Code(Anthropic)로 만들었어요 · 팀 불켜는골목</p>
+추천은 공개된 점수 식으로 고르고 생성형 AI가 숫자를 만들지 않아요 · Claude Code(Anthropic)로 만들었어요 · 팀 불켜는골목</p>
 
 <noscript><p style="padding:2rem">이 화면은 자바스크립트가 필요해요 · <a href="/">처음으로</a></p></noscript>
 <script src="/common.js"></script>

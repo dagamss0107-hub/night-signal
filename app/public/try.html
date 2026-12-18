@@ -1,13 +1,30 @@
 <!doctype html>
-<html lang="ko" data-theme="night">
+<html lang="ko" data-theme="night" data-page="paper" data-skin="v2">
 <head>
 <meta charset="utf-8">
+<script>/* 새 판(v2) 미리 보기 고리 — ?skin=v2 를 한 번 열면 이 기기에서 새 판 · ?skin=old 로 끔 · 표시가 없으면 지금 판 그대로 */try{var d=document.documentElement,s=localStorage,q=location.search;/[?&]skin=v2\b/.test(q)&&s.setItem('nh.skin','v2');/[?&]skin=old\b/.test(q)&&s.setItem('nh.skin','old');var k=s.getItem('nh.skin');k==='v2'&&d.setAttribute('data-skin','v2');k==='old'&&d.removeAttribute('data-skin')}catch(e){}</script>
+<style>/* 화면 넘어갈 때 부드럽게 — 맨 위에 둬야 늘 돎(ui.css 끝 설명) */@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080f">
+<meta name="theme-color" content="#f6f1e7" data-old="#06080f">
 <title>체험 · 사장님이 되어 오늘 밤 불 켜 보기 · 밤장사 신호등</title>
+<!-- 링크 미리보기(카톡 · 문자 · SNS) — 그림 바꾸면 ?v= 숫자를 올림(카카오가 옛 그림을 기억함) · 12/18 -->
+<meta name="description" content="1분 체험 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="밤장사 신호등">
+<meta property="og:title" content="밤장사 신호등 · 불켜는골목">
+<meta property="og:description" content="1분 체험 — 저녁 6시, 오늘 밤 한 시간 더 열면 남는지 골목 사장님께 알려 주는 연장영업 신호등">
+<meta property="og:url" content="https://desktop-ns2ti4d.taile869cc.ts.net/try">
+<meta property="og:image" content="https://desktop-ns2ti4d.taile869cc.ts.net/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="서울 밤 지도 위 불빛과 밤장사 신호등 이름">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/ui.css">
+<script src="/guide.js" defer></script>
+<script src="/lib/feedback.js" defer></script>   <!-- 체험 끝 한마디 남기기(12/18 J28) -->   <!-- 사용 방법 팝업(12/18 J22) -->
 <style>
 /* 체험 입구(/try) — QR 로 들어온 휴대폰마다 성수 가게 1곳 · 허락 창 0 · 설치 안내 0 */
 .wrap { max-width: 560px; padding: 12px 16px 28px; }
@@ -36,6 +53,18 @@ details.why3 p { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .done b { display: block; font-size: 22px; font-weight: 850; letter-spacing: -.03em; line-height: 1.3; word-break: keep-all; }
 .done span { display: block; font-size: 16px; color: var(--text); margin-top: 6px; word-break: keep-all; }
 .done .linkrow { justify-content: center; margin-top: 6px; }
+.done .btn.go { margin-top: 14px; }   /* 켠 뒤 가장 먼저 누를 곳 = 손님 지도에서 내 불 보기(12/18 J4) */
+/* 테스트 매장 한 줄 · 끝 화면 '어떤 기능이 있나'(12/18 다감님 18:03) */
+.test-note { margin: 2px 4px 6px; font-size: 14px; font-weight: 750; color: #d3c3ff; word-break: keep-all; }
+.test-note b { color: var(--text); }
+.done .feats { margin: 14px 0 0; padding: 12px 14px; display: grid; gap: 8px; text-align: left; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
+.done .feats h3 { font-size: 15px; font-weight: 800; color: var(--sub); margin: 0 0 2px; }
+.done .feats ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.done .feats li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.45; word-break: keep-all; }
+.done .feats li i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #1b1203; background: var(--lamp); }
+.done .next2 { display: grid; gap: 8px; margin-top: 14px; }
+.done .next2 .btn { margin: 0; }
+.done .stage-note { display: block; margin-top: 10px; font-size: 14px; color: var(--sub); word-break: keep-all; }
 .empty { margin-top: 12px; padding: 20px 18px; text-align: center; }
 .empty b { display: block; font-size: 20px; font-weight: 850; margin-bottom: 6px; }
 .empty span { color: var(--sub); font-size: 15px; word-break: keep-all; }
@@ -67,17 +96,138 @@ details.why3 p { font-size: 14px; color: var(--sub); margin-top: 8px; }
   .cta .in { max-width: none; }
   .pad-bottom { display: none; }
 }
+/* ════ V3 1분 체험 — 통과본 사장님 화면(02)과 같은 문법(12/18 밤) ════
+   첫 화면 한 장: 누구 가게인지 한 줄 · 신호등 하나 · 한 문장 · 예상치 · 근거 두 줄 · 큰 단추 하나 · 다른 가게 작은 글 / 켠 뒤 = 간판이 켜진 사진
+   전부 html[data-skin="v2"] 뒤 · 값은 theme.css 변수 · 새 판에서만 생기는 자리(#v2sub · #duo · #litSay · .v2pic)는 try.js v2Init
+   지키는 자리: #lamp · #headline · #openBtn · #done · .skel */
+html[data-skin="v2"] body { overflow-x: clip; color-scheme: light; }
+html[data-skin="v2"] main.wrap { display: block; max-width: none; padding: 0 var(--pad) var(--sp-8); }
+html[data-skin="v2"] body, html[data-skin="v2"] .hero { --lamp-ink: var(--ink); }   /* 종이 위 강조 글 = 먹색 */
+html[data-skin="v2"] .pad-bottom { display: none; }
+/* ── 첫 화면 한 장 ── */
+html[data-skin="v2"] .tc-b { position: relative; display: flex; flex-direction: column; min-height: calc((100vh - var(--hdr, 52px)) / var(--zm, 1)); min-height: calc((100svh - var(--hdr, 52px)) / var(--zm, 1)); }
+html[data-skin="v2"] .tc-b:has(#hero.hidden) { display: none; }
+html[data-skin="v2"] #hero { flex: 1; display: flex; flex-direction: column; margin: 0; padding: 0; background: none; text-align: center; }
+html[data-skin="v2"] #hero.hidden { display: none; }
+html[data-skin="v2"] .lead-q { margin: var(--sp-3) 0 0; font-size: var(--fs-body); font-weight: 600; line-height: var(--lh-snug); color: var(--sub); text-align: center; }
+html[data-skin="v2"] .lead-q b { font-weight: 800; color: var(--text); }
+html[data-skin="v2"] #lamp { flex-direction: column; align-items: center; width: 84px; margin: auto auto 0; padding: 14px 0; border-radius: 42px; gap: var(--sp-3); transform: none; }   /* 84 · 14 · 42px = 통과본 신호등 치수 */
+html[data-skin="v2"] #hero .headline { margin: var(--sp-7) 0 0; font-size: var(--fs-h1c); text-align: center; word-break: keep-all; }
+html[data-skin="v2"] #hero .headline em { color: inherit; font-style: normal; }
+html[data-skin="v2"] #hero .skel, html[data-skin="v2"] .shop .skel { background: var(--card2); }
+html[data-skin="v2"] :is(#bignum, #tags, #greyline) { display: none; }
+html[data-skin="v2"] #v2sub { margin: var(--sp-6) 0 0; font-size: var(--fs-body); line-height: var(--lh-snug); }
+html[data-skin="v2"] #v2sub .k { display: block; color: var(--sub); font-weight: 600; }
+html[data-skin="v2"] #v2sub b { display: block; margin: var(--sp-1) 0; font-family: var(--numf); font-size: var(--fs-num-l); font-weight: 800; line-height: 1.2; letter-spacing: -.05em; color: var(--sig-ink); }
+html[data-skin="v2"] #v2sub .w { display: block; font-size: var(--fs-cap); color: var(--sub); }
+html[data-skin="v2"] .duo { margin-top: auto; padding-top: var(--sp-6); }
+html[data-skin="v2"] .duo > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--sp-3); min-height: 52px; padding: var(--sp-2) 0; border-top: var(--bw) solid var(--line); font-size: var(--fs-body); text-align: left; }
+html[data-skin="v2"] .duo span { color: var(--sub); }
+html[data-skin="v2"] .duo strong { margin-left: auto; font-weight: 700; }
+/* 큰 단추 하나 + 작은 글 */
+html[data-skin="v2"] .tc-b .cta { position: sticky; bottom: 0; left: auto; right: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-6); padding: var(--sp-3) 0 max(var(--sp-2), env(safe-area-inset-bottom)); background: var(--bg); }
+html[data-skin="v2"] .tc-b .cta.hidden { display: none; }
+html[data-skin="v2"] .cta::before { display: none; }
+html[data-skin="v2"] .tc-b .cta :is(.in, .pair) { display: contents; }
+html[data-skin="v2"] #openBtn { order: 0; flex: 0 0 100%; min-height: 60px; background: var(--ink); color: #fff; border: 0; }
+html[data-skin="v2"]:not(.lit) body:is(.wait, .stop) #openBtn { background: none; color: var(--text); border: var(--bw) solid var(--text); }   /* 문장이 "닫으세요"면 여는 단추는 테두리만 */
+html[data-skin="v2"] .swap-link { order: 1; min-height: var(--tap); padding: 0 var(--sp-2); font-size: var(--fs-body); font-weight: 600; color: var(--sub); text-decoration: none; }
+html[data-skin="v2"] .swap-link.hidden { display: none; }
+html[data-skin="v2"] .tc-b .cta .note { order: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--sp-6); min-height: var(--tap); margin: 0; font-size: var(--fs-cap); text-align: center; }
+html[data-skin="v2"] .tc-b .cta .note:empty { display: none; }
+html[data-skin="v2"] .tc-b .cta .note a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--fs-body); font-weight: 600; color: inherit; text-decoration: none; }
+html[data-skin="v2"] [data-demo-slot] { padding: 0 0 var(--sp-3); }
+/* ── 켠 뒤: 간판이 탁 켜짐 ── */
+html[data-skin="v2"] :is(.v2pic, .v2cap, .litsay) { display: none; }
+html[data-skin="v2"] .v2pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+html[data-skin="v2"] .v2pic .on { opacity: 0; }
+html[data-skin="v2"].lit .v2pic .on { opacity: 1; }
+html[data-skin="v2"].litnow .v2pic .on { animation: v2kyeo .6s both; }
+@keyframes v2kyeo { 0% { opacity: 0; } 20% { opacity: 1; } 36% { opacity: .2; } 56%, 100% { opacity: 1; } }
+html[data-skin="v2"] .litsay .t { font-size: var(--fs-h1c); font-weight: 800; line-height: var(--lh-disp); letter-spacing: var(--ls-disp); }
+html[data-skin="v2"] .litsay p + p { margin-top: var(--sp-2); font-size: var(--fs-lead); }
+html[data-skin="v2"] .v2cap { margin: 0; font-size: var(--fs-cap); font-weight: 600; color: #F6F1E7; text-shadow: 0 1px 2px #0D0F13; }   /* 사진 위 글 = 종이색 · 그늘 1px */
+@media (max-width: 959px) {
+  html[data-skin="v2"].lit .v2pic { display: block; position: absolute; top: calc(-1 * var(--hdr, 52px)); bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; background: #0D0F13; }
+  html[data-skin="v2"].lit .v2pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13, 15, 19, .55) 0, rgba(13, 15, 19, 0) 16%, rgba(13, 15, 19, 0) 46%, rgba(13, 15, 19, .82) 70%, #0D0F13 88%); }   /* 글 자리만 밤색으로 스며듦 */
+  html[data-skin="v2"].lit :is(#lamp, #hero .headline, #v2sub, #duo, .lead-q) { display: none; }
+  html[data-skin="v2"].lit .bar { background: none; } html[data-skin="v2"].lit .bar :is(.brand, .back) { color: #F6F1E7; }
+  html[data-skin="v2"].lit .v2cap { display: block; position: absolute; top: 0; right: 0; z-index: 1; }
+  html[data-skin="v2"].lit :is(#hero, .tc-b .cta, [data-demo-slot]) { position: relative; z-index: 1; }
+  html[data-skin="v2"].lit .litsay { display: block; margin-top: auto; padding-bottom: var(--sp-3); text-align: left; color: #F6F1E7; }
+  html[data-skin="v2"].lit .tc-b .cta { background: none; }
+  html[data-skin="v2"].lit #openBtn { background: var(--lamp); color: var(--ink); }
+  html[data-skin="v2"].lit .tc-b .cta .note, html[data-skin="v2"].lit #demoBand { color: #CFC6B6; }   /* 밤 위 보조 글 */
+}
+/* ── 아래로 내린 것: 윗선 하나로만 나눔 ── */
+html[data-skin="v2"] .tc-a2 > * { margin: 0; }
+html[data-skin="v2"] details.why3 { margin: 0; border-top: var(--bw) solid var(--line); }
+html[data-skin="v2"] details.why3 summary { justify-content: space-between; min-height: 60px; font-size: var(--fs-body); font-weight: 700; color: var(--text); }
+html[data-skin="v2"] details.why3 summary::after { margin-right: var(--sp-1); }
+html[data-skin="v2"] details.why3 ol { list-style: none; margin: 0; padding: 0; gap: 0; font-size: var(--fs-body); line-height: var(--lh-body); }
+html[data-skin="v2"] details.why3 ol li { padding: var(--sp-3) 0; border-top: var(--bw) solid var(--line); }
+html[data-skin="v2"] details.why3 p { margin: var(--sp-3) 0 var(--sp-5); }
+html[data-skin="v2"] .done { padding: var(--sp-7) 0 var(--sp-5); border: 0; border-top: var(--bw) solid var(--line); border-radius: 0; background: none; text-align: left; }
+html[data-skin="v2"] .done.hidden { display: none; }
+html[data-skin="v2"] .done > :is(b, span, .next2, .stage-note) { display: none; }   /* 첫 화면(켜진 간판)이 이미 말한 것 */
+html[data-skin="v2"] .done .feats { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+html[data-skin="v2"] .done .feats h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-h3); font-weight: 800; color: var(--text); }
+html[data-skin="v2"] .done .feats ol { gap: 0; }
+html[data-skin="v2"] .done .feats li { display: block; padding: var(--sp-4) 0; border-top: var(--bw) solid var(--line); font-size: var(--fs-body); line-height: var(--lh-body); }
+html[data-skin="v2"] .done .feats li i { display: none; }
+html[data-skin="v2"] .done .feats li span { display: block; margin: 0; font-size: var(--fs-body); }
+html[data-skin="v2"] .done .feats .more { display: flex; font-weight: 700; color: var(--text); text-decoration-thickness: var(--bw); text-underline-offset: var(--sp-1); }
+html[data-skin="v2"] .tc-a2 .shop { padding: var(--sp-5) 0; }
+html[data-skin="v2"] .shop .nm { font-size: var(--fs-h3); font-weight: 800; letter-spacing: var(--ls-h3); line-height: var(--lh-snug); }
+html[data-skin="v2"] .shop .kind { margin-top: var(--sp-1); font-size: var(--fs-body); }
+html[data-skin="v2"] .shop .chips { gap: var(--sp-4); margin-top: var(--sp-2); }
+html[data-skin="v2"] .tc-a2 :is(.test-note, .small-note, .bar-warn) { margin: 0 0 var(--sp-3); font-size: var(--fs-cap); font-weight: 500; line-height: var(--lh-body); color: var(--sub); text-align: left; }
+html[data-skin="v2"] .tc-a2 .test-note { padding-top: var(--sp-5); border-top: var(--bw) solid var(--line); }
+html[data-skin="v2"] .empty { padding: 24vh 0 0; border: 0; text-align: center; }   /* 나눠 줄 가게가 없을 때 — 화면 가운데쯤 */
+html[data-skin="v2"] .empty.hidden { display: none; }
+html[data-skin="v2"] .empty b { font-size: var(--fs-h2s); font-weight: 800; letter-spacing: var(--ls-disp); }
+html[data-skin="v2"] .empty span { font-size: var(--fs-body); }
+html[data-skin="v2"] .btn.ghost { border-color: var(--line); }
+html[data-skin="v2"] :focus-visible { outline: var(--stroke) solid var(--ink); outline-offset: var(--sp-1); }
+html[data-skin="v2"] :is(.swap-link, summary, .note a):active { opacity: .6; }
+/* 낮은 화면(아이폰 사파리 주소 줄 뺀 높이) — 신호등과 틈만 줄여 단추까지 한 장에 */
+@media (max-height: 800px) {
+  html[data-skin="v2"] #lamp { width: 64px; padding: 10px 0; gap: var(--sp-2); } html[data-skin="v2"] #lamp i { width: 36px; height: 36px; }   /* 같은 비율로 4분의 3 */
+  html[data-skin="v2"] #hero .headline { margin-top: var(--sp-5); } html[data-skin="v2"] #v2sub { margin-top: var(--sp-4); }
+  html[data-skin="v2"] .duo { padding-top: var(--sp-3); } html[data-skin="v2"] .duo > div { min-height: var(--tap); padding: var(--sp-1) 0; }
+}
+@media (max-height: 670px) {
+  html[data-skin="v2"] .lead-q { margin-top: 0; }
+  html[data-skin="v2"] #lamp { width: 52px; padding: var(--sp-2) 0; gap: var(--sp-1); } html[data-skin="v2"] #lamp i { width: 30px; height: 30px; }
+  html[data-skin="v2"] #hero .headline { margin-top: var(--sp-4); } html[data-skin="v2"] #v2sub { margin-top: var(--sp-3); }
+  html[data-skin="v2"] #openBtn { min-height: var(--btn); }
+}
+/* 넓은 화면 = 왼쪽 절반 간판 사진 · 오른쪽 종이 440px(사장님 화면과 같음) */
+@media (min-width: 960px) {
+  html[data-skin="v2"] .v2pic { display: block; position: fixed; left: 0; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+  html[data-skin="v2"] .v2cap { display: block; position: fixed; left: var(--sp-6); bottom: var(--sp-5); z-index: 1; }
+  html[data-skin="v2"] :is(.demo-band:not(.at-end), header.bar, main.wrap) { width: 440px; max-width: none; margin: 0 calc(25% - 220px) 0 auto; padding-left: 0; padding-right: 0; }
+  html[data-skin="v2"] .lead-q { order: -3; } html[data-skin="v2"] #lamp { order: -2; } html[data-skin="v2"] .litsay { order: -1; }
+  html[data-skin="v2"].lit #hero .headline { display: none; }
+  html[data-skin="v2"].lit .litsay { display: block; margin-top: var(--sp-7); }
+}
+@media (min-width: 1700px) { html[data-skin="v2"] { --zm: 1.18; } }   /* ui.css 의 넓은 화면 확대 배율과 짝 */
+@media (min-width: 2300px) { html[data-skin="v2"] { --zm: 1.45; } }
+@media (prefers-reduced-motion: reduce) { html[data-skin="v2"].litnow .v2pic .on { animation: none; } }
 </style>
+<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
 </head>
 <body class="grey">
 <div class="sky"></div>
 <div class="demo-band" id="demoBand">체험 · 시연 데이터</div>
 <header class="bar">
   <a class="brand" href="/"><span class="mark"><i></i><i></i><i class="on"></i></span>밤장사 신호등<small>불켜는골목</small></a>
+  <button class="back nh-guide-btn" type="button" data-guide="here" aria-haspopup="dialog">사용 방법</button>
 </header>
 
 <main class="wrap">
  <div class="tc-a1">
+  <p class="test-note" id="testNote">번호 확인 없이 테스트 매장으로 써 보는 중이에요</p>
   <p class="lead-q" id="leadQ">오늘 밤만 이 가게 사장님이에요 · 한 시간 더 열지 신호를 보고 정해 보세요</p>
 
   <section class="card shop" id="shop" aria-label="체험 가게">
@@ -95,9 +245,9 @@ details.why3 p { font-size: 14px; color: var(--sub); margin-top: 8px; }
     <p class="greyline hidden" id="greyline"></p>
     <div class="tags" id="tags"></div>
     <details class="why3 hidden" id="why">
-      <summary>근거 3줄 보기</summary>
+      <summary>근거 세 줄 보기</summary>
       <ol id="lines"></ol>
-      <p>숫자는 공개된 식으로 계산하고 문장은 정해 둔 틀로 만들어요 · '내 가게 매출 예측'이 아니라 '이 골목 평소 밤 대비 오늘 밤' 어림이에요</p>
+      <p>숫자는 공개된 식으로 계산하고 문장은 정해 둔 틀로 만들어요 · '내 가게 매출 예측'이 아니라 '상권의 평소 밤 대비 오늘 밤' 어림이에요</p>
     </details>
   </section>
 
@@ -107,9 +257,10 @@ details.why3 p { font-size: 14px; color: var(--sub); margin-top: 8px; }
         <button class="swap-link" id="swapBtn" type="button">다른 가게</button>
         <button class="btn" id="openBtn" type="button">엽니다</button>
       </div>
-      <p class="note" id="ctaNote">누르면 무대 지도에 이 가게 불이 켜져요</p>
+      <p class="note" id="ctaNote">누르면 손님 지도와 무대 화면에 이 가게 불이 켜져요</p>
     </div>
   </div>
+  <p data-demo-slot></p>   <!-- 새 판에서만 시연 표시(#demoBand)가 이리로 옮겨 옴(guide.js) -->
  </div>
 
  <div class="tc-a2">
