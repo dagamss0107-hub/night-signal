@@ -35,6 +35,7 @@
   };
   // 새 판(html data-skin="v2" · 통과본 12/18 22:30) = 짧은 문장 · 작은 노란 제목 없음 · 모양은 theme.css 5절
   const V2 = document.documentElement.getAttribute('data-skin') === 'v2';
+  if (V2) { const t = document.createElement('script'); t.src = '/lib/tabbar.js?v=1'; document.head.append(t); }   // 아래 메뉴 줄(12/19) — 어느 화면에 나올지는 그 파일이 정함
   if (V2) {
     const moveDemo = () => { const b = document.getElementById('demoBand'), t = document.querySelector('[data-demo-slot]'); if (b && t && !t.contains(b)) { t.appendChild(b); b.classList.add('at-end'); } };   // 시연 표시 = 화면 맨 아래 작은 글(theme.css 머리줄 절)
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moveDemo, { once: true }); else moveDemo();

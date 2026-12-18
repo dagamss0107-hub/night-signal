@@ -45,7 +45,7 @@ html[data-skin="v2"] .hero2 .vid { position: absolute; inset: 0; z-index: 2; wid
 html[data-skin="v2"] .hero2.map-on .vid { clip-path: circle(0% at var(--cx, 50%) var(--cy, 50%)); }
 /* 시장 골목 다섯 장(기본 · 다감님 12/19 "첫 화면도 시장 골목으로 바꾸자") — 구도가 같은 사진을 겹쳐 놓고 차례로 드러냄 · 낮은 화면에서는 등불 → 웃는 손님 쪽으로 천천히 내려다봄
    1 꺼진 빈 골목 → 2 큰 등불(탁 · 0.6초) → 3 가게 → 4 손님 서넛 → 5 웃는 손님으로 가득 · 때 = --t(초) · 그림만 갈 때는 /media/market-1~5.webp 를 같은 이름으로 덮고 맨 아래 MARKET_V 를 올림 */
-html[data-skin="v2"] .hero2.market { --ph: 177.78vw; --pan: min(0px, calc(100svh - var(--txt) - 134vw)); --txt: 300px; background: #070A0E url('/media/market-1.webp?v=4') 50% 0 / 100% auto no-repeat; }   /* 177.78vw = 9:16 사진 제 높이 · --txt = 문장부터 맨 아래까지 글 높이 + 12 · 134vw = 사진 속 웃는 얼굴 아래 끝(높이의 75.5%) → 얼굴이 문장에 안 가리게 올림 */
+html[data-skin="v2"] .hero2.market { --ph: 177.78vw; --pan: min(0px, calc(100svh - var(--txt) - 134vw)); --txt: 332px; background: #070A0E url('/media/market-1.webp?v=4') 50% 0 / 100% auto no-repeat; }   /* 177.78vw = 9:16 사진 제 높이 · --txt = 문장부터 맨 아래까지 글 높이 + 12 · 134vw = 사진 속 웃는 얼굴 아래 끝(높이의 75.5%) → 얼굴이 문장에 안 가리게 올림 */
 html[data-skin="v2"] .hero2.market video.vid { display: none; }
 html[data-skin="v2"] .hero2 .stack { overflow: hidden; background: #070A0E; }
 html[data-skin="v2"] .stack .roll { position: absolute; left: 0; right: 0; top: 0; height: var(--ph); }
@@ -55,19 +55,34 @@ html[data-skin="v2"] .stack.run img { animation: mk-in 1.4s cubic-bezier(.3, .1,
 html[data-skin="v2"] .stack.run img:first-child { animation: none; }
 html[data-skin="v2"] .stack.run img:nth-child(2) { animation: nh-on .6s var(--t) both; }   /* 등불은 켜지는 빛 공통(theme.css 7절) */
 html[data-skin="v2"] .stack.run .roll { animation: mk-pan 5s cubic-bezier(.45, 0, .25, 1) 3.6s both; }
+html[data-skin="v2"] .stack::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: min(112px, calc(var(--pan) * -1)); background: linear-gradient(rgba(7, 10, 14, .9) 0, rgba(7, 10, 14, .8) 40%, rgba(7, 10, 14, 0) 100%); opacity: 0; }   /* 윗줄 어둠막(손님 화면과 같은 결) = 그림을 위로 올린 화면에서만 · 올린 만큼 · 흰 간판이 서비스 이름 뒤로 오기 때문 · 등불이 보이는 화면(안 올림)은 높이 0 */
+html[data-skin="v2"] .stack.run::after { animation: mk-in 1.4s ease 5.1s both; } html[data-skin="v2"] .stack.end::after { opacity: 1; }
 html[data-skin="v2"] .stack.end img { opacity: 1; } html[data-skin="v2"] .stack.end .roll { transform: translateY(var(--pan)); }
 @keyframes mk-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mk-pan { from { transform: none; } to { transform: translateY(var(--pan)); } }
-html[data-skin="v2"] .hero2.market:not(.map-on) .shade { background: linear-gradient(to bottom, rgba(4, 7, 11, .5) 0, rgba(4, 7, 11, 0) 14%, rgba(4, 7, 11, 0) calc(100% - 336px), rgba(4, 7, 11, .62) calc(100% - 280px), rgba(4, 7, 11, .9) calc(100% - 220px), #070A0E calc(100% - 160px)); }   /* 어둠막 = 문장이 시작하는 자리부터(웃는 얼굴에는 안 걸리게) */
+html[data-skin="v2"] .hero2.market:is(:not(.map-on), .skyon) .shade { background: linear-gradient(to bottom, rgba(4, 7, 11, .5) 0, rgba(4, 7, 11, 0) 14%, rgba(4, 7, 11, 0) calc(100% - 368px), rgba(4, 7, 11, .62) calc(100% - 312px), rgba(4, 7, 11, .9) calc(100% - 252px), #070A0E calc(100% - 192px)); }   /* 어둠막 = 문장이 시작하는 자리부터(웃는 얼굴에는 안 걸리게) */
 html[data-skin="v2"] .hero2 .map2 { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; opacity: 0; }
 html[data-skin="v2"] .hero2.map-ready .map2 { opacity: 1; }
+/* 올라가기 세 단(시장 골목 → 불 하나 → 하늘에서 본 서울 골목 → 서울의 밤 + 숫자) = /lib/rise.js · 켜는 낱말은 아래 스크립트의 SKY */
+html[data-skin="v2"] .hero2.skyon .map2 { display: none; }
+html[data-skin="v2"] .hero2.skyon .rise { z-index: 1; }
+html[data-skin="v2"] .hero2.skyon .vid, html[data-skin="v2"] .hero2.skyon.map-on .vid { clip-path: none; transition: none; }
+html[data-skin="v2"] .hero2.skyon.map-on .shade { transition: opacity .35s .42s; } html[data-skin="v2"] .hero2.skyon.map-on .shade { opacity: 0; }
 html[data-skin="v2"] .hero2 .shade { position: absolute; inset: 0; z-index: 3; background: linear-gradient(to bottom, rgba(4, 7, 11, .5) 0, rgba(4, 7, 11, 0) 22%, rgba(4, 7, 11, 0) 44%, rgba(4, 7, 11, .72) 66%, rgba(4, 7, 11, .95) 88%); }   /* 글 자리(위 · 아래)만 어둡게 */
 html[data-skin="v2"] .hero2 .in { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 0 var(--pad) max(var(--sp-3), env(safe-area-inset-bottom)); }
 html[data-skin="v2"] .hero2 h1 { font-size: var(--fs-h1); line-height: 1.2; color: #fff; }   /* 1.2 = 통과본 줄 높이 */
 html[data-skin="v2"] .hero2 .one { margin: var(--sp-3) 0 var(--sp-6); font-size: var(--fs-body); color: rgba(255, 255, 255, .8); }
 html[data-skin="v2"] .hero2 .under { margin-top: var(--sp-2); gap: 0 var(--sp-4); font-size: var(--fs-body); color: rgba(255, 255, 255, .8); }
-html[data-skin="v2"] .hero2 .under a { justify-content: center; min-width: 60px; padding: 0 var(--sp-2); }   /* 60px = 짧은 낱말(손님)도 누르는 폭 44 넘게 */
-html[data-skin="v2"] .hero2 .cap { display: flex; justify-content: center; gap: 0 var(--sp-3); margin: 0; font-size: var(--fs-cap); line-height: var(--lh-snug); color: rgba(255, 255, 255, .62); white-space: nowrap; }   /* 62% = 가장 조용한 글(어둠막 위 대비 7:1) */
+/* 세 갈래 = 누르는 칸 셋(테두리 하나로 묶음 · 그림 + 이름 + › + 한 줄) · 채운 색은 큰 단추 하나만(12/19 "메뉴라는 생각이 안 듦") */
+html[data-skin="v2"] .hero2 .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: var(--sp-3); border: var(--bw) solid rgba(255, 255, 255, .3); border-radius: var(--r-btn); background: rgba(7, 10, 14, .42); overflow: hidden; }
+html[data-skin="v2"] .hero2 .ways a { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 62px; margin: 0; padding: var(--sp-2) 2px; border: 0; border-radius: 0; background: none; }   /* 글 단추 공통 테두리(theme.css .under)가 칸마다 겹치지 않게 모두 적음 */
+html[data-skin="v2"] .hero2 .ways a + a { border-left: var(--bw) solid rgba(255, 255, 255, .18); }
+html[data-skin="v2"] .hero2 .ways a:active { background: rgba(255, 255, 255, .12); }
+html[data-skin="v2"] .hero2 .ways b { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-body); font-weight: var(--fw-strong); line-height: var(--lh-snug); color: #fff; }
+html[data-skin="v2"] .hero2 .ways svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html[data-skin="v2"] .hero2 .ways b::after { content: ''; width: 6px; height: 6px; margin-left: 1px; border: solid currentColor; border-width: var(--stroke) var(--stroke) 0 0; transform: rotate(45deg); opacity: .75; }
+html[data-skin="v2"] .hero2 .ways span { font-size: var(--fs-cap); line-height: var(--lh-snug); font-weight: var(--fw-body); color: rgba(255, 255, 255, .74); white-space: nowrap; }
+html[data-skin="v2"] .hero2 .cap { display: flex; justify-content: center; gap: 0 var(--sp-3); margin: var(--sp-2) 0 0; font-size: var(--fs-cap); line-height: var(--lh-snug); color: rgba(255, 255, 255, .62); white-space: nowrap; }   /* 62% = 가장 조용한 글(어둠막 위 대비 7:1) */
 html[data-skin="v2"] .hero2 .demo2::before { content: ''; display: inline-block; width: var(--sp-2); height: var(--sp-2); margin-right: var(--sp-1); border-radius: 50%; background: var(--trial); }
 /* 아래 — 상자 없이 글과 선 */
 html[data-skin="v2"] .sec2 { padding: var(--sp-9) var(--pad); }
@@ -96,13 +111,13 @@ html[data-skin="v2"] .links2 { border-top: var(--bw) solid var(--line); }
 html[data-skin="v2"] .links2 a, html[data-skin="v2"] .links2 button { display: flex; align-items: center; width: 100%; min-height: var(--btn); padding: 0; border: 0; border-bottom: var(--bw) solid var(--line); background: none; font-size: var(--fs-body); font-weight: var(--fw-body); color: var(--text); text-align: left; }
 html[data-skin="v2"] .foot2 { padding: 0 var(--pad) var(--sp-9); font-size: var(--fs-cap); line-height: var(--lh-body); color: var(--mute); }
 html[data-skin="v2"] .foot2 p { max-width: 60em; margin-bottom: var(--sp-3); }
-@media (min-width: 600px) and (max-width: 899px) { html[data-skin="v2"] .hero2.market { --txt: 330px; } }   /* 글이 한 단계 커지는 폭 */
+@media (min-width: 600px) and (max-width: 899px) { html[data-skin="v2"] .hero2.market { --txt: 362px; } }   /* 글이 한 단계 커지는 폭 */
 @media (min-width: 900px) {
   /* 넓은 화면: 세로 영상을 억지로 늘리지 않고 오른쪽에 두고 왼쪽 어둠으로 스며들게 · 글은 왼쪽 선 하나 */
   html[data-skin="v2"] .hero2 { background: #070A0E; }
   html[data-skin="v2"] .hero2 :is(.vid, .map2, .shade) { left: 42%; width: 58%; }
   html[data-skin="v2"] .hero2.market { --ph: 103.1vw; --pan: min(0px, calc(86svh - 77.8vw)); background-size: 58vw auto; background-position: 100% 0; }   /* 103.1vw = 58vw × 16/9 · 77.8vw = 그 높이의 75.5% → 얼굴이 화면 아래쪽 86% 안에 */
-  html[data-skin="v2"] .hero2.market:not(.map-on) .shade { background: linear-gradient(to right, #070A0E 0, rgba(7, 10, 14, .55) 16%, rgba(7, 10, 14, 0) 36%), linear-gradient(to bottom, rgba(4, 7, 11, .4) 0, rgba(4, 7, 11, 0) 16%); }
+  html[data-skin="v2"] .hero2.market:is(:not(.map-on), .skyon) .shade { background: linear-gradient(to right, #070A0E 0, rgba(7, 10, 14, .55) 16%, rgba(7, 10, 14, 0) 36%), linear-gradient(to bottom, rgba(4, 7, 11, .4) 0, rgba(4, 7, 11, 0) 16%); }
   html[data-skin="v2"] .hero2 .vid { background: #070A0E url('/media/alley-poster.jpg') 50% 44% / cover no-repeat; object-position: 50% 44%; }
   html[data-skin="v2"] .hero2 .shade { background: linear-gradient(to right, #070A0E 0, rgba(7, 10, 14, .6) 18%, rgba(7, 10, 14, 0) 42%), linear-gradient(to bottom, rgba(4, 7, 11, .4) 0, rgba(4, 7, 11, 0) 20%); }
   html[data-skin="v2"] .hero2 .in { right: auto; bottom: auto; top: 50%; transform: translateY(-50%); width: 46%; padding: 0 0 0 var(--pad); }
@@ -130,10 +145,10 @@ html[data-skin="v2"] .foot2 p { max-width: 60em; margin-bottom: var(--sp-3); }
       <h1>불이 켜지면,<br>사람이 옵니다.</h1>
       <p class="one">한 시간 더 열면 남는지 알려드려요.</p>
       <a class="big" href="/try" data-pick="try">1분 체험</a>
-      <nav class="under" aria-label="어느 쪽으로 써 보시겠어요">
-        <a href="/owner" data-pick="owner">사장님</a>
-        <a href="/alley" data-pick="alley">상인회</a>
-        <a href="/near" data-pick="near">손님</a>
+      <nav class="under ways" aria-label="어느 쪽으로 써 보시겠어요">
+        <a href="/owner" data-pick="owner"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10v9a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-9M3.5 9 5.3 4.5h13.4L20.5 9a2.8 2.8 0 0 1-5.6 0 2.9 2.9 0 0 1-5.8 0 2.8 2.8 0 0 1-5.6 0zM9.5 20v-5h5v5"/></svg>사장님</b><span>오늘 밤 신호</span></a>
+        <a href="/alley" data-pick="alley"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.4" r="3.1"/><path d="M3 19.5c0-3.4 2.4-5.6 5.6-5.6s5.6 2.2 5.6 5.6M15.4 5.7a3 3 0 0 1 0 5.5M17 14.3c2.4.6 4 2.5 4 5.2"/></svg>상인회</b><span>같이 여는 날</span></a>
+        <a href="/near" data-pick="near"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8s6.6-5.6 6.6-11A6.6 6.6 0 0 0 5.4 9.8c0 5.4 6.6 11 6.6 11z"/><circle cx="12" cy="9.8" r="2.4"/></svg>손님</b><span>불 켜진 가게</span></a>
       </nav>
       <p class="cap"><span id="demoBand" class="demo2 hidden">시연 중이에요</span><span id="heroTag">Meta AI로 만든 그림</span></p>
     </div>
@@ -183,6 +198,25 @@ html[data-skin="v2"] .foot2 p { max-width: 60em; margin-bottom: var(--sp-3); }
     v.poster = STEPS ? '/media/alley-steps-0.jpg' : '/media/alley-poster.jpg';
     if (STEPS) { hero.classList.add('steps'); v.setAttribute('data-src', '/media/alley-steps.mp4'); }
   }
+  // 다 켜진 뒤 장면: '' = 서울 선 지도(지금까지) · 'rise' = 올라가기 세 단(/lib/rise.js) — 기본으로 켜려면 맨 끝 '' 를 'rise' 로
+  var SKY = HERO === 'market' ? (location.search.match(/[?&]look=(rise|map)\b/) || [])[1] || '' : ''; if (SKY === 'map') SKY = '';
+  var rise = null, riseP = null, TAG_S = '서울 열린데이터광장 © OpenStreetMap';
+  function loadSky() {   // 그림 세 장(꺼진 골목 · 켜진 골목 · 서울의 밤)과 지금 불 켠 가게 수를 다 받은 뒤에만 씀
+    return riseP = riseP || new Promise(function (ok) {
+      var s = document.createElement('script'); s.src = '/lib/rise.js?v=1'; s.onerror = function () { ok(false); };
+      s.onload = function () { rise = window.NHRise(hero, { top: function () { return hero.querySelector('h1').getBoundingClientRect().top - hero.getBoundingClientRect().top; } }); rise.load().then(ok); };
+      document.head.appendChild(s);
+    });
+  }
+  function showSky() {
+    loadSky().then(function (ok) {
+      if (!ok) { SKY = ''; hero.classList.remove('skyon'); showMap(); return; }   // 못 받으면 지금까지의 서울 지도로
+      hero.classList.add('map-on');
+      var ms = rise.play(st, function () { if (tag && hero.classList.contains('map-on')) tag.textContent = TAG_S; });
+      clearTimeout(timer); timer = setTimeout(backToVideo, ms + MAP_HOLD);
+    });
+  }
+  if (SKY) { hero.classList.add('skyon'); addEventListener('resize', function () { if (rise) rise.resize(); }); }
   if (HERO !== 'market') video();
   // 시장 골목 다섯 장(그림이 하나라도 없으면 눈 골목 영상으로)
   var MARKET = HERO === 'market', MARKET_V = 4, MARKET_T = [0, 1.7, 3.6, 5.4, 7.2], MARKET_END = 8.8, st = null;
@@ -199,7 +233,8 @@ html[data-skin="v2"] .foot2 p { max-width: 60em; margin-bottom: var(--sp-3); }
   }
   var still = false;
   try { still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData) || /[?&]still=1/.test(location.search); } catch (e) {}
-  if (still && MARKET) market(true, function () {});
+  if (still && MARKET && SKY) loadSky().then(function (ok) { if (ok) { hero.classList.add('map-on'); rise.still(); if (tag) tag.textContent = TAG_S; } else { hero.classList.remove('skyon'); market(true, function () {}); } });   // 움직임 줄이기 = 맨 위 단 한 장
+  else if (still && MARKET) market(true, function () {});
   if (still) { v.removeAttribute('autoplay'); if (STEPS) v.poster = '/media/alley-steps-5.jpg'; return; }
   var TAG_V = tag ? tag.textContent : '', TAG_M = '서울 밤 매출 지도 © OpenStreetMap';
   var LIT_FROM = STEPS ? 8.2 : 8, MAP_HOLD = 9000, LIT_HOLD = STEPS ? 6000 : 0;   // 영상에서 불이 다 켜진 때(초) · 지도에 머무는 시간 · 다 켜진 장면에 머무는 시간(ms)
@@ -269,6 +304,7 @@ html[data-skin="v2"] .foot2 p { max-width: 60em; margin-bottom: var(--sp-3); }
     (function step(now) { P = Math.min(1.25, 0.15 + (now - t0) / 3200 * 1.1); draw(d, P); if (P < 1.25) raf = requestAnimationFrame(step); })(t0);
   }
   function showMap() {
+    if (SKY) { showSky(); return; }
     load().then(function (d) {
       if (!d) { backToVideo(); return; }   // 지도 자료를 못 받으면 켜진 골목만 계속
       draw(d, Math.max(P, 0.15)); hero.classList.add('map-ready');   // 먼저 그려 둠(가장 큰 등불 자리 = 영상이 오므라들 점)
@@ -279,13 +315,14 @@ html[data-skin="v2"] .foot2 p { max-width: 60em; margin-bottom: var(--sp-3); }
     });
   }
   function backToVideo() {
+    if (SKY && rise && hero.classList.contains('map-on')) rise.back(st);
     hero.classList.remove('map-on'); if (tag) tag.textContent = TAG_V;
     if (!played) { clearTimeout(timer); timer = setTimeout(showMap, 6000); return; }   // 영상이 안 도는 기기: 포스터(켜진 골목) ↔ 지도
     try { v.currentTime = LIT_FROM; } catch (e) {}
     var p = v.play(); if (p && p.catch) p.catch(function () { played = false; clearTimeout(timer); timer = setTimeout(showMap, 6000); });
   }
   function go() {
-    if (MARKET && !st) { market(false, function (ok) { if (ok) { clearTimeout(timer); timer = setTimeout(showMap, 6000); } else { MARKET = false; go(); } }); return; }   // 다 켜진 채 6초 머문 뒤 서울 지도 ↔ 켜진 골목
+    if (MARKET && !st) { market(false, function (ok) { if (ok) { if (SKY) loadSky(); clearTimeout(timer); timer = setTimeout(showMap, 6000); } else { MARKET = false; go(); } }); return; }   // 다 켜진 채 6초 머문 뒤 서울 지도 ↔ 켜진 골목
     v.src = v.getAttribute('data-src');
     var p = v.play && v.play();
     if (p && p.then) p.then(function () { played = true; }).catch(function () { played = false; clearTimeout(timer); timer = setTimeout(showMap, 4000); });

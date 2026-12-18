@@ -58,10 +58,10 @@
 ## 3-1. 제출 영상에 쓴 소리 · 그림
 
 - 목소리(두 판 같음): AI 합성 음성 · 읽기 VoxCPM2(github.com/OpenBMB/VoxCPM) · 음색 = Qwen3-TTS(github.com/QwenLM/Qwen3-TTS)로 새로 만든 목소리 · 둘 다 Apache-2.0 · 실제 사람 목소리를 본뜨지 않음
-- 새 영상(demo-v3) 음악: 'One Lamp at a Time' · 작곡 = Claude Code(Anthropic)가 음을 직접 적음 · 피아노 소리 = VCSL Steinway B(Versilian Studios · github.com/sgossner/VCSL · CC0 1.0) · 연주 · 믹스 도구 music-skill(github.com/owoevan-dev/music-skill · MIT)
+- 새 영상(demo-v4 · 예비 demo-v3) 음악: 'One Lamp at a Time' · 작곡 = Claude Code(Anthropic)가 음을 직접 적음 · 피아노 소리 = VCSL Steinway B(Versilian Studios · github.com/sgossner/VCSL · CC0 1.0) · 연주 · 믹스 도구 music-skill(github.com/owoevan-dev/music-skill · MIT)
 - 12/18 21:15 판(demo-final-aegyo-8-5-6) 음악: 'Neon Cloverleaf' · music-skill · CC0 · AI 작곡
-- 효과음: 알림 · 누름 · 됨 소리 = SFX Kit(github.com/wyzowl/sfx-kit · CC0) · 새 영상의 불 켜지는 소리 · 골목 소리 = Meta AI(Muse)로 만든 골목 영상에 든 소리
-- 그림 · 장면: 실제 앱 화면 녹화 + 새 영상은 Meta AI(Muse)로 만든 골목 · 간판 장면(AI 생성 · 실제 장소 · 실제 상호 아님)
+- 효과음: 알림 · 누름 · 됨 소리 = SFX Kit(github.com/wyzowl/sfx-kit · CC0) · 불 켜지는 소리 `lamp-on.mp3`(새 영상 · 사장님 화면) = 스위치 소리는 Claude Code(Anthropic)로 직접 만듦 · 피아노는 VCSL Steinway B 녹음(CC0 1.0) · 새 영상의 골목 소리 = Meta AI(Muse)로 만든 골목 영상에 든 소리(예비 demo-v3 은 불 켜지는 소리도 이 영상의 소리)
+- 그림 · 장면: 실제 앱 화면 녹화 + Meta AI(Muse)로 만든 그림(AI 생성 · 실제 장소 · 실제 상호 · 실제 사람 아님) — 시장 골목 다섯 단계(4단계는 옷 무늬를 지운 판) · 국밥집 간판 꺼진 판 · 켜진 판 · 잠금화면 바탕
 
 ## 3-2. 그 밖에 쓴 서비스
 

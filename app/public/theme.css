@@ -240,6 +240,11 @@ html[data-skin="v2"] :is(.notif, .toast) { border: 0; border-radius: var(--r-btn
 html[data-skin="v2"] .notif .app { border-radius: var(--r); background: var(--ink); }
 html[data-skin="v2"] .notif .t { color: var(--sub-ink); }
 @media (min-width: 960px) { html[data-skin="v2"] .sheet { border-radius: var(--sp-6); } }
+/* 판이 열린 동안 뒤 화면은 그 자리에 멈춤(12/19 · 판을 끝까지 내린 뒤 한 번 더 밀면 뒤가 같이 내려가던 것) — 아래 판 · 사용 방법 판 공통 · 닫으면 원래 자리
+   body 에 거는 까닭: html 에 걸면 body 가 따로 굴러가는 칸이 되어 위에 붙는 머리줄이 빠짐 · 넓은 화면(마우스)은 굴림 막대가 사라지며 화면이 밀려 멈추지 않고 판 안에서만 끊음 */
+html[data-skin="v2"] :is(.sheet, .nh-guide .gbox, .nh-guide ol) { overscroll-behavior: contain; }
+html[data-skin="v2"] .sheet-bg.show { touch-action: none; }
+@media (pointer: coarse), (max-width: 959px) { html[data-skin="v2"]:has(.sheet.show, dialog.nh-guide[open]) body { overflow: hidden; } }
 
 /* 글 화면(계산식 · 개인정보 · 가게 설정 · 플랫폼) */
 html[data-skin="v2"] .doc { gap: var(--sp-4); }
@@ -324,7 +329,10 @@ html[data-skin="v2"] .hook { margin: 0 0 var(--sp-3); font-size: var(--fs-lead);
 html[data-skin="v2"] .hook b { font-weight: inherit; color: var(--lamp-ink); animation: nh-blink 1.25s ease-in-out infinite; }
 @keyframes nh-blink { 0%, 55%, 100% { opacity: 1; } 78% { opacity: var(--blink-low, .6); } }   /* 가장 옅을 때도 글자 대비 4.5:1 위(밤 .6 · 종이 .85) */
 html[data-skin="v2"] .under { display: flex; justify-content: center; gap: 0 var(--sp-6); margin: 0; min-height: var(--tap); align-items: center; font-size: var(--fs-cap); font-weight: 600; color: var(--sub); }
-html[data-skin="v2"] .under :is(a, button) { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+/* 누르는 글 = 보조 단추(선 하나) · 설명은 선 없이 옅게 — "하나는 버튼 하나는 설명인데 직관적으로 인식 안됨 · 각 페이지에서 모두"(12/19 누나분) · 큰 단추는 여전히 하나뿐 */
+html[data-skin="v2"] .under { flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+html[data-skin="v2"] .under :is(a, button) { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--sp-3); border: var(--bw) solid var(--line); border-radius: 12px; background: none; color: var(--text); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
+html[data-skin="v2"] .under :is(a, button):active { opacity: .6; }
 /* 골목 간판 글 — 켜진 가게 / 미정(상인회 · 손님이 같이 씀) */
 html[data-skin="v2"] .sign-on { color: var(--lamp-hot); font-size: var(--fs-h3); font-weight: var(--fw-heavy); letter-spacing: var(--ls-disp); }
 html[data-skin="v2"] .sign-off { color: var(--unlit); font-size: var(--fs-h3); font-weight: var(--fw-heavy); letter-spacing: var(--ls-disp); }
@@ -340,3 +348,14 @@ html[data-skin="v2"] { --on-dur: .6s; --on-step: .12s; }
 html[data-skin="v2"] .nh-on { animation: nh-on var(--on-dur) calc(var(--i, 0) * var(--on-step)) both; }
 html[data-skin="v2"] .nh-on-text { color: var(--lamp-hot); animation: nh-on-text var(--on-dur) calc(var(--i, 0) * var(--on-step)) both; }
 @media (prefers-reduced-motion: reduce) { html[data-skin="v2"] :is(.nh-on, .nh-on-text) { animation: none; } }
+
+/* ══ 8. 누르는 글과 설명 가르기(6절 .under 밖에 있는 것) · 아래 메뉴 줄 자리 (12/19) ══ */
+/* 사장님 [오늘은 쉬어요] · 상인회 [우리 가게도 켜기](작은 줄) · [이 날로 제안하기] — 밑줄 글이던 것을 같은 보조 단추로 */
+html[data-skin="v2"] .is-owner .cta:not(.v2close) #restBtn, html[data-skin="v2"] .is-owner .cta.v2close #lightBtn { flex: 0 0 100%; margin-top: var(--sp-2); border: var(--bw) solid var(--line); border-radius: 12px; color: var(--text); }
+html[data-skin="v2"] .v2-join button, html[data-skin="v2"] .days .day > .btn { min-height: var(--tap); padding: 0 var(--sp-3); border: var(--bw) solid var(--line); border-radius: 12px; text-decoration: none; }
+/* 고르는 칸(시각 · 인원 …) — 안 고른 것도 누르는 자리로 보이게 */
+html[data-skin="v2"] .chips .chip { justify-content: center; border: var(--bw) solid var(--line); border-radius: 12px; }
+html[data-skin="v2"] .chips .chip.on { border-color: currentColor; text-decoration: none; }
+html[data-skin="v2"] .demo-band.at-end { z-index: auto; }   /* 40 이 남아 있어 아래 메뉴 줄(35) 위로 비치던 것 */
+/* 아래 메뉴 줄(lib/tabbar.js) 자리를 첫 그림부터 비움 — 사장님 · 손님 지도는 화면 높이에 맞춘 판이라 나중에 줄이 뜨면 글이 밀려서 */
+@media (max-width: 959px) and (min-height: 481px) { html[data-skin="v2"]:not([data-notab]):has(.is-owner #lightBtn, .is-owner #saveBtn, #legendBtn) { --tabh: calc(56px + env(safe-area-inset-bottom)); } }

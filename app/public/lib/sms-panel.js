@@ -172,7 +172,7 @@
   // 판을 머리줄 바로 아래로 올림(머리줄이 붙어 있어 그 높이만큼 띄움)
   function reveal() {
     const bar = document.querySelector('header.bar');
-    card.style.scrollMarginTop = `${Math.round(bar ? bar.getBoundingClientRect().bottom : 60) + 10}px`;   // 머리줄 아래 끝(시연 띠가 떠 있으면 그 높이까지)
+    card.style.scrollMarginTop = `${Math.max(0, Math.round(bar ? bar.getBoundingClientRect().bottom : 60)) + 10}px`;   // 머리줄 아래 끝(시연 띠가 떠 있으면 그 높이까지)
     try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { card.scrollIntoView(); }
   }
   // 확인됨 아래 한 줄 — owner.js 가 부름: lit = 확인 뒤 이어서 불을 켰음 · hint = 다음에 할 일

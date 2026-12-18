@@ -579,9 +579,11 @@
     if (!last) return;
     const afterVerify = !!(o && o.afterVerify === true);   // 단추로 누르면 o 는 클릭 이벤트
     if (mode() !== 'mine') { openSetup(1, { fromLight: true, store: previewStore() }); return; }
+    if (V2 && ((window.NHLamp && window.NHLamp.busy()) || posting)) return;   // 켜지는 동안 · 보내는 동안 두 번 누름은 흘려보냄
     if (V2 && mine && !afterVerify) { location.href = v2MapHref(); return; }   // 새 판: 켠 뒤 같은 단추 = [지도에서 내 불 보기]
     const untilH = openUntilH(last);
     const until = `${String(untilH > 24 ? untilH - 24 : untilH).padStart(2, '0')}:00`;   // 24시는 '24:00' 그대로
+    posting = true;
     try {
       const r = await NH.post('/api/lights', {
         device: NH.device(), store: P.store || null, kind: 'real', until,
@@ -596,7 +598,7 @@
       if (r && r.mission) paintMission(r.mission); else loadOwner();
       paintLit(); markDone();
       loadLights();
-      try { if (navigator.vibrate) navigator.vibrate(30); } catch { /* 진동 없음 */ }
+      if (!V2) { try { if (navigator.vibrate) navigator.vibrate(30); } catch { /* 진동 없음 */ } }   // 새 판은 lib/lamp-fx.js 가 불이 켜지는 순간에
       if (V2) v2Lit(afterVerify); else toast('켰어요', firstNote || `${P.shop} · 손님 지도에 ${hourText(untilH)}까지 보여요`);
       pendingLight = 0;
       if (!V2 && afterVerify && window.NHSms && window.NHSms.lit) window.NHSms.lit({ area: last.target.key, until: hourText(untilH), id: (r && r.light && r.light.id) || null });
@@ -604,7 +606,7 @@
       // 번호 확인 전 테스트 매장(공개 주소 스위치 · 서버 403 why 'phone_required' · J21) → 번호 인증 판을 엶
       if (e && e.body && e.body.why === 'phone_required' && window.NHSms && window.NHSms.open({ reason: 'phone_required', message: e.message })) { pendingLight = Date.now(); toast('번호 확인이 먼저예요', '번호를 확인하면 바로 이어서 불을 켜 드려요'); return; }
       toast('불을 켜지 못했어요', e.message);
-    }
+    } finally { posting = false; }
   }
   async function restOn() {
     if (!last) return;
@@ -625,12 +627,13 @@
   }
 
   // ══ 새 판 그리기 ══
+  let posting = false;      // 불 켜기를 보내는 중
   let v2Fresh = false;      // 방금 눌러 켰는지(켜지는 순간만 깜빡 · 다시 들어온 때는 켜진 그림 그대로)
   let v2Heads = null;       // 지금 이 일대 사람 {place, words}(서울시 실시간 도시데이터 범위의 가운데)
   function v2Init() {
     const col = document.querySelector('.grid > .col'); const hero = $('hero'); const stack = document.querySelector('.col.stack-y');
     // 간판 그림(꺼짐 → 켜짐) · 켠 뒤 글 · 근거 두 줄
-    col.insertAdjacentHTML('afterbegin', '<div class="v2pic" aria-hidden="true"><img class="off" src="/media/owner-off.jpg" alt=""><img class="on" src="/media/owner-on.jpg" alt=""></div><p class="v2cap">Meta AI로 만든 그림</p>');
+    col.insertAdjacentHTML('afterbegin', '<div class="v2pic" aria-hidden="true"><img class="off" data-src="/media/owner-off.jpg" alt=""><img class="on" data-src="/media/owner-on.jpg" alt=""></div><p class="v2cap">Meta AI로 만든 그림</p>');
     hero.insertAdjacentHTML('beforeend', '<div class="litsay" id="litSay" role="status"></div><div class="duo" id="duo"></div>');
     // 아래로 내리는 것: 골목 줄 · 딱지 · 가게 숫자 고치기(첫 화면에는 문장 하나 · 예상치 하나 · 단추 하나)
     const now = document.createElement('section'); now.className = 'card'; now.id = 'nowCard'; now.setAttribute('aria-label', '지금 골목');
@@ -642,7 +645,19 @@
     const sum = document.querySelector('#formula summary'); if (sum) sum.textContent = '계산식 그대로 보기';
     const hs = document.querySelector('#hoursCard .src'); if (hs) hs.textContent = '막대는 한 시간 매출이에요. 하루 평균을 1배로 봤어요. 서울 상권 추정매출 2025';
     document.addEventListener('nh:guest-owner', () => { v2Duo(); v2LitSay(!!mine); });
+    if (window.NHLamp) window.NHLamp.first();
+    v2Keyboard();
     v2Head();
+  }
+  // 자판이 올라오면 아래 판을 자판 위로 — 아이폰 · 갤럭시 크롬은 자판이 화면을 덮기만 하고 fixed 자리를 안 올려 줌 · 두 손가락 확대는 뺌
+  function v2Keyboard() {
+    const vv = window.visualViewport; if (!vv) return; const root = document.documentElement;
+    const fit = () => {
+      const kb = Math.round(root.clientHeight - vv.height - vv.offsetTop); const on = kb > 120 && vv.scale < 1.05;
+      root.classList.toggle('kb', on);
+      if (on) { root.style.setProperty('--kb', `${kb}px`); root.style.setProperty('--vvh', `${Math.round(vv.height)}px`); }
+    };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
   // 머리줄 높이(시연 줄이 있으면 그만큼 더) — 첫 화면을 정확히 한 장으로
   function v2Head() {
@@ -664,6 +679,7 @@
     if (v2Closing(d)) $('restBtn').textContent = '평소대로 닫을게요';
     $('ctaNote').textContent = '';
     $('v2EditTx').textContent = mode() === 'mine' ? '마감 시각과 비용 바꾸기' : '내 가게 등록하기';
+    if (window.NHLamp) window.NHLamp.later();   // 신호 카드가 뜬 뒤 한가할 때 간판 그림을 받음
     v2Duo();
   }
   // 근거 두 줄 — ① 오늘 밤 골목 사람(평소 같은 요일과 견줌) ② 지금 켜면 몇 명에게(손님 알림 서버가 센 수) → 적으면 지금 이 일대 사람 → 둘 다 없으면 골목에 켜진 불
@@ -712,12 +728,14 @@
   function v2LitSay(on) {
     const el = $('litSay'); const c = (on && window.NHGuestOwner && window.NHGuestOwner.lit && window.NHGuestOwner.coming) || {};
     const teams = Number(c.teams) || 0; const came = Number(c.arrived) || 0; const num = (s) => esc(s).replace(/\d+/g, '<em>$&</em>');
+    const wait = Number(on && window.NHGuestOwner && window.NHGuestOwner.waiting) || 0;   // 이 골목 불 알림을 켠 기기 수
     document.documentElement.classList.toggle('come', on && (teams > 0 || came > 0));
     if (!on || !last) return;
     const big = teams > 0 ? ['오고 있는 손님', `${teams}팀, ${Number(c.people) || 0}명쯤`] : ['가게 앞에 도착한 손님', `${came}팀`];
     const html = `<p class="t">불이 켜졌어요</p>${teams > 0 || came > 0
       ? `<p class="come"><span>${big[0]}</span> <b>${num(big[1])}</b></p>${teams > 0 && came > 0 ? `<p>가게 앞에 ${came}팀이 도착했어요</p>` : ''}<p class="fine">최근 ${Number(c.window_min) || 30}분에 [지금 갈게요]를 누른 손님이에요. 예약 확정이 아니에요.</p>`
-      : `<p>${esc(litUntil())}까지 손님 지도에 보여요</p>`}`;
+      : wait > 0 ? `<p>${esc(litUntil())}까지 켜져요. 알림을 켜 둔 손님들께 알림이 가요.</p><p class="fine">이 골목에 ${wait}명이 켜 두셨어요. 30분에 한 번 묶어서 보내 드려요.</p>`
+        : `<p>${esc(litUntil())}까지 켜져요. 이 골목 알림을 켠 손님이 계시면 알려 드려요.</p>`}`;   // 글은 손님 알림 창이 사실 확인(12/19 · 바로가 아니라 30분 묶음 · 0명이면 약속하지 않음)
     if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }   // 바뀔 때만(읽어 주는 줄이라 같은 말을 되풀이하지 않게 · 수가 바뀌면 한 번 켜짐)
   }
   // 켜짐 표시는 <html> 에(body class 는 render 가 통째로 덮음)
@@ -725,7 +743,8 @@
     const root = document.documentElement; const on = !!mine;
     $('cta').classList.toggle('v2close', !on && v2Closing(last));
     v2LitSay(on);
-    if (on !== root.classList.contains('lit')) { root.classList.toggle('lit', on); root.classList.toggle('litnow', on && v2Fresh); }
+    if (on && window.NHLamp) window.NHLamp.load();
+    if (on !== root.classList.contains('lit')) { root.classList.toggle('lit', on); if (on && v2Fresh && window.NHLamp) window.NHLamp.lit(); else root.classList.remove('litnow'); }
     v2Fresh = false;
     if (!on && last && $('lightBtn').classList.contains('done')) { render(last); return; }
     v2Duo();
@@ -733,7 +752,7 @@
   // 켠 순간 — 번호 판에서 왔으면 판을 접고 맨 위 켜진 간판으로
   function v2Lit(fromGate) {
     if (fromGate) { const o = $('smsOpen'); if (o && o.getAttribute('aria-expanded') === 'true') o.click(); }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);   // 켜지는 장면이 처음부터 보이게 바로 맨 위로
   }
 
   // ── 알림 켜기(NH.pushOn · A03) ──
@@ -817,19 +836,22 @@
     $('sheet').scrollTop = 0;
   }
   function closeSheet() { $('sheetBg').classList.remove('show'); $('sheet').classList.remove('show'); }
-  const stepDots = (n) => `<div class="grab"></div><div class="steps">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+  // 단계가 바뀌면 판을 맨 위부터(앞 단계에서 내린 자리가 남아 제목이 잘리던 것)
+  const stepDots = (n) => { if (V2) requestAnimationFrame(() => { $('sheet').scrollTop = 0; }); return `<div class="grab"></div><div class="steps">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; };
   const tLabel = (key) => (targets.find((t) => t.key === key) || {}).label || '';
 
   async function stepFind() {
     if (!targets.length) { try { targets = (await NH.loadTargets()).targets || []; } catch { targets = []; } }
+    // 새 판: 2단계와 같은 작은 제목(.field > .lab)으로 골목과 업종을 나눔 · 지금까지의 판(옛 판)은 그대로
+    const grp = (name, chips) => (V2 ? `<div class="field" role="group" aria-label="${name}"><div class="lab">${name}</div>${chips}</div>` : chips);
     $('sheet').innerHTML = `${stepDots(1)}
       <h3>어느 가게 사장님이세요?</h3>
       <p class="lead">${V2 ? (draft.fromLight ? '불을 켜려면 내 가게를 먼저 골라 주세요' : '달빛야장 6곳과 성수 2곳 골목에서 찾아요') : `${draft.fromLight ? '불을 켜려면 내 가게를 먼저 골라 주세요 · ' : ''}달빛야장 6곳 · 성수 2곳 골목 가게 목록에서 찾아요`}</p>
       <div class="field"><input class="inp" id="q" placeholder="가게 이름을 적어 주세요" autocomplete="off" value="${esc(draft.shop || '')}"></div>
       <div class="results" id="res"><p class="tiny">가게 목록을 불러오는 중…</p></div>
-      <p class="tiny" style="margin:14px 0 8px">목록에 없으면 골목과 업종을 고르고 이름을 적어 주세요</p>
-      <div class="chips" id="tchips">${targets.map((t) => `<button class="chip ${t.key === draft.target ? 'on' : ''}" data-k="${esc(t.key)}">${esc(t.label)}</button>`).join('')}</div>
-      <div class="chips" id="ichips" style="margin-top:8px">${Object.keys(IND_SHORT).map((k) => `<button class="chip ${k === draft.industry ? 'on' : ''}" data-k="${esc(k)}">${esc(IND_SHORT[k])}</button>`).join('')}</div>
+      ${V2 ? '<div style="height:20px"></div>' : '<p class="tiny" style="margin:14px 0 8px">목록에 없으면 골목과 업종을 고르고 이름을 적어 주세요</p>'}
+      ${grp('골목', `<div class="chips" id="tchips">${targets.map((t) => `<button class="chip ${t.key === draft.target ? 'on' : ''}" data-k="${esc(t.key)}">${esc(t.label)}</button>`).join('')}</div>`)}
+      ${grp('업종', `<div class="chips" id="ichips"${V2 ? '' : ' style="margin-top:8px"'}>${Object.keys(IND_SHORT).map((k) => `<button class="chip ${k === draft.industry ? 'on' : ''}" data-k="${esc(k)}">${esc(IND_SHORT[k])}</button>`).join('')}</div>`)}
       <div class="row2" style="margin-top:20px"><button class="btn ghost" id="cancel">닫기</button><button class="btn lampb" id="next">다음</button></div>`;
     $('cancel').onclick = closeSheet;
     $('tchips').querySelectorAll('.chip').forEach((b) => (b.onclick = () => {
@@ -849,7 +871,7 @@
     if (!allStores) { try { allStores = (await NH.get('/api/stores-all')).stores || []; } catch { allStores = []; } }
     const show = () => {
       const qv = $('q').value.replace(/\s/g, '').toLowerCase();
-      if (!qv) { $('res').innerHTML = `<p class="tiny">${allStores.length.toLocaleString('ko-KR')}곳에서 찾아요</p>`; return; }
+      if (!qv) { $('res').innerHTML = `<p class="tiny">${allStores.length.toLocaleString('ko-KR')}곳에서 찾아요${V2 ? '. 없으면 아래에서 골라 주세요' : ''}</p>`; return; }
       const hit = allStores.filter((s) => `${s.nm}${s.br || ''}`.replace(/\s/g, '').toLowerCase().includes(qv)).slice(0, 30);
       $('res').innerHTML = hit.length
         ? hit.map((s, i) => `<button data-i="${i}" class="${s.id === draft.store ? 'on' : ''}"><span><b>${esc(s.nm)}${s.br ? ' ' + esc(s.br) : ''}</b><br><small>${esc(s.sc || '')}</small></span><small>${esc(tLabel(s.t || s.area))}</small></button>`).join('')

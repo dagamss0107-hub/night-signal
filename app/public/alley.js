@@ -142,7 +142,7 @@
     lastSig = sig;
     const el = $('proms');
     if (!list.length) {
-      el.innerHTML = `<div class="empty-box"><b>${V2 ? esc(slogan).replace(', ', ',<br>') : '아직 제안된 날이 없어요'}</b>${V2 ? (pick0 ? `${esc(String(pick0.reason || '').split(' · ')[0].replace(/\([^)]*\)/g, '').replace(/높음$/, '높아요'))}` : '아직 정한 날이 없어요') : ''}${V2 ? '' : $('goodCard').classList.contains('hidden') ? '\'상인회 제안 넣기\'에서 첫 날을 올려 보세요.' : '데이터가 고른 좋은 날에서 [이 날로 제안하기]를 눌러 첫 날을 올려 보세요.'}</div>`;
+      el.innerHTML = `<div class="empty-box"><b>${V2 ? esc(slogan).replace(', ', ',<br>') : '아직 제안된 날이 없어요'}</b>${V2 ? (pick0 ? `${esc(v2First(pick0.reason))}` : '아직 정한 날이 없어요') : ''}${V2 ? '' : $('goodCard').classList.contains('hidden') ? '\'상인회 제안 넣기\'에서 첫 날을 올려 보세요.' : '데이터가 고른 좋은 날에서 [이 날로 제안하기]를 눌러 첫 날을 올려 보세요.'}</div>`;
       if (V2) el.insertAdjacentHTML('beforeend', `<button class="big" type="button" data-propose="${esc(pick0 ? pick0.date : '')}">${pick0 ? `${esc(md(pick0.date))}에 같이 켜자고 하기` : '같이 켤 날 정하기'}</button><p class="msg" data-pmsg role="status"></p>`);
       firstDraw = false;
       return;
@@ -346,12 +346,16 @@
     }
   }
 
-  // 새 판: 이유는 첫 구절 한 줄만 보이고 나머지 구절 · 행사 목록은 [까닭 더 보기] 안에 그대로(글을 자르지 않음)
-  function v2Reason(reason, evs) {
-    const [full, ...rest] = String(reason || '').split(' · ');
-    const first = full.replace(/\([^)]*\)/g, '');          // 괄호 보충은 접힌 곳에만
-    const more = (first !== full ? `<p>${esc(full)}</p>` : '') + (rest.length ? `<p>${esc(rest.join(' · '))}</p>` : '') + (evs ? `<div class="evs">${evs}</div>` : '');
-    return `<p>${esc(first)}</p>${more ? `<details class="v2-src"><summary>까닭 더 보기</summary>${more}</details>` : ''}`;
+  // 새 판: 이유 첫 구절은 한 줄로 보이고(시간은 '밤 9~12시'로 풀어 씀), [까닭 더 보기] 안에는 행사 수 한 문장 + 행사 목록(제목 한 줄 · 종류와 거리 한 줄) — 같은 문장을 두 번 쓰지 않음
+  const v2First = (reason) => String(reason || '').split(' · ')[0].replace(/밤\(21~24시\)/, '밤 9~12시').replace('이 골목 평소보다', '평소보다').replace(/높음$/, '높아요').replace(/낮음$/, '낮아요');
+  function v2Reason(reason, events) {
+    const [, near = '', ...names] = String(reason || '').split(' · ');
+    const m = near.match(/^([\d.]+km) 안 행사 (\d+)건(?:\(1~3일짜리 (\d+)건\))?$/);
+    const line = m ? `${m[1]} 안에 행사가 ${m[2]}건 있어요.${m[3] ? ` 그중 ${m[3]}건은 1~3일만 열려요.` : ''}` : near;
+    const list = (events || []).map((e) => [e.title, [e.src === 'KOPIS' ? '공연' : '', e.dist_km != null ? `${e.dist_km}km` : '', e.seats >= 500 ? `${Number(e.seats).toLocaleString('ko-KR')}석` : ''].filter(Boolean).join(', ')]);
+    const top = names.join(' · '); if (top && !list.some(([t]) => t === top)) list.unshift([top, '']);   // 서버가 이유에 적은 행사가 목록에 없으면 맨 앞에
+    const more = (line ? `<p>${esc(line)}</p>` : '') + (list.length ? `<ul class="v2-evs">${list.map(([t, d]) => `<li>${esc(t)}${d ? `<span>${esc(d)}</span>` : ''}</li>`).join('')}</ul>` : '');
+    return `<p>${esc(v2First(reason))}</p>${more ? `<details class="v2-src"><summary>까닭 더 보기</summary>${more}</details>` : ''}`;
   }
 
   // 같이 열기 좋은 날 — 서버가 준 추천만(못 받으면 칸을 숨김)
@@ -368,7 +372,7 @@
       const evs = (p.events || []).map((e) => `<span class="pill">${e.src === 'KOPIS' ? '공연 · ' : ''}${esc(e.title)}${e.dist_km != null ? ` · ${esc(e.dist_km)}km` : ''}${e.seats >= 500 ? ` · ${esc(Number(e.seats).toLocaleString('ko-KR'))}석` : ''}</span>`).join('');
       return `<div class="day">
         <div class="top"><b>${i + 1}. ${esc(md(p.date))}</b><span>추천 점수 ${esc(p.score)}</span></div>
-        ${V2 ? v2Reason(p.reason, evs) : `<p>${esc(p.reason)}</p>
+        ${V2 ? v2Reason(p.reason, p.events) : `<p>${esc(p.reason)}</p>
         ${evs ? `<div class="evs">${evs}</div>` : ''}`}
         ${p.has_promise ? '<span class="pill lamp" style="justify-self:start"><span class="dot"></span>이미 제안된 날</span>' : `<button class="btn ghost sm" type="button" data-date="${esc(p.date)}">이 날로 제안하기</button>`}
       </div>`;

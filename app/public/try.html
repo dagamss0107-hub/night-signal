@@ -142,8 +142,6 @@ html[data-skin="v2"] :is(.v2pic, .v2cap, .litsay) { display: none; }
 html[data-skin="v2"] .v2pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 html[data-skin="v2"] .v2pic .on { opacity: 0; }
 html[data-skin="v2"].lit .v2pic .on { opacity: 1; }
-html[data-skin="v2"].litnow .v2pic .on { animation: v2kyeo .6s both; }
-@keyframes v2kyeo { 0% { opacity: 0; } 20% { opacity: 1; } 36% { opacity: .2; } 56%, 100% { opacity: 1; } }
 html[data-skin="v2"] .litsay .t { font-size: var(--fs-h1c); font-weight: 800; line-height: var(--lh-disp); letter-spacing: var(--ls-disp); }
 html[data-skin="v2"] .litsay p + p { margin-top: var(--sp-2); font-size: var(--fs-lead); }
 html[data-skin="v2"] .v2cap { margin: 0; font-size: var(--fs-cap); font-weight: 600; color: #F6F1E7; text-shadow: 0 1px 2px #0D0F13; }   /* 사진 위 글 = 종이색 · 그늘 1px */
@@ -213,9 +211,8 @@ html[data-skin="v2"] :is(.swap-link, summary, .note a):active { opacity: .6; }
 }
 @media (min-width: 1700px) { html[data-skin="v2"] { --zm: 1.18; } }   /* ui.css 의 넓은 화면 확대 배율과 짝 */
 @media (min-width: 2300px) { html[data-skin="v2"] { --zm: 1.45; } }
-@media (prefers-reduced-motion: reduce) { html[data-skin="v2"].litnow .v2pic .on { animation: none; } }
 </style>
-<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
+<link rel="stylesheet" href="/theme.css?v=d845063a" data-oldv="?v=1">
 </head>
 <body class="grey">
 <div class="sky"></div>
@@ -276,6 +273,8 @@ html[data-skin="v2"] :is(.swap-link, summary, .note a):active { opacity: .6; }
 
 <noscript><p style="padding:2rem">이 화면은 자바스크립트가 필요해요 · <a href="/">처음으로</a></p></noscript>
 <script src="/common.js"></script>
+<script src="/lib/lamp-fx.js"></script>   <!-- 불 켜는 순간 1.5초(사장님 화면과 같은 것) · 새 판만 · ?nofx=1 이면 끔 -->
 <script src="/try.js"></script>
+<script src="/lib/float-cta.js"></script>   <!-- 첫 단추가 화면 위로 지나가면 아래에 같은 단추(휴대폰 · 새 판) -->
 </body>
 </html>

@@ -242,6 +242,18 @@ html[data-skin="v2"] .bubble, html[data-skin="v2"] .bubble::after { border: 0; b
 html[data-skin="v2"] .mark { padding: 0; border: 0; background: none; box-shadow: none; color: var(--lamp); font-weight: 800; }
 html:not([data-skin="v2"]) .v2n { display: none !important; }   /* 옛 판에서는 새 글이 안 보임 */
 @media (min-width: 900px) { html[data-skin="v2"] .final { justify-content: center; padding: 0 0 0 64px; background: linear-gradient(to right, #070A0E 0, rgba(7, 10, 14, .9) 40%, rgba(7, 10, 14, .3) 100%); } html[data-skin="v2"] .final > * { width: calc(360px * var(--s)) !important; } html[data-skin="v2"] .final h2 { width: auto !important; } html[data-skin="v2"] .again { align-self: flex-start; text-align: center; } }   /* 넓은 화면 = 글은 왼쪽 선 하나 */
+/* 끝 화면 바탕 = 하늘에서 본 골목 사진(첫 화면과 같은 그림 · 꺼진 판 → 아래에서 위로 켜짐 · 숫자는 실제 값) — 아래 스크립트의 SKY 가 있을 때만 */
+html[data-skin="v2"] .final.skyon { background: #070A0E; }
+html[data-skin="v2"] .final > .skyf { position: absolute; inset: 0; z-index: -1; width: 100% !important; overflow: hidden; background: #070A0E; }
+html[data-skin="v2"] .skyf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; display: block; }
+html[data-skin="v2"] .skyf img.on { -webkit-mask: linear-gradient(to top, #000 0, #000 50%, transparent 72%) 0 0 / 100% 340% no-repeat; mask: linear-gradient(to top, #000 0, #000 50%, transparent 72%) 0 0 / 100% 340% no-repeat; }
+html[data-skin="v2"] .final.on .skyf img.on { -webkit-mask-position: 0 100%; mask-position: 0 100%; transition: -webkit-mask-position 2.4s cubic-bezier(.45, 0, .35, 1) .3s, mask-position 2.4s cubic-bezier(.45, 0, .35, 1) .3s; }
+html[data-skin="v2"] .skyf .sh { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(7, 10, 14, .55) 0, rgba(7, 10, 14, 0) 90px, rgba(7, 10, 14, 0) 34%, rgba(7, 10, 14, .82) 62%, #070A0E 80%); }
+html[data-skin="v2"] .skyf .n { position: absolute; left: calc(24px * var(--s)); top: calc(76px * var(--s)); font-size: calc(100px * var(--s)); font-weight: 900; letter-spacing: -.06em; line-height: 1; color: var(--lamp); opacity: 0; transition: opacity .6s 1.7s; }
+html[data-skin="v2"] .final.on .skyf .n { opacity: 1; } html[data-skin="v2"] .skyf .n span { font-size: .5em; } html[data-skin="v2"] .skyf .n small { display: block; margin-top: calc(8px * var(--s)); font-size: calc(18px * var(--s)); font-weight: 700; letter-spacing: -.03em; color: #fff; }
+@media (min-width: 900px) { html[data-skin="v2"] .skyf img { object-position: 50% 50%; } html[data-skin="v2"] .skyf .sh { background: linear-gradient(to right, rgba(7, 10, 14, .94) 0, rgba(7, 10, 14, .74) 26%, rgba(7, 10, 14, 0) 50%); } html[data-skin="v2"] .skyf .n { left: auto; right: 64px; top: 96px; font-size: clamp(96px, 9.9vw, 190px); text-align: right; } }
+@media (max-height: 560px) { html[data-skin="v2"] .skyf .n { display: none; } }   /* 눕힌 휴대폰은 자리가 없음 */
+@media (prefers-reduced-motion: reduce) { html[data-skin="v2"] .final.on .skyf :is(img.on, .n) { transition: none; } }
 </style>
 </head>
 <body>
@@ -342,6 +354,20 @@ html:not([data-skin="v2"]) .v2n { display: none !important; }   /* 옛 판에서
 </div>
 
 <noscript><p class="err">이 화면은 자바스크립트가 필요해요 · <a href="/" style="color:#ffd58a">처음으로</a></p></noscript>
+<script>
+// 끝 화면 바탕: '' = 서울 지도(지금까지) · 'sky4' = 하늘에서 본 골목 사진 — 기본으로 켜려면 맨 끝 '' 를 'sky4' 로(첫 화면 index-v2.html 의 SKY 와 같은 낱말)
+(function () {
+  var SKY = (location.search.match(/[?&]look=(sky\d)\b/) || [])[1] || ''; if (!SKY) return;
+  var fin = document.getElementById('final'), box = document.createElement('div'); box.className = 'skyf'; box.setAttribute('aria-hidden', 'true');
+  var pic = function (k) { return '<picture><source media="(min-width: 900px)" srcset="/media/' + SKY + '-w-' + k + '.webp"><img class="' + k + '" alt="" src="/media/' + SKY + '-m-' + k + '.webp"></picture>'; };
+  box.innerHTML = pic('off') + pic('on') + '<div class="sh"></div>';
+  Promise.all([].map.call(box.querySelectorAll('img'), function (im) { return im.decode(); })).then(function () { fin.classList.add('skyon'); fin.prepend(box); }).catch(function () { /* 못 받으면 서울 지도 그대로 */ });
+  fetch('/api/lights').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var n = ((d && d.areas) || []).reduce(function (a, x) { return a + (Number(x.lights) || 0); }, 0); if (!n) return;
+    var el = document.createElement('p'); el.className = 'n'; el.innerHTML = '<b></b><span>곳</span><small>지금 불이 켜져 있어요</small>'; el.firstChild.textContent = n; box.append(el);
+  }).catch(function () { /* 숫자만 안 보임 */ });
+})();
+</script>
 <script type="module" src="intro.js"></script>
 </body>
 </html>

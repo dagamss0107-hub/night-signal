@@ -8,7 +8,7 @@
 //   · 직선 거리 · 방향만 알려 줌(길은 지도 앱) — 카드와 같은 [카카오맵에서 보기] 링크(lib/shared/kakao-link.mjs)를 같이 보여 줌
 //   · 길 안내 불빛(J34 · 12/18): 화면 끝자락 여덟 자리(변 4 + 모서리 4) 가운데 가게 쪽 한 자리가 등불색으로 머물러 빛남 · 몸을 돌리면 따라 옮겨 가고 위에 오면 '이 방향이에요'
 //       방위 = 방향 센서(나침반 · 아이폰은 [길 안내 시작] 누름 안에서 허락을 물음) → 걷는 방향 → 위가 북쪽 · 셈은 shared/walk-judge.mjs · 방향도 이 휴대폰 안에서만 씀(서버로 안 보냄)
-//       **주소 ?edge=1 또는 localStorage nh.edge=1 일 때만 켜짐**(없으면 옛 화면 그대로 · ?edge=0 은 끔) · 시험용 ?edgehead=90(방향 센서가 없는 브라우저에서 휴대폰 방위를 정해 줌)
+//       **기본 켜짐**(12/19 00:50 다감님 "가장자리에 불빛이 은은하게 생겨서 방향을 잃지 않을 수 있게") · 주소 ?edge=0 이면 끔 · 시험용 ?edgehead=90(방향 센서가 없는 브라우저에서 휴대폰 방위를 정해 줌)
 //       신호 번쩍(.walk-flash · 가장자리 전체가 잠깐)과 다름: 방향 불빛은 한 자리에 머무름 · 도착하면 가장자리 전체가 켜짐
 import { createWalkJudge, walkMinutes, metresText, compass8, signalWords, ARRIVE_M, EDGE_KEYS, relAngle, createEdgePicker, createHeadingSmoother, compassHeading, pickHeading, edgeWords, basisWords } from './shared/walk-judge.mjs';
 
@@ -83,17 +83,16 @@ const EDGE_CSS = `
 .walk-edge-tx { font-size: 17px; font-weight: 800; line-height: 1.4; word-break: keep-all; color: var(--lamp); }
 .walk-edge-tx small { display: block; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 2px; }
 .walk-arrow.live svg { transition: transform .18s linear; }
-html[data-skin="v2"] .walk-edge { --el: rgba(247, 196, 89, .95); --em: rgba(247, 196, 89, .4); --ew: rgba(255, 240, 201, 1); }   /* 새 판 등불색(#F7C459) · 등불 속(#FFF0C9) — 값 표 색의 투명도만 다름 */
-html[data-skin="v2"] .walk-edge-tx { font-size: var(--fs-lead); line-height: var(--lh-snug); }
+html[data-skin="v2"] .walk-edge { --eg: clamp(72px, 24vmin, 150px); --ec: clamp(170px, 56vmin, 320px); --el: rgba(255, 178, 36, .5); --em: rgba(255, 178, 36, .17); --ew: rgba(243, 227, 189, .7); }   /* 은은하게 = 넓고 옅게: 불빛색(--lamp) 50% · 17%, 맨 끝만 켜진 간판 색(--lamp-hot) 70% */
+html[data-skin="v2"] .walk-edge :is(.t, .b) { left: 4%; right: 4%; }
+html[data-skin="v2"] .walk-edge :is(.l, .r) { top: 12%; bottom: 12%; }
+html[data-skin="v2"] .walk-edge-tx { font-size: var(--fs-h3); letter-spacing: var(--ls-h3); line-height: var(--lh-snug); color: var(--text); }
+html[data-skin="v2"] .walk-edge-tx small { font-weight: var(--fw-body); letter-spacing: 0; line-height: var(--lh-body); }
+html[data-skin="v2"] .walk-edge-tx + .walk-state { font-size: var(--fs-body); font-weight: var(--fw-strong); letter-spacing: 0; }   /* 큰 글은 방향 한 줄만 · 나머지 상태는 한 단계 작게 */
 `;
-// 스위치: 주소 ?edge=1 또는 localStorage nh.edge=1 일 때만 켬(?edge=0 은 끔 · 기본 꺼짐)
+// 스위치: 기본 켜짐 · 주소 ?edge=0 이면 끔
 function edgeSwitch() {
-  try {
-    const q = new URLSearchParams(location.search);
-    if (q.get('edge') === '0') return false;
-    if (q.get('edge') === '1') return true;
-    return localStorage.getItem('nh.edge') === '1';
-  } catch { return false; }
+  try { return new URLSearchParams(location.search).get('edge') !== '0'; } catch { return true; }
 }
 // 시험용: ?edgehead=90 → 방향 센서가 없는 브라우저(창 없는 점검)에서 휴대폰 방위를 정해 줌(불빛이 켜진 때만 읽음)
 function edgeTestHeading() {
@@ -336,7 +335,7 @@ export function startWalk(opts = {}) {
       ? '위치 허락이 꺼져 있어 거리 안내는 못 해요<small>브라우저 주소창의 자물쇠 › 위치를 허용으로 바꾸거나, 아래 [카카오맵에서 보기]를 쓰세요</small>'
       : '위치 신호를 기다리는 중이에요<small>건물 안이면 창가나 밖에서 잘 잡혀요 · 아래 [카카오맵에서 보기]도 쓸 수 있어요</small>';
     root.dataset.geo = denied ? 'denied' : 'wait';
-    if (denied) kakaoFirst();
+    if (denied) { kakaoFirst(); if (EDGE) $('edgeTx').style.display = 'none'; }
     if (denied && watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   }
 
@@ -397,11 +396,13 @@ export function startWalk(opts = {}) {
   if (!Number.isFinite(target.lat) || !Number.isFinite(target.lng)) {
     $('state').innerHTML = '이 가게는 자리 값이 없어 거리 안내를 못 해요<small>아래 [카카오맵에서 보기]를 쓰세요</small>';
     kakaoFirst();
+    if (EDGE) $('edgeTx').style.display = 'none';
   } else if (!navigator.geolocation) {
     $('sub').textContent = '이 브라우저는 위치를 못 받아요';
     $('state').innerHTML = '거리 안내는 못 해요<small>아래 [카카오맵에서 보기]를 쓰세요</small>';
     root.dataset.geo = 'none';
     kakaoFirst();
+    if (EDGE) $('edgeTx').style.display = 'none';
   } else {
     watchId = navigator.geolocation.watchPosition(onFix, onGeoErr, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
     // 걷는 동안 화면이 꺼지면 위치가 멈춰서, 되는 기기는 화면을 켜 둠(끝내면 풂)

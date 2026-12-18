@@ -125,7 +125,7 @@ docs/sources.md       데이터 출처 · 수집 기간 표(전체)
 | 지도 길 · 길 이름 · 지하철 출구 · 큰 장소 이름 | © OpenStreetMap contributors(ODbL) · Overpass API · OSM 공식 API | 골목 지도 밑그림(골목 8곳 전부 · `app/public/stage-data/streets/*.json`) | 2026-12-18 골목별 한 번 받아 앱에 저장 · 가게 이름은 받지 않음 · 받는 스크립트 `data/scripts/fetch_streets.mjs` · `data/scripts/fetch_streets_osmapi.mjs` |
 | 첫 화면 · 손님 화면 · 사장님 화면 그림 · 영상 | Meta AI(Muse)로 만든 영상 · 그림(AI 생성 · 실제 장소 · 실제 상호 · 실제 사람 아님) — 시장 골목 그림 다섯 장(첫 화면 · 손님 화면 — 한 장씩 만듦) · 눈 골목 영상 · 사장님 간판 그림 · 팀 불켜는골목이 만듦 | 첫 화면 · 손님 화면 · 사장님 화면 | 2026-12-18~19 만듦 · 시연 · 발표 자료로만 · 파일마다 무엇인지는 `app/public/media/SOURCES.md` |
 | 글꼴 | Pretendard(SIL Open Font License 1.1 · 전문 `app/public/fonts/OFL-Pretendard.txt`) · 고운바탕 Bold · Bebas Neue(SIL OFL 1.1 · 쓰는 글자만 추린 woff2 · 전문 같은 폴더) | 모든 화면 · 장표 = Pretendard · 고운바탕 · Bebas Neue 는 시안 화면 · 예비 장표에만 | — |
-| 제출 영상의 소리 | 목소리 = AI 음성(VoxCPM2 · 음색 Qwen3-TTS · Apache-2.0) · 음악 = AI 작곡(새 영상 = 피아노 'One Lamp at a Time' · 소리 VCSL Steinway B(CC0) / 12/18 21:15 판 = 'Neon Cloverleaf'(CC0)) · 효과음 SFX Kit(CC0) | 제출 영상 | 2026-12-18 만듦 · 전체 표 docs/sources.md 3-1 |
+| 제출 영상의 소리 | 목소리 = AI 음성(VoxCPM2 · 음색 Qwen3-TTS · Apache-2.0) · 음악 = AI 작곡(새 영상 = 피아노 'One Lamp at a Time' · 소리 VCSL Steinway B(CC0) / 12/18 21:15 판 = 'Neon Cloverleaf'(CC0)) · 효과음 SFX Kit(CC0) · 불 켜지는 소리(새 영상 · 사장님 화면)는 직접 만든 소리(스위치 = Claude Code · 피아노 = VCSL CC0) · 새 영상의 골목 소리는 Meta AI(Muse) 영상에 든 소리 | 제출 영상 | 2026-12-18 만듦 · 전체 표 docs/sources.md 3-1 |
 | 디자인 시안 그림(`/look/lamp` · 시안 단계) | AI 로 만든 그림(RealVisXL V5.0 Lightning · CreativeML Open RAIL++-M · 팀이 만듦) · Meta AI 그림 · 골목 사진 1장(Hoyoun Lee · Unsplash License) | 시안 화면만 | 2026-12-18 · `app/public/look/lamp/SOURCES.md` |
 | 영업시간 · 대표 메뉴 | 지도 · 플랫폼에 사장님이 설정해 둔 공개 영업시간을 가져와 등록 | 가게 카드(사장님이 넣은 값이 먼저) | 받은 기간 2026-12-15 ~ 12-16 |
 

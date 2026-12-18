@@ -98,6 +98,8 @@ export function wonWords(won) {
   if (rest % 1000 === 0) return `${man}만 ${rest / 1000}천 원`;
   return `${man}만 ${rest.toLocaleString('ko-KR')}원`;
 }
+/** 카드에 적는 값: '1만 2천 원'이 한 덩어리로 줄을 넘어가게(사이 빈칸 = 안 끊기는 빈칸) */
+const wonLump = (won) => wonWords(won).replace(/ /g, '\u00A0');
 /** 'HH:MM'(24:22) → '0:22' */
 export function clock(hhmm) {
   const v = dayMin(hhmm);
@@ -341,13 +343,13 @@ export function renderLightCard(el, opts = {}) {
     const ms = (card.menus || []).map((m) => Array.isArray(m) ? { name: m[0], price: m[1] } : { name: m.nm || m.name, price: m.price }).filter((m) => m.name).slice(0, 3);
     const extra = [card.party ? `인원 ${card.party}` : null, card.price_band ? `1인 ${card.price_band}` : null].filter(Boolean).join(' · ');
     if (ms.length || extra) {
-      h += row('menu', `${ms.length ? '대표 메뉴 <b>' + ms.map((m) => esc(m.name) + (m.price ? ' ' + wonWords(m.price) : '')).join(' · ') + '</b>' : ''}${ms.length && extra ? ' · ' : ''}${esc(extra)} <span class="src-tag owner">사장님</span>`);
+      h += row('menu', `${ms.length ? '대표 메뉴 <b>' + ms.map((m) => esc(m.name) + (m.price ? ' ' + wonLump(m.price) : '')).join(' · ') + '</b>' : ''}${ms.length && extra ? ' · ' : ''}${esc(extra)} <span class="src-tag owner">사장님</span>`);
       lines.push('menuOwner');
     }
   } else {
     const ms = naverMenus(nv).slice(0, V2 ? 2 : 3);   // 새 판은 두 개까지(한 화면에 들어오게)
     if (ms.length) {
-      h += row('menu', `대표 메뉴 <b>${ms.map((m) => esc(m.name) + (m.price ? ' ' + wonWords(m.price) : '')).join(' · ')}</b> <span class="src-tag naver">${NAVER_TAG}</span>`);
+      h += row('menu', `대표 메뉴 <b>${ms.map((m) => esc(m.name) + (m.price ? ' ' + wonLump(m.price) : '')).join(' · ')}</b> <span class="src-tag naver">${NAVER_TAG}</span>`);
       lines.push('menuNaver');
     }
   }

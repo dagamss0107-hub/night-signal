@@ -91,6 +91,9 @@
   .form2 { display: grid; gap: 0 14px; }
   .form2 .field { min-width: 0; }
   .form2 input[type="date"] { color-scheme: dark; }
+  /* 아이폰은 날짜 칸이 제 폭을 따로 가져서 width:100% 를 무시하고 화면 밖으로 나감(12/19 누나분 아이폰 · 카카오톡 안 브라우저) → 제 모양을 끄고 칸 폭을 따르게 */
+  .form2 input[type="date"] { -webkit-appearance: none; appearance: none; display: block; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+  .form2 input[type="date"]::-webkit-date-and-time-value { margin: 0; min-height: 1.4em; line-height: 1.4; text-align: left; }
   @media (min-width: 560px) { .form2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form2 .full { grid-column: 1 / -1; } }
   .inl { color: var(--lamp-ink); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: var(--tap); }
 
@@ -206,7 +209,8 @@
   html[data-skin="v2"] .day .top b { font-family: var(--disp); font-weight: var(--fw-disp); font-size: var(--fs-h3); letter-spacing: var(--ls-h3); color: var(--text); }
   html[data-skin="v2"] .day .top span { font-size: var(--fs-cap); font-weight: var(--fw-body); color: var(--sub); }
   html[data-skin="v2"] .day p { font-size: var(--fs-body) !important; line-height: var(--lh-snug) !important; color: var(--sub); }   /* !important = 위 원래 칸의 !important 를 넘기려고 */
-  html[data-skin="v2"] .day .v2-src .evs { margin: var(--sp-2) 0; gap: var(--sp-2); }
+  html[data-skin="v2"] .day .v2-evs { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-3); font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text); overflow-wrap: anywhere; }
+  html[data-skin="v2"] .day .v2-evs span { display: block; margin-top: 2px; font-size: var(--fs-cap); color: var(--sub); }
   html[data-skin="v2"] .day .evs .pill { border-radius: var(--r); }
   html[data-skin="v2"] .day { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-4); }
   html[data-skin="v2"] .day > .top, html[data-skin="v2"] .day > p, html[data-skin="v2"] .day > .v2-src[open] { flex: 1 0 100%; }
@@ -227,7 +231,7 @@
   html[data-skin="v2"] .alley-foot { padding-bottom: var(--sp-4); line-height: var(--lh-body); word-break: keep-all; }
   @media (min-width: 960px) { html[data-skin="v2"] .doc-grid.two { gap: var(--sp-9); } html[data-skin="v2"] .doc-grid .stack-y:last-child > .card:first-child, html[data-skin="v2"] .doc-grid .stack-y:last-child > .card.hidden + .card { border-top: 0; padding-top: 0; } }
 </style>
-<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
+<link rel="stylesheet" href="/theme.css?v=d845063a" data-oldv="?v=1">
 </head>
 <body>
 <div class="sky"></div>

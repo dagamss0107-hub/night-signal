@@ -187,6 +187,7 @@ html[data-skin="v2"] .v3title { margin: var(--sp-2) 0 0; max-width: 8.4em; flex:
 html[data-skin="v2"] .v3desc { flex: none; max-width: 30em; margin-top: var(--sp-2); font-size: var(--fs-cap); line-height: var(--lh-body); color: var(--sub); text-wrap: pretty; }
 html[data-skin="v2"] .v3desc.hidden { display: none; }
 html[data-skin="v2"] .v3sub { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--tap); flex: none; font-size: var(--fs-cap); font-weight: var(--fw-strong); color: var(--mute); }
+@media (max-width: 959px) { html[data-skin="v2"] body:has(.sheet.show) .strip > :is(.v3title, .v3desc, .v3sub) { visibility: hidden; } }   /* 휴대폰: 판이 열린 동안 뒤의 큰 글을 숨김(판 위 가장자리에 글이 반 잘려 깨진 화면처럼 보여서) · 닫으면 그대로 · 넓은 화면은 판이 글을 안 덮음 */
 html[data-skin="v2"] .v3count { min-width: 0; }
 html[data-skin="v2"] .v3count b { margin-right: var(--sp-1); font-weight: inherit; color: var(--lamp); }
 html[data-skin="v2"] .strip .calm { flex: none; width: auto; min-height: var(--tap); margin: 0; padding: 0; gap: var(--sp-2); border: 0; border-radius: 0; background: none; flex-wrap: nowrap; font-size: var(--fs-cap); font-weight: var(--fw-strong); color: var(--sub); white-space: nowrap; }
@@ -218,7 +219,7 @@ html[data-skin="v2"] .v3foot .big[aria-busy="true"] { opacity: .7; }   /* 위치
 html[data-skin="v2"] .v3foot .under { margin-top: var(--sp-1); }
 html[data-skin="v2"] .v3foot .under .hidden { display: none; }
 /* 지도로 보기(휴대폰): 머리줄과 아래 단추만 남고 실제 지도가 보임 */
-@media (max-width: 959px) {
+@media (max-width: 639px), (max-width: 959px) and (orientation: portrait), (max-width: 959px) and (min-height: 521px) {
   html[data-skin="v2"].v3-map .v3photo, html[data-skin="v2"].v3-map .v3cap > span { display: none; }   /* 지도 보기에는 사진도 사진 표기도 없음 */
   html[data-skin="v2"].v3-map .side, html[data-skin="v2"].v3-photo.v3-map .side { background: none; pointer-events: none; }
   html[data-skin="v2"].v3-map .side > * { pointer-events: auto; }
@@ -389,8 +390,20 @@ html[data-skin="v2"] #trainBody .lt-ln { font-size: var(--fs-lead); font-weight:
   html[data-skin="v2"] #sheet { border-radius: 0; }
 }
 @media (min-width: 1280px) { html[data-skin="v2"] #sheet { box-shadow: none; border-right: var(--bw) solid var(--line); padding-top: var(--sp-6); } }
-@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 959px) {
-  html[data-skin="v2"] .side { overflow-y: auto; } html[data-skin="v2"] .strip { flex: none; } html[data-skin="v2"] #cards.v3board { flex: none; height: 320px; }   /* 낮은 가로 화면: 왼쪽 칸을 통째로 밀어 봄 */
+/* 휴대폰을 가로로 돌렸을 때(높이 520 아래): 왼쪽 칸을 통째로 밀어 봄 · 문장은 한 줄 · 큰 단추를 가게 목록보다 먼저 · 사진은 칸 뒤에 고정 · 오른쪽은 지도 */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) {
+  html[data-skin="v2"], html[data-skin="v2"].v3-photo { --cw: var(--side); }
+  html[data-skin="v2"] .side, html[data-skin="v2"].v3-photo .side, html[data-skin="v2"].v3-photo.v3-map .side { overflow: hidden auto; overscroll-behavior: contain; background: #070A0E; pointer-events: auto; }
+  html[data-skin="v2"] #map, html[data-skin="v2"]:not(.v3-map) #map { visibility: visible; }
+  .v3photo { position: fixed; inset: 0 auto 0 0; width: var(--side); }
+  html[data-skin="v2"] .strip { flex: 1 0 auto; }
+  html[data-skin="v2"] .v3title, html[data-skin="v2"].v3-photo .v3title { max-width: none; margin-top: 0; font-size: var(--fs-h2s); }
+  html[data-skin="v2"] .v3title br, html[data-skin="v2"]:not(.v3-lit) .v3desc { display: none; }
+  html[data-skin="v2"] .v3sub { order: 1; } html[data-skin="v2"] .v3foot { order: 2; padding-top: 0; } html[data-skin="v2"] #cards.v3board { order: 3; flex: none; height: auto; overflow: visible; padding-bottom: var(--sp-5); }
+  html[data-skin="v2"]:not(.v3-photo) #cards.v3board { height: 320px; overflow: hidden auto; }
+  html.v3-lit.v3-photo .v3litp { order: 1; margin-top: auto; }
+  html.v3-lit .v3photo .roll { transform: translateY(max(calc(100vh - var(--cw) * 16 / 9), min(0px, calc(100vh - var(--txt) - var(--cw) * 1.342)))); }   /* 사진 아래 끝이 칸 안으로 들어오지 않는 데까지만 올림 */
+  html.v3-lit .v3photo .sh.lit { background: linear-gradient(180deg, rgba(7, 10, 14, .8) 0, rgba(7, 10, 14, .45) 44px, rgba(7, 10, 14, .55) 40%, rgba(7, 10, 14, .92) 62%, #070A0E 80%); }   /* 글이 칸을 거의 채우므로 글 뒤를 고르게 어둡게 */
 }
 </style>
 <!-- 부품을 차례로 기다리지 않고 한꺼번에 받기(공개 주소는 한 번 오가는 데 0.25초) -->
@@ -406,7 +419,7 @@ html[data-skin="v2"] #trainBody .lt-ln { font-size: var(--fs-lead); font-weight:
 <link rel="modulepreload" href="/lib/shared/lasttrain.mjs">
 <link rel="modulepreload" href="/lib/shared/walk-judge.mjs">
 <link rel="modulepreload" href="/lib/shared/kakao-link.mjs">
-<link rel="stylesheet" href="/theme.css?v=ade201cf" data-oldv="?v=1">
+<link rel="stylesheet" href="/theme.css?v=d845063a" data-oldv="?v=1">
 </head>
 <body>
 <div id="map" aria-label="불 켜진 골목 지도"></div>
