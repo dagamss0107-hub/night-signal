@@ -58,9 +58,9 @@
 
 ## 3-1. 제출 영상에 쓴 소리 · 그림
 
-- 제출한 영상 = `demo-v6e-solo.mp4`(1분 56초 · 2026-12-19 05:03 판 · 올린 이름 `night-signal-demo-elevenlabs.io.mp4`) · 소리와 그림이 같고 맺음 장면 글만 다른 판 = `demo-v6e.mp4` · 예비 = `demo-v6d.mp4`(목소리만 앞 목소리 · 나머지 소리는 같음) · 그 앞 판 = `demo-v6c.mp4` · `demo-v6.mp4` · `demo-v5.mp4` · 아래에서 판마다 다른 것은 그 줄에 적음
+- 제출한 영상 = `demo-v6f-b.mp4`(1분 56초 · 2026-12-19 05:35 판 · 05:47 에 바꿔 올림 · 올린 이름 `night-signal-demo-elevenlabs.io.mp4`) · 소리는 `demo-v6e-solo.mp4`(05:03 판)와 같고 첫머리 그림(꺼진 간판 → 켜진 간판)과 자막 자리(가운데)만 다름 · 맺음 장면 글만 다른 판 = `demo-v6e.mp4` · 예비 = `demo-v6d.mp4`(목소리만 앞 목소리 · 나머지 소리는 같음) · 그 앞 판 = `demo-v6c.mp4` · `demo-v6.mp4` · `demo-v5.mp4` · 아래에서 판마다 다른 것은 그 줄에 적음
 - 한 줄로: 목소리: AI 음성(ElevenLabs · elevenlabs.io · 기본 목소리 Bella · 무료 요금제) / 배경 음악: 피아노 한 대(Claude Code 가 작곡 · 피아노 소리 VCSL CC0) / 불 켜지는 소리(사장님 화면도 같은 소리): 직접 만든 소리 + VCSL CC0 / 알림 · 누름 · 됨 소리: SFX Kit CC0 / 시장 소리: Meta AI(Muse) 영상의 소리
-- 목소리(demo-v6e · demo-v6e-solo): AI 합성 음성 · ElevenLabs(elevenlabs.io) · 모델 Eleven v4 · 기본 목소리 Bella · 무료 요금제 · 2026-12-19 만듦 · 발표 연습 음원(3분 판)도 같은 도구 · 같은 목소리
+- 목소리(demo-v6f-b · demo-v6e · demo-v6e-solo): AI 합성 음성 · ElevenLabs(elevenlabs.io) · 모델 Eleven v4 · 기본 목소리 Bella · 무료 요금제 · 2026-12-19 만듦 · 발표 연습 음원(3분 판)도 같은 도구 · 같은 목소리
 - 예비 demo-v6d 와 그 앞 판의 목소리: AI 합성 음성 · 읽기 VoxCPM2(github.com/OpenBMB/VoxCPM) · 음색 = Qwen3-TTS(github.com/QwenLM/Qwen3-TTS)로 새로 만든 목소리 · 둘 다 Apache-2.0 · 실제 사람 목소리를 본뜨지 않음
 - 배경 음악(demo-v6e · 예비 demo-v6d 와 그 앞 판 모두 같음): 'One Lamp at a Time' · 작곡 = Claude Code(Anthropic)가 음을 직접 적음 · 피아노 소리 = VCSL Steinway B(Versilian Studios · github.com/sgossner/VCSL · CC0 1.0) · 연주 · 믹스 도구 music-skill(github.com/owoevan-dev/music-skill · MIT)
 - 12/18 21:15 판(demo-final-aegyo-8-5-6) 음악: 'Neon Cloverleaf' · music-skill · CC0 · AI 작곡
