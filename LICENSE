@@ -1,0 +1,38 @@
+밤장사 신호등 (night-signal)
+저작권 © 2026 김다감 (팀 불켜는골목). All rights reserved.
+
+이 저장소는 오픈소스가 아니에요. 2026 서울 야간경제 활성화 해커톤의 심사와 열람을 위해서만 공개해요.
+
+1. 할 수 있는 것
+   - 심사 · 열람을 위해 이 저장소를 읽는 것, 심사를 위해 내려받아 실행해 보는 것
+   - GitHub 이용약관이 공개 저장소에 정한 범위의 이용(GitHub 안에서 보기 · 포크)
+
+2. 미리 글로 허락받지 않으면 할 수 없는 것
+   - 코드 · 글 · 화면 디자인 · 그림 · 영상 · 정리한 데이터의 전부나 일부를 복제 · 배포 · 전송하는 것
+   - 고치거나 합쳐 다른 저작물 · 제품 · 서비스를 만드는 것
+   - 상업적으로 이용하는 것
+
+3. 대회 규정이 먼저
+   - 주최 · 주관 기관과 운영사의 이용은 대회 참가 규정을 따라요. 이 문서는 그 규정이 정한 권리를 줄이지 않아요.
+
+4. 다른 분들의 것
+   - 아래 자료에는 위 1 · 2가 아니라 각자의 조건이 적용돼요. 저희 권리를 주장하지 않아요.
+   - 서울 열린데이터광장 · 공공데이터포털 · KOPIS 등의 공개 데이터, 지도 데이터 © OpenStreetMap contributors(ODbL),
+     글꼴 Pretendard · 고운바탕 · Bebas Neue(SIL OFL 1.1), 소리 VCSL · SFX Kit(CC0),
+     Meta AI(Muse) · ElevenLabs 로 만든 그림 · 영상 · 목소리, npm 패키지(qrcode · web-push)
+   - 전체 목록과 조건: README.md '데이터 출처 · 수집 기간' · docs/sources.md
+
+5. 보증 없음
+   - 있는 그대로 공개하며, 이용해서 생긴 결과를 보증하지 않아요.
+
+이용 문의: 이 저장소의 GitHub 계정(dagamss0107-hub)
+
+----------------------------------------------------------------------
+Copyright (c) 2026 Dagam Kim (Team 불켜는골목). All rights reserved.
+
+This repository is NOT open source. It is published only for judging and viewing
+in the 2026 Seoul Night-time Economy Hackathon. Apart from the rights granted by
+the GitHub Terms of Service and by the hackathon rules, no permission is given to
+copy, distribute, modify, create derivative works from, or commercially use any
+part of it without prior written consent. Third-party materials remain under their
+own licenses (see README.md and docs/sources.md). Provided "as is", without warranty.

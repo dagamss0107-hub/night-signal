@@ -58,7 +58,7 @@
 
 ## 3-1. 제출 영상에 쓴 소리 · 그림
 
-- 제출할 영상 = `demo-v6e.mp4`(1분 56초 · 2026-12-19 04:39) · 그림과 소리가 같고 맺음 장면 글만 다른 판 = `demo-v6e-solo.mp4` · 예비 = `demo-v6d.mp4`(목소리만 앞 목소리 · 나머지 소리는 같음) · 그 앞 판 = `demo-v6c.mp4` · `demo-v6.mp4` · `demo-v5.mp4` · 아래에서 판마다 다른 것은 그 줄에 적음
+- 제출한 영상 = `demo-v6e-solo.mp4`(1분 56초 · 2026-12-19 05:03 판 · 올린 이름 `night-signal-demo-elevenlabs.io.mp4`) · 소리와 그림이 같고 맺음 장면 글만 다른 판 = `demo-v6e.mp4` · 예비 = `demo-v6d.mp4`(목소리만 앞 목소리 · 나머지 소리는 같음) · 그 앞 판 = `demo-v6c.mp4` · `demo-v6.mp4` · `demo-v5.mp4` · 아래에서 판마다 다른 것은 그 줄에 적음
 - 한 줄로: 목소리: AI 음성(ElevenLabs · elevenlabs.io · 기본 목소리 Bella · 무료 요금제) / 배경 음악: 피아노 한 대(Claude Code 가 작곡 · 피아노 소리 VCSL CC0) / 불 켜지는 소리(사장님 화면도 같은 소리): 직접 만든 소리 + VCSL CC0 / 알림 · 누름 · 됨 소리: SFX Kit CC0 / 시장 소리: Meta AI(Muse) 영상의 소리
 - 목소리(demo-v6e · demo-v6e-solo): AI 합성 음성 · ElevenLabs(elevenlabs.io) · 모델 Eleven v4 · 기본 목소리 Bella · 무료 요금제 · 2026-12-19 만듦 · 발표 연습 음원(3분 판)도 같은 도구 · 같은 목소리
 - 예비 demo-v6d 와 그 앞 판의 목소리: AI 합성 음성 · 읽기 VoxCPM2(github.com/OpenBMB/VoxCPM) · 음색 = Qwen3-TTS(github.com/QwenLM/Qwen3-TTS)로 새로 만든 목소리 · 둘 다 Apache-2.0 · 실제 사람 목소리를 본뜨지 않음
